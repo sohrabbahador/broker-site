@@ -562,7 +562,7 @@ const AB=String(window.__ASSET_BASE__||'');
 const RENT_API_BASE='https://bale-rent-broker-robot.onrender.com';
 const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><rect width="640" height="420" fill="#c9ceca"/><path d="M250 250v-50l70-50 70 50v50h-45v-35h-50v35z" fill="#9aa19d"/></svg>'),pics=[PH];
 const imgSrc=p=>{p=String(p||'');return /^https?:\/\//i.test(p)?p:encodeURI(AB+p)};
-const thumbOf=p=>/^https?:\/\//i.test(String(p||''))?(String(p).indexOf('/public/rent/photo')>-1?String(p)+(String(p).indexOf('?')<0?'?':'&')+'w=640':String(p)):String(p).replace(/^(images\/[^/]+)\/([^/]+?)(\.[^./]+)?$/,'$1/t/$2.webp');
+const thumbOf=p=>/^https?:\/\//i.test(String(p||''))?(/\/public\/(?:rent|sale)\/photo/.test(String(p))?String(p)+(String(p).indexOf('?')<0?'?':'&')+'w=640':String(p)):String(p).replace(/^(images\/[^/]+)\/([^/]+?)(\.[^./]+)?$/,'$1/t/$2.webp');
 let photoManifest={};
 fetch(AB+'images/manifest.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(v=>{photoManifest=v||{};if(typeof draw==='function')draw()}).catch(()=>{});
 let rentListings=[],rentLoading=false,rentLoaded=false;
@@ -573,7 +573,7 @@ function loadRentListings(attempt){
  const ctl=typeof AbortController==='function'?new AbortController():null,timer=ctl?setTimeout(()=>ctl.abort(),30000):0;
  return fetch(RENT_API_BASE+'/public/rent/listings',{cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
   .then(r=>r.ok?r.json():Promise.reject(new Error('rent api '+r.status)))
-  .then(data=>{rentListings=Array.isArray(data.listings)?data.listings:[];rentLoaded=true;D.f=(D.f||[]).filter(f=>!String(f.id||'').startsWith('rent-')).concat(rentListings);if(typeof draw==='function')draw()})
+  .then(data=>{rentListings=Array.isArray(data.listings)?data.listings:[];rentLoaded=true;mergePublicListings()})
   .catch(err=>{
    console.warn('BROKER rent listings unavailable',err);rentLoading=false;
    if(attempt<4)return new Promise(res=>setTimeout(res,Math.min(2000*(attempt+1),8000))).then(()=>loadRentListings(attempt+1));
@@ -590,7 +590,34 @@ function reviveBrokenImages(){
   img.dataset.stage='thumb';img.dataset.retry='0';img.src=imgSrc(thumbOf(p));
  });
 }
-function recoverPublicData(){if(!rentLoaded)loadRentListings();reviveBrokenImages()}
+/* فایل‌های فروش از ربات فروش: آدرس سرویس در فایل کوچک sale-api.json کنار سایت نوشته می‌شود (خالی باشد، این بخش غیرفعال است) */
+let saleListings=[],saleLoading=false,saleLoaded=false,saleBase=null;
+function mergePublicListings(){
+ D.f=(D.f||[]).filter(f=>!/^(rent|sale)-/.test(String(f.id||''))).concat(rentListings,saleListings);
+ if(typeof draw==='function')draw();
+}
+function resolveSaleBase(){
+ if(saleBase!==null)return Promise.resolve(saleBase);
+ return fetch('sale-api.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{
+  const b=String((j&&j.base)||'').trim().replace(/\/+$/,'');
+  saleBase=/^https:\/\/[^\s]+$/i.test(b)?b:'';return saleBase;
+ });
+}
+function loadSaleListings(attempt){
+ if(saleLoading)return Promise.resolve();
+ attempt=attempt||0;saleLoading=true;
+ const ctl=typeof AbortController==='function'?new AbortController():null,timer=ctl?setTimeout(()=>ctl.abort(),30000):0;
+ return resolveSaleBase().then(base=>{
+  if(!base){saleLoaded=true;return}
+  return fetch(base+'/public/sale/listings',{cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
+   .then(r=>r.ok?r.json():Promise.reject(new Error('sale api '+r.status)))
+   .then(data=>{saleListings=Array.isArray(data.listings)?data.listings:[];saleLoaded=true;mergePublicListings()});
+ }).catch(err=>{
+  console.warn('BROKER sale listings unavailable',err);saleLoading=false;
+  if(attempt<4)return new Promise(res=>setTimeout(res,Math.min(2000*(attempt+1),8000))).then(()=>loadSaleListings(attempt+1));
+ }).finally(()=>{clearTimeout(timer);saleLoading=false});
+}
+function recoverPublicData(){if(!rentLoaded)loadRentListings();if(!saleLoaded)loadSaleListings();reviveBrokenImages()}
 window.addEventListener('pageshow',recoverPublicData);
 window.addEventListener('online',recoverPublicData);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recoverPublicData()});
@@ -635,10 +662,11 @@ function draw(){
  filters.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>setFilter(btn.dataset.filter)));
  const rows=(D.f||[]).filter(x=>current==='همه فایل‌ها'||categoryOf(x)===current);
  properties.innerHTML=rows.length?rows.map(f=>{
-  const idx=D.f.indexOf(f),cat=categoryOf(f),specs=[],isRent=String(f.id||'').startsWith('rent-');
+  const idx=D.f.indexOf(f),cat=categoryOf(f),specs=[],isRent=/^(rent|sale)-/.test(String(f.id||''));
   if(f.m!=null)specs.push(`${fa(f.m)} متر`);
   if(f.r!=null&&f.r!=='')specs.push(`${fa(f.r)} خواب`);
   if(f.f&&f.f!=='—')specs.push(`طبقه ${esc(f.f)}`);
+  if(f.unit)specs.push('متری '+esc(f.unit));
   specs.push('آماده بازدید');
   const rawGallery=f.photoUrls||photoManifest[f.id],gallery=(Array.isArray(rawGallery)?rawGallery:(typeof rawGallery==='string'?[rawGallery]:[])).filter(x=>typeof x==='string'&&(x.startsWith('images/')||/^https?:\/\//i.test(x))&&!x.includes('..'));
   const images=gallery.length?gallery:[pics[idx%pics.length]];
@@ -675,7 +703,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth>800)closeMenu()});
 function setFilter(v){current=v;draw()}
 function openAbout(){$('aboutModal').classList.add('show')}
 function closeAbout(){$('aboutModal').classList.remove('show')}
-initProfileLinks();renderAbout();draw();loadRentListings();
+initProfileLinks();renderAbout();draw();loadRentListings();loadSaleListings();
 </script>
 <!-- Broker AI chat preview: isolated addition; original site content and typing demo remain unchanged. -->
 <div class="broker-ai-modal" id="brokerAiModal" aria-hidden="true" onclick="if(event.target===this)closeBrokerAIChat()">
