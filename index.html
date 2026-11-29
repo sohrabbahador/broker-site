@@ -569,7 +569,7 @@ function loadRentListings(attempt){
  const ctl=typeof AbortController==='function'?new AbortController():null,timer=ctl?setTimeout(()=>ctl.abort(),30000):0;
  return fetch(RENT_API_BASE+'/public/rent/listings',{cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
   .then(r=>r.ok?r.json():Promise.reject(new Error('rent api '+r.status)))
-  .then(data=>{rentListings=Array.isArray(data.listings)?data.listings:[];rentLoaded=true;mergePublicListings()})
+  .then(data=>{rentListings=Array.isArray(data.listings)?data.listings:[];rentLoaded=true;pubCacheWrite('rent',rentListings);mergePublicListings()})
   .catch(err=>{
    console.warn('BROKER rent listings unavailable',err);rentLoading=false;
    if(attempt<4)return new Promise(res=>setTimeout(res,Math.min(2000*(attempt+1),8000))).then(()=>loadRentListings(attempt+1));
@@ -586,32 +586,36 @@ function reviveBrokenImages(){
   img.dataset.stage='thumb';img.dataset.retry='0';img.src=imgSrc(thumbOf(p));
  });
 }
-/* فایل‌های فروش از ربات فروش: آدرس سرویس در فایل کوچک sale-api.json کنار سایت نوشته می‌شود (خالی باشد، این بخش غیرفعال است) */
-let saleListings=[],saleLoading=false,saleLoaded=false,saleBase=null;
-function mergePublicListings(){
- D.f=(D.f||[]).filter(f=>!/^(rent|sale)-/.test(String(f.id||''))).concat(rentListings,saleListings);
- if(typeof draw==='function')draw();
+/* فایل‌های فروش از ربات فروش (آدرس سرویس ثابت است) */
+const SALE_API_BASE='https://ble-brokeramlak-bot.onrender.com';
+let saleListings=[],saleLoading=false,saleLoaded=false;
+/* آخرین فهرست رهن و فروش (فقط متن، بدون عکس) در مرورگر بازدیدکننده نگه داشته می‌شود تا دفعه بعد فوری نمایش داده شود و بعد به‌روز شود */
+const PUB_CACHE_TTL=12*3600*1000;
+function pubCacheRead(kind){
+ try{const o=JSON.parse(localStorage.getItem('bk_pub_'+kind)||'null');
+  if(o&&Array.isArray(o.l)&&Date.now()-Number(o.t)<PUB_CACHE_TTL)return o.l.filter(f=>f&&typeof f.id==='string'&&f.id.indexOf(kind+'-')===0);
+ }catch(e){}
+ return [];
 }
-function resolveSaleBase(){
- if(saleBase!==null)return Promise.resolve(saleBase);
- return fetch('sale-api.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{
-  const b=String((j&&j.base)||'').trim().replace(/\/+$/,'');
-  saleBase=/^https:\/\/[^\s]+$/i.test(b)?b:'';return saleBase;
- });
+function pubCacheWrite(kind,list){try{localStorage.setItem('bk_pub_'+kind,JSON.stringify({t:Date.now(),l:list}))}catch(e){}}
+/* ترتیب: تازه‌ترین فایل‌های منتشرشده توسط ربات‌ها اول، فایل‌های دستی پنل بعد از آن‌ها */
+function mergeListingsData(){
+ D.f=saleListings.concat(rentListings,(D.f||[]).filter(f=>!/^(rent|sale)-/.test(String(f.id||''))));
 }
+function mergePublicListings(){mergeListingsData();if(typeof draw==='function')draw()}
+function restorePublicCache(){rentListings=pubCacheRead('rent');saleListings=pubCacheRead('sale');mergeListingsData()}
 function loadSaleListings(attempt){
  if(saleLoading)return Promise.resolve();
  attempt=attempt||0;saleLoading=true;
  const ctl=typeof AbortController==='function'?new AbortController():null,timer=ctl?setTimeout(()=>ctl.abort(),30000):0;
- return resolveSaleBase().then(base=>{
-  if(!base){saleLoaded=true;return}
-  return fetch(base+'/public/sale/listings',{cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
-   .then(r=>r.ok?r.json():Promise.reject(new Error('sale api '+r.status)))
-   .then(data=>{saleListings=Array.isArray(data.listings)?data.listings:[];saleLoaded=true;mergePublicListings()});
- }).catch(err=>{
-  console.warn('BROKER sale listings unavailable',err);saleLoading=false;
-  if(attempt<4)return new Promise(res=>setTimeout(res,Math.min(2000*(attempt+1),8000))).then(()=>loadSaleListings(attempt+1));
- }).finally(()=>{clearTimeout(timer);saleLoading=false});
+ return fetch(SALE_API_BASE+'/public/sale/listings',{cache:'no-store',credentials:'omit',signal:ctl?ctl.signal:undefined})
+  .then(r=>r.ok?r.json():Promise.reject(new Error('sale api '+r.status)))
+  .then(data=>{saleListings=Array.isArray(data.listings)?data.listings:[];saleLoaded=true;pubCacheWrite('sale',saleListings);mergePublicListings()})
+  .catch(err=>{
+   console.warn('BROKER sale listings unavailable',err);saleLoading=false;
+   if(attempt<4)return new Promise(res=>setTimeout(res,Math.min(2000*(attempt+1),8000))).then(()=>loadSaleListings(attempt+1));
+  })
+  .finally(()=>{clearTimeout(timer);saleLoading=false});
 }
 function recoverPublicData(){if(!rentLoaded)loadRentListings();if(!saleLoaded)loadSaleListings();reviveBrokenImages()}
 window.addEventListener('pageshow',recoverPublicData);
@@ -701,7 +705,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth>800)closeMenu()});
 function setFilter(v){current=v;draw()}
 function openAbout(){$('aboutModal').classList.add('show')}
 function closeAbout(){$('aboutModal').classList.remove('show')}
-initProfileLinks();renderAbout();draw();loadRentListings();loadSaleListings();
+initProfileLinks();renderAbout();restorePublicCache();draw();loadRentListings();loadSaleListings();
 </script>
 <!-- Broker AI chat preview: isolated addition; original site content and typing demo remain unchanged. -->
 <div class="broker-ai-modal" id="brokerAiModal" aria-hidden="true" onclick="if(event.target===this)closeBrokerAIChat()">
