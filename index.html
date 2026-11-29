@@ -666,11 +666,10 @@ function draw(){
   if(f.m!=null)specs.push(`${fa(f.m)} متر`);
   if(f.r!=null&&f.r!=='')specs.push(`${fa(f.r)} خواب`);
   if(f.f&&f.f!=='—')specs.push(`طبقه ${esc(f.f)}`);
-  if(f.unit)specs.push('متری '+esc(f.unit));
   specs.push('آماده بازدید');
   const rawGallery=f.photoUrls||photoManifest[f.id],gallery=(Array.isArray(rawGallery)?rawGallery:(typeof rawGallery==='string'?[rawGallery]:[])).filter(x=>typeof x==='string'&&(x.startsWith('images/')||/^https?:\/\//i.test(x))&&!x.includes('..'));
   const images=gallery.length?gallery:[pics[idx%pics.length]];
-  return `<article class="property"><div class="photo"><img class="property-gallery-image" data-gallery='${esc(JSON.stringify(images))}' data-gallery-index="0" data-stage="${gallery.length?'thumb':'ph'}" src="${gallery.length?esc(imgSrc(thumbOf(images[0]))):PH}" width="640" height="420" alt="تصویر ملک ${esc(f.t)}" loading="lazy" decoding="async">${images.length>1?`<button type="button" class="gallery-nav" aria-label="نمایش عکس بعدی" data-gallery-step="1">‹</button><span class="gallery-count">۱ / ${fa(images.length)}</span>`:''}<span class="tag">${esc(cat)}</span></div><div class="pbody"><h3>${esc(f.t)}</h3><div class="loc">⌖ ${esc(f.a)}</div><div class="specs">${specs.map(x=>`<span>${x}</span>`).join('')}</div><div class="price">${isRent&&f.priceLabel?esc(f.priceLabel):money(f.p)} ${isRent&&f.priceLabel?'':'<small>قیمت پیشنهادی</small>'}</div><div class="pfoot"><a href="${phones[0]?'tel:'+esc(phones[0]):'#contact'}">درخواست اطلاعات ←</a><span>کد فایل: ${esc(isRent&&f.code?f.code:('B-'+String(idx+101)))}</span></div></div></article>`;
+  return `<article class="property"><div class="photo"><img class="property-gallery-image" data-gallery='${esc(JSON.stringify(images))}' data-gallery-index="0" data-stage="${gallery.length?'thumb':'ph'}" src="${gallery.length?esc(imgSrc(thumbOf(images[0]))):PH}" width="640" height="420" alt="تصویر ملک ${esc(f.t)}" loading="lazy" decoding="async">${images.length>1?`<button type="button" class="gallery-nav" aria-label="نمایش عکس بعدی" data-gallery-step="1">‹</button><span class="gallery-count">۱ / ${fa(images.length)}</span>`:''}<span class="tag">${esc(cat)}</span></div><div class="pbody"><h3>${esc(f.t)}</h3><div class="loc">⌖ ${esc(f.a)}</div><div class="specs">${specs.map(x=>`<span>${x}</span>`).join('')}</div><div class="price">${isRent&&f.priceLabel?esc(f.priceLabel):money(f.p)} ${isRent&&f.priceLabel?'':'<small>قیمت پیشنهادی</small>'}${f.unit?`<small class="unit">متری ${esc(f.unit)} تومان</small>`:''}</div><div class="pfoot"><a href="${phones[0]?'tel:'+esc(phones[0]):'#contact'}">درخواست اطلاعات ←</a><span>کد فایل: ${esc(isRent&&f.code?f.code:('B-'+String(idx+101)))}</span></div></div></article>`;
  }).join(''):'<div class="empty">در این دسته فعلاً فایلی برای نمایش نیست.</div>';
  properties.querySelectorAll('.photo').forEach(photo=>{
   const img=photo.querySelector('.property-gallery-image');if(!img)return;
@@ -737,6 +736,7 @@ initProfileLinks();renderAbout();draw();loadRentListings();loadSaleListings();
 .broker-ai-form button{width:44px;border:0;border-radius:7px;background:#a3ff45;color:#172014;font-size:20px;cursor:pointer;transform:rotate(180deg)}
 .broker-ai-note{padding:0 12px 12px;color:#89958f;font-size:10px;text-align:center}
 @media(max-width:480px){.broker-ai-modal{padding:10px}.broker-ai-window{height:calc(100dvh - 20px)}}
+.price small.unit{display:block;margin-top:3px;font-size:11px;font-weight:500;color:#737a7d}
 </style>
 <script>
 function openBrokerAIChat(){const m=document.getElementById('brokerAiModal');m.classList.add('is-open');m.setAttribute('aria-hidden','false');brokerAIWarm();setTimeout(()=>document.getElementById('brokerAiInput').focus(),80)}
