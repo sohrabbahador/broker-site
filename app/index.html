@@ -19,8 +19,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .shell{max-width:1100px;margin:0 auto;padding:16px 16px 96px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
-.mark{width:34px;height:34px;border-radius:10px;background:var(--pr);display:grid;place-items:center}
-.mark i{width:14px;height:14px;border:3px solid #fff;border-top-color:var(--ac);border-radius:3px 3px 2px 2px;transform:rotate(45deg) scale(.9)}
+.mark{width:42px;height:42px;flex:0 0 42px;border-radius:10px;overflow:hidden;display:block;background:#17191a}
+.mark img{display:block;width:100%;height:100%;object-fit:cover}
 .date{color:var(--mu);font-size:13px}
 nav{position:fixed;inset-inline:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;background:none;border:0;padding:10px 4px;border-radius:10px;color:var(--mu);font-weight:500;cursor:pointer}
@@ -78,7 +78,7 @@ a{color:var(--pr)}
 </head>
 <body>
 <div class="shell">
-<header><div class="brand"><span class="mark"><i></i></span><span>سهراب بهادر<small>بروکر املاک · BROKER AMLAK</small></span></div><div style="display:flex;gap:8px;align-items:center"><span class="date" id="dt"></span><button id="ib" class="btn sm" hidden onclick="inst()">نصب اپ</button></div></header>
+<header><div class="brand"><span class="mark"><img src="icon-192.png" alt="BROKER AMLAK"></span><span>سهراب بهادر<small>بروکر املاک · BROKER AMLAK</small></span></div><div style="display:flex;gap:8px;align-items:center"><span class="date" id="dt"></span><button id="ib" class="btn sm" hidden onclick="inst()">نصب اپ</button></div></header>
 <main id="view"></main>
 <p class="meta" id="st" style="text-align:center;margin-top:20px">نسخه ۸</p>
 <div class="row" style="justify-content:center"><button class="btn ghost sm" onclick="backup()">پشتیبان‌گیری</button><button class="btn ghost sm" onclick="$('#rf').click()">بازیابی</button><input id="rf" type="file" accept=".json" hidden onchange="restore(this)"></div>
