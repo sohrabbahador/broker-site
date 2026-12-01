@@ -106,7 +106,8 @@ vis:[{t:'10:30',c:'رضا کریمی',f:'آپارتمان ۸۵ متری، ونک
 const KEY='ba_state_v1';
 function stat(t,c){const e=$('#st');if(e){e.textContent=t;e.style.color=c||''}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({files:S.files,cus:S.cus,vis:S.vis,deals:S.deals,goal:S.goal,prof:S.prof}));stat('✓ ذخیره شد روی این دستگاه');schedPub()}catch(e){stat('⚠ ذخیره روی این دستگاه انجام نشد؛ حتماً «پشتیبان‌گیری» بزنید','#c0392b')}}
-function loadState(d){S.files=d.files||[];S.cus=d.cus||[];S.vis=d.vis||[];S.deals=d.deals||[];S.goal=d.goal||150;{const DF=Object.assign({},S.prof),sv=d.prof||{};Object.keys(sv).forEach(k=>{if(sv[k])DF[k]=sv[k]});S.prof=DF}S.files.forEach((f,i)=>{f.id=f.id||'f'+i});S.cus.forEach((c,i)=>{c.id=c.id||'c'+i;c.pr=c.pr||[];c.lc=c.lc||now()})}
+function loadState(d){S.files=d.files||[];S.cus=d.cus||[];S.vis=d.vis||[];S.deals=d.deals||[];S.goal=d.goal||150;{const DF=Object.assign({},S.prof),sv=d.prof||{};Object.keys(sv).forEach(k=>{if(sv[k])DF[k]=sv[k]});S.prof=DF}S.files.forEach((f,i)=>{f.id=f.id||'f'+i});S.cus.forEach((c,i)=>{c.id=c.id||'c'+i;c.pr=c.pr||[];c.lc=c.lc||now()});normVis()}
+function normVis(){const t=todayStr();S.vis.forEach(v=>{if(!v.dt)v.dt=t})}
 function backup(){const b=new Blob([JSON.stringify({files:S.files,cus:S.cus,vis:S.vis,deals:S.deals,goal:S.goal,prof:S.prof})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='broker-amlak-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
 function restore(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result));persist();render()}catch(e){stat('⚠ فایل پشتیبان معتبر نیست','#c0392b')}};r.readAsText(f)}
 const GK='ba_gh_v1';
@@ -247,11 +248,32 @@ async function uploadPropertyPhotos(id,selected,previewUrls){
 function setupGH(){form('اتصال به سایت',[{k:'tk',l:'توکن GitHub (با github_pat_ شروع می‌شود)',y:'password'},{k:'rp',l:'مخزن (همین را نگه دارید)',v:'sohrabbahador/broker-site'}],v=>{ghs({tk:v.tk,repo:v.rp,auto:1,last:''});setTimeout(()=>pubSite(true),300)})}
 function ghAuto(){const c=ghc();if(c){c.auto=c.auto?0:1;ghs(c);render()}}
 function ghOff(){localStorage.removeItem(GK);render()}
-function seed(){const x=sample();S.files=x.files;S.cus=x.cus;S.vis=x.vis;persist();render()}
-const fits=(c,f)=>f.st==='فعال'&&(c.ty==='خرید'?'فروش':c.ty)===f.ty&&f.p<=c.b;
-const nm=c=>S.files.filter(f=>fits(c,f)).length,nc=f=>S.cus.filter(c=>c.s<4&&fits(c,f)).length;
+function seed(){const x=sample();S.files=x.files;S.cus=x.cus;S.vis=x.vis;normVis();persist();render()}
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const normTxt=s=>String(s==null?'':s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[\u200f\u200e]/g,'').replace(/\s+/g,' ').trim();
+const AREA_ANY=/^(همه|هر ?جا|فرقی ندارد|مهم نیست|تهران)$/,AREA_STOP=['آباد','شهر','شهرک','بلوار','خیابان','کوچه','میدان','منطقه','محله','نزدیک','و','در'];
+/* محله‌ی مورد نظر مشتری با آدرس و عنوان فایل سنجیده می‌شود؛ محله‌ی خالی یا کلی یعنی هر جا */
+function areaOk(c,f){
+ const a=normTxt(c.a);if(!a||AREA_ANY.test(a))return true;
+ const toks=a.split(/[،,\/\-–\s]+/).map(t=>t.replace(/\u200c/g,'')).filter(t=>t.length>=2&&!AREA_STOP.includes(t));
+ if(!toks.length)return true;
+ const hay=normTxt((f.a||'')+' '+(f.t||'')).replace(/\u200c/g,'');
+ return toks.some(t=>hay.indexOf(t)>-1);
+}
+/* در بودجه: نوع معامله یکی، قیمت مشخص و حداکثر تا سقف بودجه */
+const fitsLoose=(c,f)=>f.st==='فعال'&&(c.ty==='خرید'?'فروش':c.ty)===f.ty&&f.p>0&&f.p<=c.b;
+/* مناسب: در بودجه + محله‌ی هم‌خوان + (برای خرید) قیمت کمتر از نصف بودجه نباشد */
+const fits=(c,f)=>fitsLoose(c,f)&&(f.ty!=='فروش'||f.p>=c.b*0.5)&&areaOk(c,f);
+const nm=c=>S.files.filter(f=>fits(c,f)).length,nc=f=>S.cus.filter(c=>c.s<4&&fits(c,f)).length,nl=c=>S.files.filter(f=>fitsLoose(c,f)&&!fits(c,f)).length;
 const rl=()=>S.deals.filter(x=>ago(x.d)<30).reduce((a,x)=>a+x.cm,0);
-const fc=()=>Math.round(S.cus.reduce((a,c)=>c.s>0&&c.s<4?a+PROB[c.s]*Math.max(0,...c.pr.map(id=>(S.files.find(f=>f.id===id)||{}).cm||0)):a,0));
+const fc=()=>{
+ const pairs=[];
+ S.cus.forEach((c,ci)=>{if(c.s>0&&c.s<4)(c.pr||[]).forEach(id=>{const f=S.files.find(x=>x.id===id);if(f&&f.st==='فعال'&&f.cm>0)pairs.push({ci,id,v:PROB[c.s]*f.cm})})});
+ pairs.sort((a,b)=>b.v-a.v);
+ const uc=new Set(),uf=new Set();let sum=0;
+ for(const p of pairs){if(uc.has(p.ci)||uf.has(p.id))continue;uc.add(p.ci);uf.add(p.id);sum+=p.v}
+ return Math.round(sum);
+};
 const due=()=>S.cus.filter(c=>c.s<4&&ago(c.lc)>=3);
 document.getElementById('dt').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
 const TABS=[['dash','داشبورد'],['files','فایل‌ها'],['crm','مشتریان'],['vis','بازدید'],['inc','درآمد'],['pub','ویترین']];
@@ -300,14 +322,27 @@ function addFile(){form('فایل جدید',[{k:'t',l:'عنوان فایل'},{k:
  v=>S.files.unshift({id:'f'+now(),t:v.t,a:v.a,ty:v.ty,p:M(+v.p),m:+v.m,r:+v.r,f:'—',x:v.x,ow:v.ow,op:v.op,cm:M(+v.cm),st:'فعال'}))}
 function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (به میلیارد تومان)',y:'money',u:1000},{k:'a',l:'محله مورد نظر'},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
  v=>S.cus.unshift({id:'c'+now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),a:v.a,nt:v.nt,s:0,lc:now(),pr:[]}))}
-function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
- v=>{S.vis.push({t:v.t,c:v.c,f:v.f,d:false});S.vis.sort((a,b)=>a.t.localeCompare(b.t))})}
+const visCmp=(a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))||String(a.t||'').localeCompare(String(b.t||''));
+function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ (خالی یعنی امروز)',y:'date',v:todayStr(),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
+ v=>{S.vis.push({t:v.t,dt:v.dt||todayStr(),c:v.c,f:v.f,d:false});S.vis.sort(visCmp)})}
+function delVis(i){if(S.cf!=='v'+i){S.cf='v'+i;render();return}S.cf='';S.vis.splice(i,1);persist();render()}
+function dateFa(dt){try{return new Date(dt+'T00:00:00').toLocaleDateString('fa-IR',{month:'long',day:'numeric'})}catch(e){return dt}}
 function setGoal(){form('هدف درآمد ماهانه',[{k:'g',l:'هدف ماهانه (به میلیون تومان)',y:'money',u:1}],v=>S.goal=M(+v.g)||S.goal)}
-const msg=f=>`🏡 ${f.t}\n📍 ${f.a}\n📐 ${N(f.m)} متر | ${N(f.r)} خوابه | طبقه ${f.f}\n✨ ${f.x}\n💰 ${f.ty==='فروش'?'قیمت':(PL[f.ty]||'مبلغ ').trim()}: ${fmt(f.p)}\n\nبرای هماهنگی بازدید در خدمتم.\n— سهراب بهادر | بروکر املاک`;
+const msg=f=>{
+ const rows=['🏡 '+f.t,'📍 '+f.a],sp=[];
+ if(f.m>0)sp.push('📐 '+N(f.m)+' متر');if(f.r>0)sp.push(N(f.r)+' خوابه');if(f.f&&f.f!=='—')sp.push('طبقه '+f.f);
+ if(sp.length)rows.push(sp.join(' | '));
+ if(f.x)rows.push('✨ '+f.x);
+ rows.push('💰 '+(f.ty!=='فروش'&&f.pl?f.pl:(f.ty==='فروش'?'قیمت':(PL[f.ty]||'مبلغ ').trim())+': '+fmt(f.p)));
+ if(f.code)rows.push('🔖 کد فایل: '+f.code);
+ rows.push('🌐 تصاویر و فایل‌های بیشتر: broker-amlak.ir','','برای هماهنگی بازدید در خدمتم.','— سهراب بهادر | بروکر املاک');
+ return rows.join('\n');
+};
+function copyAd(){const t=$('#ta');if(!t)return;t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(t.value)}catch(e){}}stat('✓ متن آماده‌ی ارسال کپی شد')}
 function ad(id){
  const f=S.files.find(x=>x.id===id),d=$('#dlg');
- const cs=S.cus.map((c,i)=>({c,i})).filter(x=>x.c.s<4).sort((a,b)=>fits(b.c,f)-fits(a.c,f));
- d.innerHTML=`<h3>ارائه فایل به مشتری</h3><textarea id="ta">${esc(msg(f))}</textarea><label>ارسال برای<select id="sel">${cs.map(x=>`<option value="${x.i}">${esc(x.c.n)}${fits(x.c,f)?' ⭐ مناسب':''}</option>`).join('')||'<option value="-1">اول یک مشتری ثبت کنید</option>'}</select></label><div class="row" style="flex-wrap:wrap"><button class="btn" onclick="logP('${id}',1)">ارسال در واتساپ</button><button class="btn ghost" onclick="logP('${id}',0)">فقط ثبت ارائه</button></div><div class="row"><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div>`;
+ const sc=x=>fits(x.c,f)?2:fitsLoose(x.c,f)?1:0,cs=S.cus.map((c,i)=>({c,i})).filter(x=>x.c.s<4).sort((a,b)=>sc(b)-sc(a));
+ d.innerHTML=`<h3>ارائه فایل به مشتری</h3><textarea id="ta">${esc(msg(f))}</textarea><label>ارسال برای<select id="sel">${cs.map(x=>`<option value="${x.i}">${esc(x.c.n)}${fits(x.c,f)?' ⭐ مناسب':fitsLoose(x.c,f)?' 🟡 در بودجه':''}</option>`).join('')||'<option value="-1">اول یک مشتری ثبت کنید</option>'}</select></label><div class="row" style="flex-wrap:wrap"><button class="btn" onclick="logP('${id}',1)">ارسال در واتساپ</button><button class="btn ghost" onclick="logP('${id}',0)">فقط ثبت ارائه</button><button class="btn ghost" onclick="copyAd()">کپی متن</button></div><div class="row"><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div>`;
  d.showModal();
 }
 function logP(id,wa){
@@ -319,8 +354,10 @@ function logP(id,wa){
 function mv(i,d){
  const c=S.cus[i];
  if(c.s===3&&d>0){const act=S.files.filter(f=>f.st==='فعال');
-  form('ثبت قرارداد برای '+c.n,[{k:'f',l:'فایل معامله',o:act.map(f=>f.t).concat('بدون فایل')},{k:'cm',l:'کمیسیون دریافتی (به میلیون تومان)',y:'money',u:1}],
-  v=>{c.s=4;c.lc=now();S.deals.push({c:c.n,f:v.f,cm:M(+v.cm),d:now()});const f=S.files.find(x=>x.t===v.f);if(f)f.st='قرارداد شده'});return}
+  const used=new Set(),labs=act.map(f=>{let l=f.t,k=1;while(used.has(l)){k++;l=f.t+' · '+(f.code&&k===2?f.code:'#'+k)}used.add(l);return{f,l}});
+  const pres=(c.pr||[]).map(id=>labs.find(x=>x.f.id===id)).filter(Boolean),dflt=Math.max(0,...pres.map(x=>x.f.cm||0));
+  form('ثبت قرارداد برای '+c.n,[{k:'f',l:'فایل معامله',o:labs.map(x=>x.l).concat('بدون فایل'),v:pres.length?pres[pres.length-1].l:undefined},{k:'cm',l:'کمیسیون دریافتی (به میلیون تومان)',y:'money',u:1,v:dflt?String(dflt):undefined}],
+  v=>{c.s=4;c.lc=now();const hit=labs.find(x=>x.l===v.f);S.deals.push({c:c.n,f:v.f,fid:hit?hit.f.id:'',cm:M(+v.cm),d:now()});if(hit)hit.f.st='قرارداد شده'});return}
  c.s=Math.max(0,Math.min(4,c.s+d));c.lc=now();persist();render();
 }
 function touch(id){const c=S.cus.find(x=>x.id===id);if(c){c.lc=now();persist();render()}}
@@ -360,13 +397,14 @@ function buildShowcase(files,prof){
 function tgPub(id){const f=S.files.find(x=>x.id===id);if(!f)return;f.pub=f.pub===false;persist();render()}
 function preview(){const d=$('#dlg2');if(!d)return;d.innerHTML='<iframe style="width:100%;height:70vh;border:0;border-radius:10px" srcdoc="'+esc(buildShowcase(S.files,S.prof).replace('<head>',()=>'<head><script>window.__ASSET_BASE__="../"<\/script>'))+'"></iframe><div class="row"><button class="btn ghost" onclick="$(\'#dlg2\').close()">بستن</button></div>';d.showModal()}
 function dlShow(){const h=buildShowcase(S.files,S.prof),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const visList=()=>S.vis.length?S.vis.map(v=>`<div class="vis ${v.d?'done':''}"><time>${P(v.t)}</time><div>${esc(v.c)}<div class="meta">${esc(v.f)}</div></div></div>`).join(''):'<p class="empty">امروز بازدیدی ثبت نشده.</p>';
+const visToday=()=>S.vis.filter(v=>v.dt===todayStr());
+const visList=()=>visToday().length?visToday().map(v=>`<div class="vis ${v.d?'done':''}"><time>${P(v.t)}</time><div>${esc(v.c)}<div class="meta">${esc(v.f)}</div></div></div>`).join(''):'<p class="empty">امروز بازدیدی ثبت نشده.</p>';
 const V={
 dash(){
  const e=!(S.files.length+S.cus.length+S.vis.length+S.deals.length),r=rl(),pc=Math.min(100,Math.round(r/S.goal*100)),d=due();
  const cnt=STAGES.map((_,i)=>S.cus.filter(c=>c.s===i).length),mx=Math.max(1,...cnt);
  return (e?'<div class="card" style="margin-bottom:12px"><h3>خوش آمدید</h3><p class="meta">هنوز اطلاعاتی ثبت نشده. فایل یا مشتری اضافه کنید، یا اول با داده‌ی نمونه امتحان کنید.</p><button class="btn ghost sm" onclick="seed()">افزودن داده نمونه</button></div>':'')+
- `<div class="stats">${[[S.files.filter(f=>f.st==='فعال').length,'فایل فعال'],[S.cus.filter(c=>c.s<4).length,'مشتری در جریان'],[S.vis.length,'بازدید امروز'],[r,'میلیون تومان درآمد ۳۰ روز']].map(x=>`<div class="card stat"><b>${N(x[0])}</b><span>${x[1]}</span></div>`).join('')}</div>
+ `<div class="stats">${[[S.files.filter(f=>f.st==='فعال').length,'فایل فعال'],[S.cus.filter(c=>c.s<4).length,'مشتری در جریان'],[visToday().length,'بازدید امروز'],[r,'میلیون تومان درآمد ۳۰ روز']].map(x=>`<div class="card stat"><b>${N(x[0])}</b><span>${x[1]}</span></div>`).join('')}</div>
  <div class="card" style="margin-bottom:12px"><h3>هدف ماهانه: ${fmt(S.goal)}</h3><div class="prog"><div style="width:${pc}%"></div></div><span class="meta">${P(pc)}٪ از هدف · پیش‌بینی پرونده‌های جاری: ${fmt(fc())}</span></div>
  <div class="two"><div class="card"><h3>نیاز به پیگیری</h3>${d.length?d.slice(0,5).map(c=>`<div class="vis"><div>${esc(c.n)}<div class="meta">${N(ago(c.lc))} روز از آخرین تماس · ${STAGES[c.s]}</div></div><a class="btn ghost sm" href="tel:${esc(c.p)}" onclick="touch('${c.id}')">تماس</a></div>`).join(''):'<p class="empty">همه‌ی مشتری‌ها به‌روز هستند.</p>'}</div>
  <div class="card"><h3>برنامه امروز</h3>${visList()}</div></div>
@@ -379,19 +417,26 @@ files(){
 crm(){
  return `<div class="bar"><h2 style="margin:0">مسیر فروش</h2><button class="btn" onclick="addCus()">مشتری جدید</button></div>
  <div class="board">${STAGES.map((s,si)=>{const L=S.cus.map((c,i)=>({c,i})).filter(x=>x.c.s===si);
- return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${c.ty==='فروش'?'خرید':c.ty} · تا ${fmt(c.b)}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}<div class="mv"><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`},
+ return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${c.ty==='فروش'?'خرید':c.ty} · تا ${fmt(c.b)}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}${nl(c)?`<div class="meta">${N(nl(c))} فایل دیگر در بودجه (محله یا قیمت متفاوت)</div>`:''}<div class="mv"><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`},
 vis(){
  return `<div class="bar"><h2 style="margin:0">بازدیدهای امروز</h2><button class="btn" onclick="addVis()">بازدید جدید</button></div>
- <div class="card">${S.vis.length?S.vis.map((v,i)=>`<div class="vis ${v.d?'done':''}"><time>${P(v.t)}</time><div>${esc(v.c)}<div class="meta">${esc(v.f)}</div></div><button class="btn ghost sm" onclick="tg(${i})">${v.d?'برگرداندن':'انجام شد'}</button></div>`).join(''):'<p class="empty">بازدیدی ثبت نشده. اولین بازدید را اضافه کنید.</p>'}</div>`},
+ ${(()=>{
+  const T=todayStr(),L=S.vis.map((v,i)=>({v,i}));
+  const row=(x,past)=>`<div class="vis ${x.v.d?'done':''}"><time>${P(x.v.t)}</time><div>${esc(x.v.c)}<div class="meta">${esc(x.v.f)}${x.v.dt&&x.v.dt!==T?' · '+dateFa(x.v.dt):''}</div></div><button class="btn ghost sm" onclick="tg(${x.i})">${x.v.d?'برگرداندن':'انجام شد'}</button>${past?`<button class="btn ghost sm" onclick="delVis(${x.i})">${S.cf==='v'+x.i?'تأیید حذف':'حذف'}</button>`:''}</div>`;
+  const tod=L.filter(x=>x.v.dt===T),up=L.filter(x=>x.v.dt>T),pa=L.filter(x=>x.v.dt<T).reverse();
+  return `<div class="card"><h3>امروز</h3>${tod.length?tod.map(x=>row(x,false)).join(''):'<p class="empty">امروز بازدیدی ثبت نشده. اولین بازدید را اضافه کنید.</p>'}</div>`
+   +(up.length?`<div class="card" style="margin-top:12px"><h3>پیش رو</h3>${up.map(x=>row(x,false)).join('')}</div>`:'')
+   +(pa.length?`<div class="card" style="margin-top:12px"><h3>گذشته</h3>${pa.slice(0,15).map(x=>row(x,true)).join('')}${pa.length>15?`<p class="meta">${N(pa.length-15)} بازدید قدیمی‌تر هم ذخیره است.</p>`:''}</div>`:'');
+ })()}`},
 pub(){
- const L=S.files.filter(f=>f.st==='فعال'),pr=S.prof,on=L.filter(f=>f.pub!==false).length;
+ const L=S.files.filter(f=>f.st==='فعال'&&!f.bk),pr=S.prof,on=L.filter(f=>f.pub!==false).length;
  return `<div class="bar"><h2 style="margin:0">ویترین مشتری</h2><div class="row" style="margin:0"><button class="btn ghost" onclick="preview()">پیش‌نمایش</button><button class="btn" onclick="dlShow()">دانلود فایل ویترین</button></div></div>
  ${(()=>{const c=ghc();return `<div class="card" style="margin-bottom:12px"><h3>انتشار خودکار در سایت</h3><p class="meta">${c?'متصل است. هر تغییر در فایل‌ها یا اطلاعات ویترین خودکار روی سایت می‌رود.':'برای این‌که هر فایل ثبت‌شده خودکار در سایت دیده شود، یک بار به سایت وصل شوید.'}</p><div class="mv">${c?`<button class="btn sm" onclick="pubSite(true)">انتشار همین الان</button><button class="btn ghost sm" onclick="ghAuto()">انتشار خودکار: ${c.auto?'روشن':'خاموش'}</button><button class="btn ghost sm" onclick="ghOff()">قطع اتصال</button>`:'<button class="btn sm" onclick="setupGH()">اتصال به سایت</button>'}</div></div>`})()}
  <div class="two"><div class="card"><h3>اطلاعات تماس شما</h3><p class="meta">${pr.ph?'موبایل: '+P(esc(pr.ph)):'شماره‌ای ثبت نشده'}<br>${esc(pr.ad||'آدرس ثبت نشده')}<br>بله: ${esc(pr.bl||'—')} · اینستاگرام: ${esc(pr.ig||'—')}</p><button class="btn ghost sm" onclick="setProf()">ویرایش</button></div>
  <div class="card"><h3>مشتری چه چیزی می‌بیند؟</h3><p class="meta">فقط عنوان، محله، قیمت، متراژ، تعداد خواب، طبقه و امکانات. کمیسیون، اطلاعات مالک، لیست مشتری‌ها و برنامه‌ی شما هرگز در ویترین نیست.</p></div></div>
  <div class="card" style="margin-top:12px"><h3>فایل‌های قابل نمایش (${N(on)} از ${N(L.length)})</h3>${L.length?L.map(f=>`<div class="vis"><div>${esc(f.t)}<div class="meta">${esc(f.a)} · ${fmt(f.p)}</div></div><button class="btn ${f.pub===false?'ghost ':''}sm" onclick="tgPub('${f.id}')">${f.pub===false?'پنهان':'نمایش'}</button></div>`).join(''):'<p class="empty">هنوز فایل فعالی ندارید.</p>'}</div>`},
 inc(){
- const r=rl(),act=S.files.filter(x=>x.st==='فعال'),avg=act.length?act.reduce((a,x)=>a+(x.cm||0),0)/act.length:0,rem=Math.max(0,S.goal-r),need=avg?Math.ceil(rem/avg):0,pc=Math.min(100,Math.round(r/S.goal*100));
+ const r=rl(),act=S.files.filter(x=>x.st==='فعال'),wc=act.filter(x=>x.cm>0),avg=wc.length?wc.reduce((a,x)=>a+x.cm,0)/wc.length:0,rem=Math.max(0,S.goal-r),need=avg?Math.ceil(rem/avg):0,pc=Math.min(100,Math.round(r/S.goal*100));
  return `<div class="bar"><h2 style="margin:0">درآمد</h2><button class="btn ghost" onclick="setGoal()">تغییر هدف</button></div>
  <div class="stats"><div class="card stat"><b>${N(r)}</b><span>میلیون تومان، ۳۰ روز اخیر</span></div><div class="card stat"><b>${N(fc())}</b><span>پیش‌بینی پرونده‌های جاری</span></div><div class="card stat"><b>${N(S.goal)}</b><span>هدف ماهانه</span></div><div class="card stat"><b>${N(S.deals.length)}</b><span>قرارداد ثبت‌شده</span></div></div>
  <div class="card" style="margin-bottom:12px"><div class="prog"><div style="width:${pc}%"></div></div><p style="margin:0">${rem?(need?`برای رسیدن به هدف حدود <b>${N(need)}</b> معامله‌ی دیگر لازم است. میانگین کمیسیون فایل‌های فعال شما ${fmt(Math.round(avg))} است.`:'برای محاسبه، اول فایل فعال با کمیسیون ثبت کنید.'):'به هدف این ماه رسیدید.'}</p></div>
