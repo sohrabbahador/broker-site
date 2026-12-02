@@ -451,7 +451,7 @@ function clubConvertSave(e){
 function clubFilter(){const box=$('#club-list');if(box)box.innerHTML=clubListHtml()}
 function clubListHtml(){
  const q=CLUB_QUERY.trim().toLocaleLowerCase('fa'),L=CLUBS.filter(c=>(CLUB_CATEGORY==='همه'||c.cat===CLUB_CATEGORY)&&(!q||(c.n+' '+c.p+' '+(c.note||'')).toLocaleLowerCase('fa').includes(q)));
- return L.length?L.map(c=>`<div class="card"><div class="bar" style="margin-bottom:6px"><div><b>${esc(c.n)}</b><div class="meta"><span dir="ltr">${P(esc(c.p))}</span> · ${esc(c.cat||'عمومی')}</div></div>${c.convertedTo?'<span class="badge">منتقل‌شده به مشتریان</span>':''}</div>${c.note?`<p class="meta" style="white-space:pre-wrap">${esc(c.note)}</p>`:''}${(c.history||[]).length?`<div class="meta" style="border-top:1px solid var(--ln);padding-top:7px;margin-top:7px">آخرین ارتباط: ${new Date(c.history[0].at).toLocaleDateString('fa-IR')} · ${esc(c.history[0].text)}</div>`:'<div class="meta">هنوز سابقه ارتباطی ثبت نشده است.</div>'}<div class="mv" style="margin-top:10px"><button class="btn ghost sm" onclick="clubLog('${c.id}')">ثبت ارتباط</button><button class="btn ghost sm" onclick="clubOpen('${c.id}')">ویرایش</button>${c.convertedTo?'':`<button class="btn sm" onclick="clubConvert('${c.id}')">انتقال به مشتریان</button>`}<button class="btn ghost sm" onclick="clubDelete('${c.id}')">حذف</button></div></div>`).join(''):'<p class="empty">مخاطبی با این مشخصات پیدا نشد.</p>';
+ return L.length?L.map(c=>`<article class="club-contact"><div class="club-contact-main"><strong>${esc(c.n)}</strong><span class="club-contact-detail" dir="ltr">${P(esc(c.p))}</span><span class="club-contact-detail">${esc(c.cat||'عمومی')}</span>${c.convertedTo?'<span class="badge">منتقل‌شده</span>':''}</div>${c.note?`<div class="club-contact-note">${esc(c.note)}</div>`:''}${(c.history||[]).length?`<div class="club-contact-history">آخرین ارتباط: ${new Date(c.history[0].at).toLocaleDateString('fa-IR')} · ${esc(c.history[0].text)}</div>`:'<div class="club-contact-history">هنوز سابقه ارتباطی ثبت نشده است.</div>'}<div class="club-contact-actions"><button class="btn ghost sm" onclick="clubLog('${c.id}')">ثبت ارتباط</button><button class="btn ghost sm" onclick="clubOpen('${c.id}')">ویرایش</button>${c.convertedTo?'':`<button class="btn sm" onclick="clubConvert('${c.id}')">انتقال به مشتریان</button>`}<button class="btn ghost sm" onclick="clubDelete('${c.id}')">حذف</button></div></article>`).join(''):'<p class="empty">مخاطبی با این مشخصات پیدا نشد.</p>';
 }
 
 const V={
@@ -476,7 +476,19 @@ crm(){
 club(){
  return `<div class="bar"><h2 style="margin:0">باشگاه مشتریان</h2><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div>
  <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div></div>
- <div id="club-list" class="grid">${clubListHtml()}</div>`;
+ <style>
+ #club-list{display:flex;flex-direction:column;gap:8px}
+ #club-list .club-contact{background:var(--card, #fff);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;min-width:0}
+ #club-list .club-contact-main{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;min-width:0;white-space:nowrap}
+ #club-list .club-contact-main strong{font-size:14px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+ #club-list .club-contact-detail{font-size:12px;color:var(--muted);flex:0 0 auto}
+ #club-list .club-contact-actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-top:8px}
+ #club-list .club-contact-actions .btn{flex:0 0 auto}
+ #club-list .club-contact-note,#club-list .club-contact-history{font-size:12px;color:var(--muted);margin-top:6px;white-space:normal;overflow-wrap:anywhere}
+ @media(min-width:760px){#club-list .club-contact{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px}#club-list .club-contact-main{grid-column:1;grid-row:1}#club-list .club-contact-actions{grid-column:2;grid-row:1;padding-top:0}#club-list .club-contact-note,#club-list .club-contact-history{grid-column:1/-1}}
+ @media(max-width:520px){#club-list .club-contact{padding:9px}#club-list .club-contact-main{gap:8px}#club-list .club-contact-main strong{max-width:34vw}#club-list .club-contact-detail{font-size:11px}#club-list .club-contact-actions .btn{padding:7px 9px;font-size:11px}}
+ </style>
+ <div id="club-list" class="club-list">${clubListHtml()}</div>`;
 },
 vis(){
  return `<div class="bar"><h2 style="margin:0">بازدیدهای امروز</h2><button class="btn" onclick="addVis()">بازدید جدید</button></div>
