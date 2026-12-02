@@ -401,19 +401,89 @@ const visToday=()=>S.vis.filter(v=>v.dt===todayStr());
 const visList=()=>visToday().length?visToday().map(v=>`<div class="vis ${v.d?'done':''}"><time>${P(v.t)}</time><div>${esc(v.c)}<div class="meta">${esc(v.f)}</div></div></div>`).join(''):'<p class="empty">امروز بازدیدی ثبت نشده.</p>';
 
 /* ===== باشگاه مشتریان مستقل؛ بدون اتصال به اطلاعات مشتریان معاملاتی ===== */
-const CLUB_KEY='broker_club_contacts_v1',CLUB_CLOUD_KEY='broker_club_cloud_v1';
+const CLUB_KEY='broker_club_contacts_v1',CLUB_CLOUD_KEY='broker_club_cloud_v1',CLUB_SESSION_KEY='broker_club_session_v1';
 let CLUBS=[],CLUB_QUERY='',CLUB_CATEGORY='همه',CLUB_EDIT=null,CLUB_LOG_TARGET=null,CLUB_CONVERT_TARGET=null;
 const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی'],CLUB_CLOUD={busy:false,msg:'ذخیره‌سازی محلی فعال است'};
 function clubDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
-function clubCloudConfig(){try{return JSON.parse(localStorage.getItem(CLUB_CLOUD_KEY)||'null')}catch(e){return null}}
+function clubCloudConfig(){try{const c=JSON.parse(localStorage.getItem(CLUB_CLOUD_KEY)||'null');return c&&c.url?{...c,token:sessionStorage.getItem(CLUB_SESSION_KEY)||''}:null}catch(e){return null}}
 function clubLoad(){try{const x=JSON.parse(localStorage.getItem(CLUB_KEY)||'[]');CLUBS=Array.isArray(x)?x:[]}catch(e){CLUBS=[]}}
 function clubPersist(){try{localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS))}catch(e){alert('ذخیره اطلاعات باشگاه مشتریان در این دستگاه انجام نشد. فضای ذخیره‌سازی را بررسی کنید.')}clubCloudPush()}
-async function clubCloudRequest(path,method='GET',body){const c=clubCloudConfig();if(!c||!c.url||!c.key)throw new Error('اتصال فضای ابری تنظیم نشده است');const r=await fetch(c.url.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json','X-Club-Key':c.key},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit'});if(!r.ok)throw new Error(r.status===401?'کلید دسترسی نادرست است':`خطای سرور (${r.status})`);return r.status===204?null:r.json()}
-let CLUB_PUSH_TIMER=null;
-function clubCloudPush(){if(!clubCloudConfig())return;clearTimeout(CLUB_PUSH_TIMER);CLUB_PUSH_TIMER=setTimeout(async()=>{try{CLUB_CLOUD.busy=true;CLUB_CLOUD.msg='در حال ذخیره در فضای ابری…';const latest=CLUBS.map(x=>({...x,updatedAt:x.updatedAt||Date.now()}));await clubCloudRequest('/club/contacts','PUT',{contacts:latest});CLUB_CLOUD.msg='ذخیره در فضای ابری انجام شد'}catch(e){CLUB_CLOUD.msg='ذخیره ابری ناموفق؛ اطلاعات روی این دستگاه محفوظ است'}finally{CLUB_CLOUD.busy=false;if(S.tab==='club')render()}},350)}
-async function clubCloudInit(){const c=clubCloudConfig();if(!c)return;try{CLUB_CLOUD.busy=true;CLUB_CLOUD.msg='در حال دریافت اطلاعات از سرور…';if(S.tab==='club')render();for(const deletedId of clubDeletedIds()){await clubCloudRequest('/club/contacts/'+encodeURIComponent(deletedId),'DELETE')}localStorage.setItem('broker_club_deleted_v1','[]');const d=await clubCloudRequest('/club/contacts');const remote=Array.isArray(d.contacts)?d.contacts:[],deletedRemote=new Set(Array.isArray(d.deleted_ids)?d.deleted_ids:[]);if(deletedRemote.size)CLUBS=CLUBS.filter(x=>!deletedRemote.has(x.id));if(!remote.length&&CLUBS.length){await clubCloudRequest('/club/contacts','PUT',{contacts:CLUBS});CLUB_CLOUD.msg='اطلاعات قبلی به فضای ابری منتقل شد'}else{const byId=new Map();[...remote,...CLUBS].forEach(x=>{const old=byId.get(x.id);if(!old||Number(x.updatedAt||0)>=Number(old.updatedAt||0))byId.set(x.id,x)});const byPhone=new Map();Array.from(byId.values()).forEach(x=>{const k=clubDigits(x.p);if(!k)return;const old=byPhone.get(k);if(!old||Number(x.updatedAt||0)>=Number(old.updatedAt||0))byPhone.set(k,x)});CLUBS=Array.from(byPhone.values());localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS));if(CLUBS.length)await clubCloudRequest('/club/contacts','PUT',{contacts:CLUBS});CLUB_CLOUD.msg='اطلاعات با فضای ابری همگام شد'}}catch(e){CLUB_CLOUD.msg='اتصال برقرار نشد؛ ذخیره محلی فعال است'}finally{CLUB_CLOUD.busy=false;if(S.tab==='club')render()}}
-function clubCloudConnect(){form('اتصال باشگاه مشتریان به فضای ابری',[{k:'url',l:'آدرس سرویس Render (HTTPS)',v:(clubCloudConfig()||{}).url||''},{k:'key',l:'کلید اختصاصی باشگاه مشتریان',y:'password',v:(clubCloudConfig()||{}).key||''}],v=>{const url=v.url.trim().replace(/\/$/,'');if(!/^https:\/\//i.test(url)||!v.key.trim())throw new Error('آدرس HTTPS و کلید دسترسی را وارد کنید');localStorage.setItem(CLUB_CLOUD_KEY,JSON.stringify({url,key:v.key.trim()}));clubCloudInit()})}
-function clubDeletedIds(){try{return JSON.parse(localStorage.getItem('broker_club_deleted_v1')||'[]')}catch(e){return []}} function clubRememberDeleted(id){const a=clubDeletedIds();if(!a.includes(id)){a.push(id);localStorage.setItem('broker_club_deleted_v1',JSON.stringify(a))}} async function clubCloudDelete(id){if(!clubCloudConfig()){clubRememberDeleted(id);return}try{await clubCloudRequest('/club/contacts/'+encodeURIComponent(id),'DELETE');localStorage.setItem('broker_club_deleted_v1',JSON.stringify(clubDeletedIds().filter(x=>x!==id)))}catch(e){clubRememberDeleted(id);CLUB_CLOUD.msg='حذف از سرور در انتظار اتصال مجدد است'}}
+async function clubCloudRequest(path,method='GET',body){
+ const c=clubCloudConfig();if(!c||!c.url||!c.token)throw new Error('برای اتصال ابری، ابتدا ورود مدیر را انجام دهید');
+ const r=await fetch(c.url.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.token},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit'});
+ if(!r.ok){if(r.status===401)sessionStorage.removeItem(CLUB_SESSION_KEY);const data=await r.json().catch(()=>({}));throw new Error(r.status===401?'نشست مدیر منقضی شده؛ دوباره وارد شوید':(data.detail||`خطای سرور (${r.status})`))}
+ return r.status===204?null:r.json()
+}
+let CLUB_PUSH_TIMER=null,CLUB_PUSH_CHAIN=Promise.resolve();
+function clubCloudPush(){
+ if(!clubCloudConfig()?.token)return;
+ clearTimeout(CLUB_PUSH_TIMER);
+ CLUB_PUSH_TIMER=setTimeout(()=>{
+  CLUB_PUSH_CHAIN=CLUB_PUSH_CHAIN.then(async()=>{
+   if(!clubCloudConfig()?.token)return;
+   try{
+    CLUB_CLOUD.busy=true;CLUB_CLOUD.msg='در حال ذخیره در فضای ابری…';
+    const latest=CLUBS.map(x=>({...x,updatedAt:Number(x.updatedAt||x.createdAt||Date.now())}));
+    await clubCloudRequest('/panel/club/contacts','PUT',{contacts:latest});
+    CLUBS=latest;localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS));CLUB_CLOUD.msg='ذخیره در فضای ابری انجام شد';
+   }catch(e){CLUB_CLOUD.msg=e.message.includes('منقضی')?'برای ادامه همگام‌سازی دوباره وارد شوید':'ذخیره ابری ناموفق؛ اطلاعات روی این دستگاه محفوظ است'}
+   finally{CLUB_CLOUD.busy=false;if(S.tab==='club')render()}
+  }).catch(()=>{});
+ },450)
+}
+async function clubCloudInit(){
+ const c=clubCloudConfig();if(!c||!c.token){CLUB_CLOUD.msg=c?'برای همگام‌سازی وارد حساب مدیر شوید':'ذخیره‌سازی محلی فعال است';return}
+ if(CLUB_CLOUD.busy)return;
+ try{
+  CLUB_CLOUD.busy=true;CLUB_CLOUD.msg='در حال دریافت اطلاعات از سرور…';if(S.tab==='club')render();
+  const pending=clubDeletedIds(),done=[];
+  for(const deletedId of pending){await clubCloudRequest('/panel/club/contacts/'+encodeURIComponent(deletedId),'DELETE');done.push(deletedId)}
+  if(done.length)localStorage.setItem('broker_club_deleted_v1',JSON.stringify(pending.filter(x=>!done.includes(x))));
+  const d=await clubCloudRequest('/panel/club/contacts');
+  const remote=Array.isArray(d.contacts)?d.contacts:[],deletedRemote=new Set(Array.isArray(d.deleted_ids)?d.deleted_ids:[]);
+  const byId=new Map();
+  [...remote,...CLUBS.filter(x=>!deletedRemote.has(x.id))].forEach(x=>{
+   const old=byId.get(x.id);
+   if(!old||Number(x.updatedAt||x.createdAt||0)>=Number(old.updatedAt||old.createdAt||0))byId.set(x.id,x)
+  });
+  const byPhone=new Map();
+  Array.from(byId.values()).forEach(x=>{
+   const k=clubDigits(x.p);if(!k)return;
+   const old=byPhone.get(k);
+   if(!old||Number(x.updatedAt||x.createdAt||0)>=Number(old.updatedAt||old.createdAt||0))byPhone.set(k,x)
+  });
+  CLUBS=Array.from(byPhone.values()).map(x=>({...x,updatedAt:Number(x.updatedAt||x.createdAt||Date.now())}));
+  localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS));
+  if(CLUBS.length)await clubCloudRequest('/panel/club/contacts','PUT',{contacts:CLUBS});
+  CLUB_CLOUD.msg=remote.length?'اطلاعات با فضای ابری همگام شد':(CLUBS.length?'اطلاعات قبلی به فضای ابری منتقل شد':'اتصال ابری آماده است؛ هنوز مخاطبی ثبت نشده است')
+ }catch(e){CLUB_CLOUD.msg=e.message.includes('منقضی')?'نشست مدیر منقضی شده؛ دوباره وارد شوید':'اتصال برقرار نشد؛ اطلاعات محلی محفوظ است'}
+ finally{CLUB_CLOUD.busy=false;if(S.tab==='club')render()}
+}
+function clubCloudConnect(){
+ const c=clubCloudConfig(),d=$('#dlg');
+ d.innerHTML=`<form id="club-cloud-login" onsubmit="clubCloudLogin(event)" style="display:grid;gap:12px"><h3>اتصال امن باشگاه مشتریان</h3><label>آدرس سرویس Render<input name="url" type="url" value="${esc(c?.url||'https://broker-club-8oef.onrender.com')}" required></label><label>رمز ورود مدیر باشگاه<input name="password" type="password" autocomplete="current-password" required></label><p id="club-cloud-error" class="meta" style="color:#c0392b;margin:0"></p><p class="meta">رمز مدیر در مرورگر ذخیره نمی‌شود؛ فقط نشست موقت ورود نگهداری می‌شود.</p><div class="row"><button class="btn" type="submit">ورود و اتصال</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
+ d.showModal()
+}
+async function clubCloudLogin(e){
+ e.preventDefault();const f=e.target,url=f.elements.url.value.trim().replace(/\/$/,''),password=f.elements.password.value,err=$('#club-cloud-error');
+ if(!/^https:\/\//i.test(url)||!password){err.textContent='آدرس HTTPS و رمز مدیر را وارد کنید.';return}
+ const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='در حال بررسی…';
+ try{
+  const r=await fetch(url+'/panel/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password}),cache:'no-store',credentials:'omit'});
+  const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.detail||`خطای ورود (${r.status})`);
+  if(!data.access_token)throw new Error('پاسخ ورود سرور معتبر نیست');
+  localStorage.setItem(CLUB_CLOUD_KEY,JSON.stringify({url}));sessionStorage.setItem(CLUB_SESSION_KEY,data.access_token);
+  $('#dlg').close();CLUB_CLOUD.msg='ورود موفق؛ در حال همگام‌سازی';await clubCloudInit()
+ }catch(ex){err.textContent=ex.message;submit.disabled=false;submit.textContent='ورود و اتصال'}
+}
+function clubCloudLogout(){sessionStorage.removeItem(CLUB_SESSION_KEY);CLUB_CLOUD.msg='از فضای ابری خارج شدید؛ اطلاعات محلی باقی است';if(S.tab==='club')render()}
+function clubDeletedIds(){try{return JSON.parse(localStorage.getItem('broker_club_deleted_v1')||'[]')}catch(e){return []}}
+function clubRememberDeleted(id){const a=clubDeletedIds();if(!a.includes(id)){a.push(id);localStorage.setItem('broker_club_deleted_v1',JSON.stringify(a))}}
+async function clubCloudDelete(id){
+ if(!clubCloudConfig()?.token){clubRememberDeleted(id);return}
+ try{await clubCloudRequest('/panel/club/contacts/'+encodeURIComponent(id),'DELETE');localStorage.setItem('broker_club_deleted_v1',JSON.stringify(clubDeletedIds().filter(x=>x!==id)))}
+ catch(e){clubRememberDeleted(id);CLUB_CLOUD.msg='حذف از سرور در انتظار اتصال مجدد است'}
+}
 function clubOpen(id){
  const c=CLUBS.find(x=>x.id===id)||{n:'',p:'',cat:'عمومی',note:''};CLUB_EDIT=id||null;
  const opts=CLUB_CATEGORIES.map(x=>`<option${x===c.cat?' selected':''}>${x}</option>`).join('');
@@ -426,8 +496,9 @@ function clubSave(e){
  const dup=CLUBS.find(x=>clubDigits(x.p)===digits&&x.id!==CLUB_EDIT);
  if(dup){$('#club-error').textContent='این شماره قبلاً در باشگاه مشتریان ثبت شده است.';return}
  const v={n,p,cat:f.elements.cat.value,note:f.elements.note.value.trim()};
- if(CLUB_EDIT){const c=CLUBS.find(x=>x.id===CLUB_EDIT);if(c)Object.assign(c,v,{updatedAt:Date.now()})}
- else CLUBS.unshift({id:'club-'+Date.now(),...v,createdAt:Date.now(),updatedAt:Date.now(),history:[],convertedTo:null});
+ const stamp=Date.now();
+ if(CLUB_EDIT){const c=CLUBS.find(x=>x.id===CLUB_EDIT);if(c)Object.assign(c,v,{updatedAt:stamp})}
+ else CLUBS.unshift({id:'club-'+stamp,...v,createdAt:stamp,updatedAt:stamp,history:[],convertedTo:null});
  clubPersist();$('#dlg').close();render();
 }
 function clubLog(id){
@@ -482,7 +553,7 @@ crm(){
  return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${c.ty==='فروش'?'خرید':c.ty} · تا ${fmt(c.b)}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}${nl(c)?`<div class="meta">${N(nl(c))} فایل دیگر در بودجه (محله یا قیمت متفاوت)</div>`:''}<div class="mv"><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`},
 club(){
  return `<div class="bar"><h2 style="margin:0">باشگاه مشتریان</h2><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div>
- <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div><div class="club-cloud-row"><button class="btn ghost sm" onclick="clubCloudConnect()">تنظیم اتصال ابری</button><button class="btn ghost sm" onclick="clubCloudInit()" ${CLUB_CLOUD.busy?"disabled":""}>همگام‌سازی</button><span class="club-cloud-state">${esc(CLUB_CLOUD.msg)}</span></div></div>
+ <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div><div class="club-cloud-row"><button class="btn ghost sm" onclick="clubCloudConnect()">ورود و اتصال ابری</button><button class="btn ghost sm" onclick="clubCloudInit()" ${CLUB_CLOUD.busy?"disabled":""}>همگام‌سازی</button>${clubCloudConfig()?.token?'<button class="btn ghost sm" onclick="clubCloudLogout()">خروج</button>':''}<span class="club-cloud-state">${esc(CLUB_CLOUD.msg)}</span></div></div>
  <style>
  #club-list{display:flex;flex-direction:column;gap:7px}
  #club-list .club-contact{position:relative;background:var(--card,#fff);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;min-width:0}
@@ -606,7 +677,7 @@ render();
 try{const raw=localStorage.getItem(KEY);if(raw)loadState(JSON.parse(raw))}catch(e){}
 clubLoad();
 render();
-clubCloudInit();
+if(clubCloudConfig()?.token)clubCloudInit();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 crmAuto();
 let IP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;$('#ib').hidden=false});
