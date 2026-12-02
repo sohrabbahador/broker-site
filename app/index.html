@@ -401,12 +401,19 @@ const visToday=()=>S.vis.filter(v=>v.dt===todayStr());
 const visList=()=>visToday().length?visToday().map(v=>`<div class="vis ${v.d?'done':''}"><time>${P(v.t)}</time><div>${esc(v.c)}<div class="meta">${esc(v.f)}</div></div></div>`).join(''):'<p class="empty">امروز بازدیدی ثبت نشده.</p>';
 
 /* ===== باشگاه مشتریان مستقل؛ بدون اتصال به اطلاعات مشتریان معاملاتی ===== */
-const CLUB_KEY='broker_club_contacts_v1';
+const CLUB_KEY='broker_club_contacts_v1',CLUB_CLOUD_KEY='broker_club_cloud_v1';
 let CLUBS=[],CLUB_QUERY='',CLUB_CATEGORY='همه',CLUB_EDIT=null,CLUB_LOG_TARGET=null,CLUB_CONVERT_TARGET=null;
-const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی'];
+const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی'],CLUB_CLOUD={busy:false,msg:'ذخیره‌سازی محلی فعال است'};
 function clubDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
+function clubCloudConfig(){try{return JSON.parse(localStorage.getItem(CLUB_CLOUD_KEY)||'null')}catch(e){return null}}
 function clubLoad(){try{const x=JSON.parse(localStorage.getItem(CLUB_KEY)||'[]');CLUBS=Array.isArray(x)?x:[]}catch(e){CLUBS=[]}}
-function clubPersist(){try{localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS))}catch(e){alert('ذخیره اطلاعات باشگاه مشتریان در این دستگاه انجام نشد. فضای ذخیره‌سازی را بررسی کنید.')}}
+function clubPersist(){try{localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS))}catch(e){alert('ذخیره اطلاعات باشگاه مشتریان در این دستگاه انجام نشد. فضای ذخیره‌سازی را بررسی کنید.')}clubCloudPush()}
+async function clubCloudRequest(path,method='GET',body){const c=clubCloudConfig();if(!c||!c.url||!c.key)throw new Error('اتصال فضای ابری تنظیم نشده است');const r=await fetch(c.url.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json','X-Club-Key':c.key},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit'});if(!r.ok)throw new Error(r.status===401?'کلید دسترسی نادرست است':`خطای سرور (${r.status})`);return r.status===204?null:r.json()}
+let CLUB_PUSH_TIMER=null;
+function clubCloudPush(){if(!clubCloudConfig())return;clearTimeout(CLUB_PUSH_TIMER);CLUB_PUSH_TIMER=setTimeout(async()=>{try{CLUB_CLOUD.busy=true;CLUB_CLOUD.msg='در حال ذخیره در فضای ابری…';const latest=CLUBS.map(x=>({...x,updatedAt:x.updatedAt||Date.now()}));await clubCloudRequest('/club/contacts','PUT',{contacts:latest});CLUB_CLOUD.msg='ذخیره در فضای ابری انجام شد'}catch(e){CLUB_CLOUD.msg='ذخیره ابری ناموفق؛ اطلاعات روی این دستگاه محفوظ است'}finally{CLUB_CLOUD.busy=false;if(S.tab==='club')render()}},350)}
+async function clubCloudInit(){const c=clubCloudConfig();if(!c)return;try{CLUB_CLOUD.busy=true;CLUB_CLOUD.msg='در حال دریافت اطلاعات از سرور…';if(S.tab==='club')render();for(const deletedId of clubDeletedIds()){await clubCloudRequest('/club/contacts/'+encodeURIComponent(deletedId),'DELETE')}localStorage.setItem('broker_club_deleted_v1','[]');const d=await clubCloudRequest('/club/contacts');const remote=Array.isArray(d.contacts)?d.contacts:[],deletedRemote=new Set(Array.isArray(d.deleted_ids)?d.deleted_ids:[]);if(deletedRemote.size)CLUBS=CLUBS.filter(x=>!deletedRemote.has(x.id));if(!remote.length&&CLUBS.length){await clubCloudRequest('/club/contacts','PUT',{contacts:CLUBS});CLUB_CLOUD.msg='اطلاعات قبلی به فضای ابری منتقل شد'}else{const byId=new Map();[...remote,...CLUBS].forEach(x=>{const old=byId.get(x.id);if(!old||Number(x.updatedAt||0)>=Number(old.updatedAt||0))byId.set(x.id,x)});const byPhone=new Map();Array.from(byId.values()).forEach(x=>{const k=clubDigits(x.p);if(!k)return;const old=byPhone.get(k);if(!old||Number(x.updatedAt||0)>=Number(old.updatedAt||0))byPhone.set(k,x)});CLUBS=Array.from(byPhone.values());localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS));if(CLUBS.length)await clubCloudRequest('/club/contacts','PUT',{contacts:CLUBS});CLUB_CLOUD.msg='اطلاعات با فضای ابری همگام شد'}}catch(e){CLUB_CLOUD.msg='اتصال برقرار نشد؛ ذخیره محلی فعال است'}finally{CLUB_CLOUD.busy=false;if(S.tab==='club')render()}}
+function clubCloudConnect(){form('اتصال باشگاه مشتریان به فضای ابری',[{k:'url',l:'آدرس سرویس Render (HTTPS)',v:(clubCloudConfig()||{}).url||''},{k:'key',l:'کلید اختصاصی باشگاه مشتریان',y:'password',v:(clubCloudConfig()||{}).key||''}],v=>{const url=v.url.trim().replace(/\/$/,'');if(!/^https:\/\//i.test(url)||!v.key.trim())throw new Error('آدرس HTTPS و کلید دسترسی را وارد کنید');localStorage.setItem(CLUB_CLOUD_KEY,JSON.stringify({url,key:v.key.trim()}));clubCloudInit()})}
+function clubDeletedIds(){try{return JSON.parse(localStorage.getItem('broker_club_deleted_v1')||'[]')}catch(e){return []}} function clubRememberDeleted(id){const a=clubDeletedIds();if(!a.includes(id)){a.push(id);localStorage.setItem('broker_club_deleted_v1',JSON.stringify(a))}} async function clubCloudDelete(id){if(!clubCloudConfig()){clubRememberDeleted(id);return}try{await clubCloudRequest('/club/contacts/'+encodeURIComponent(id),'DELETE');localStorage.setItem('broker_club_deleted_v1',JSON.stringify(clubDeletedIds().filter(x=>x!==id)))}catch(e){clubRememberDeleted(id);CLUB_CLOUD.msg='حذف از سرور در انتظار اتصال مجدد است'}}
 function clubOpen(id){
  const c=CLUBS.find(x=>x.id===id)||{n:'',p:'',cat:'عمومی',note:''};CLUB_EDIT=id||null;
  const opts=CLUB_CATEGORIES.map(x=>`<option${x===c.cat?' selected':''}>${x}</option>`).join('');
@@ -419,8 +426,8 @@ function clubSave(e){
  const dup=CLUBS.find(x=>clubDigits(x.p)===digits&&x.id!==CLUB_EDIT);
  if(dup){$('#club-error').textContent='این شماره قبلاً در باشگاه مشتریان ثبت شده است.';return}
  const v={n,p,cat:f.elements.cat.value,note:f.elements.note.value.trim()};
- if(CLUB_EDIT){const c=CLUBS.find(x=>x.id===CLUB_EDIT);if(c)Object.assign(c,v)}
- else CLUBS.unshift({id:'club-'+Date.now(),...v,createdAt:Date.now(),history:[],convertedTo:null});
+ if(CLUB_EDIT){const c=CLUBS.find(x=>x.id===CLUB_EDIT);if(c)Object.assign(c,v,{updatedAt:Date.now()})}
+ else CLUBS.unshift({id:'club-'+Date.now(),...v,createdAt:Date.now(),updatedAt:Date.now(),history:[],convertedTo:null});
  clubPersist();$('#dlg').close();render();
 }
 function clubLog(id){
@@ -429,12 +436,12 @@ function clubLog(id){
 }
 function clubLogSave(e){
  e.preventDefault();const c=CLUBS.find(x=>x.id===CLUB_LOG_TARGET),entry=e.target.elements.entry.value.trim();if(!c||!entry)return;
- c.history=c.history||[];c.history.unshift({at:Date.now(),text:entry});clubPersist();$('#dlg').close();render();
+ c.history=c.history||[];c.history.unshift({at:Date.now(),text:entry});c.updatedAt=Date.now();clubPersist();$('#dlg').close();render();
 }
 function clubDelete(id){
  const c=CLUBS.find(x=>x.id===id);if(!c)return;
  if(!confirm('مخاطب «'+c.n+'» از باشگاه مشتریان حذف شود؟'))return;
- CLUBS=CLUBS.filter(x=>x.id!==id);clubPersist();render();
+ CLUBS=CLUBS.filter(x=>x.id!==id);clubPersist();clubCloudDelete(id);render();
 }
 function clubConvert(id){
  const c=CLUBS.find(x=>x.id===id);if(!c||c.convertedTo)return;
@@ -446,12 +453,12 @@ function clubConvertSave(e){
  const f=e.target,bRaw=String(f.elements.b.value||'').trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)),b=Number(bRaw)||0;
  const id='c'+Date.now();
  S.cus.unshift({id,n:c.n,p:c.p,ty:f.elements.ty.value,b:M(b),a:f.elements.a.value.trim(),nt:c.note||'',s:0,lc:now(),pr:[]});
- c.convertedTo=id;c.convertedAt=Date.now();clubPersist();persist();$('#dlg').close();go('crm');
+ c.convertedTo=id;c.convertedAt=Date.now();c.updatedAt=Date.now();clubPersist();persist();$('#dlg').close();go('crm');
 }
 function clubFilter(){const box=$('#club-list');if(box)box.innerHTML=clubListHtml()}
 function clubListHtml(){
  const q=CLUB_QUERY.trim().toLocaleLowerCase('fa'),L=CLUBS.filter(c=>(CLUB_CATEGORY==='همه'||c.cat===CLUB_CATEGORY)&&(!q||(c.n+' '+c.p+' '+(c.note||'')).toLocaleLowerCase('fa').includes(q)));
- return L.length?L.map(c=>`<article class="club-contact"><div class="club-contact-main"><strong>${esc(c.n)}</strong><span class="club-contact-detail" dir="ltr">${P(esc(c.p))}</span><span class="club-contact-detail">${esc(c.cat||'عمومی')}</span>${c.convertedTo?'<span class="badge">منتقل‌شده</span>':''}</div>${c.note?`<div class="club-contact-note">${esc(c.note)}</div>`:''}${(c.history||[]).length?`<div class="club-contact-history">آخرین ارتباط: ${new Date(c.history[0].at).toLocaleDateString('fa-IR')} · ${esc(c.history[0].text)}</div>`:'<div class="club-contact-history">هنوز سابقه ارتباطی ثبت نشده است.</div>'}<div class="club-contact-actions"><button class="btn ghost sm" onclick="clubLog('${c.id}')">ثبت ارتباط</button><button class="btn ghost sm" onclick="clubOpen('${c.id}')">ویرایش</button>${c.convertedTo?'':`<button class="btn sm" onclick="clubConvert('${c.id}')">انتقال به مشتریان</button>`}<button class="btn ghost sm" onclick="clubDelete('${c.id}')">حذف</button></div></article>`).join(''):'<p class="empty">مخاطبی با این مشخصات پیدا نشد.</p>';
+ return L.length?L.map(c=>`<article class="club-contact"><div class="club-contact-main"><strong title="${esc(c.n)}">${esc(c.n)}</strong><a class="club-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><span class="club-category">${esc(c.cat||'عمومی')}</span>${c.convertedTo?'<span class="badge">منتقل‌شده</span>':''}<details class="club-menu"><summary aria-label="عملیات مخاطب">⋯</summary><div class="club-menu-items"><button class="btn ghost sm" onclick="clubLog('${c.id}')">ثبت ارتباط</button><button class="btn ghost sm" onclick="clubOpen('${c.id}')">ویرایش</button>${c.convertedTo?'':`<button class="btn sm" onclick="clubConvert('${c.id}')">انتقال به مشتریان</button>`}<button class="btn ghost sm" onclick="clubDelete('${c.id}')">حذف</button></div></details></div>${c.note?`<div class="club-contact-note">${esc(c.note)}</div>`:''}${(c.history||[]).length?`<div class="club-contact-history">آخرین ارتباط: ${new Date(c.history[0].at).toLocaleDateString('fa-IR')} · ${esc(c.history[0].text)}</div>`:'<div class="club-contact-history">هنوز سابقه ارتباطی ثبت نشده است.</div>'}</article>`).join(''):'<p class="empty">مخاطبی با این مشخصات پیدا نشد.</p>';
 }
 
 const V={
@@ -475,18 +482,24 @@ crm(){
  return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${c.ty==='فروش'?'خرید':c.ty} · تا ${fmt(c.b)}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}${nl(c)?`<div class="meta">${N(nl(c))} فایل دیگر در بودجه (محله یا قیمت متفاوت)</div>`:''}<div class="mv"><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`},
 club(){
  return `<div class="bar"><h2 style="margin:0">باشگاه مشتریان</h2><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div>
- <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div></div>
+ <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div><div class="club-cloud-row"><button class="btn ghost sm" onclick="clubCloudConnect()">تنظیم اتصال ابری</button><button class="btn ghost sm" onclick="clubCloudInit()" ${CLUB_CLOUD.busy?"disabled":""}>همگام‌سازی</button><span class="club-cloud-state">${esc(CLUB_CLOUD.msg)}</span></div></div>
  <style>
- #club-list{display:flex;flex-direction:column;gap:8px}
- #club-list .club-contact{background:var(--card, #fff);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;min-width:0}
- #club-list .club-contact-main{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;min-width:0;white-space:nowrap}
- #club-list .club-contact-main strong{font-size:14px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
- #club-list .club-contact-detail{font-size:12px;color:var(--muted);flex:0 0 auto}
- #club-list .club-contact-actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-top:8px}
- #club-list .club-contact-actions .btn{flex:0 0 auto}
- #club-list .club-contact-note,#club-list .club-contact-history{font-size:12px;color:var(--muted);margin-top:6px;white-space:normal;overflow-wrap:anywhere}
- @media(min-width:760px){#club-list .club-contact{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px}#club-list .club-contact-main{grid-column:1;grid-row:1}#club-list .club-contact-actions{grid-column:2;grid-row:1;padding-top:0}#club-list .club-contact-note,#club-list .club-contact-history{grid-column:1/-1}}
- @media(max-width:520px){#club-list .club-contact{padding:9px}#club-list .club-contact-main{gap:8px}#club-list .club-contact-main strong{max-width:34vw}#club-list .club-contact-detail{font-size:11px}#club-list .club-contact-actions .btn{padding:7px 9px;font-size:11px}}
+ #club-list{display:flex;flex-direction:column;gap:7px}
+ #club-list .club-contact{position:relative;background:var(--card,#fff);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;min-width:0}
+ #club-list .club-contact-main{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
+ #club-list .club-contact-main strong{font-size:13px;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis}
+ #club-list .club-phone{font-size:12px;color:var(--tx);text-decoration:none;flex:0 0 auto}
+ #club-list .club-category{font-size:11px;color:var(--mu);background:var(--bg);padding:2px 7px;border-radius:20px;overflow:hidden;text-overflow:ellipsis}
+ #club-list .club-menu{position:relative;margin-inline-start:auto;flex:0 0 auto}
+ #club-list .club-menu summary{list-style:none;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:9px;font-size:22px;line-height:1;color:var(--mu)}
+ #club-list .club-menu summary::-webkit-details-marker{display:none}
+ #club-list .club-menu[open] summary{background:var(--pr2);color:var(--pr)}
+ #club-list .club-menu-items{position:absolute;z-index:20;inset-inline-end:0;top:34px;min-width:158px;padding:6px;background:var(--sf);border:1px solid var(--ln);border-radius:11px;box-shadow:0 8px 24px #0002;display:grid;gap:4px}
+ #club-list .club-menu-items .btn{width:100%;text-align:right;justify-content:flex-start}
+ #club-list .club-contact-note,#club-list .club-contact-history{font-size:11px;color:var(--mu);margin-top:5px;white-space:normal;overflow-wrap:anywhere}
+ #club-list .club-cloud-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+ #club-list .club-cloud-state{font-size:11px;color:var(--mu)}
+ @media(max-width:520px){#club-list .club-contact{padding:8px 9px}#club-list .club-contact-main{gap:7px}#club-list .club-contact-main strong{max-width:30vw;font-size:12px}#club-list .club-phone{font-size:11px}#club-list .club-category{font-size:10px;padding:2px 5px}}
  </style>
  <div id="club-list" class="club-list">${clubListHtml()}</div>`;
 },
@@ -593,6 +606,7 @@ render();
 try{const raw=localStorage.getItem(KEY);if(raw)loadState(JSON.parse(raw))}catch(e){}
 clubLoad();
 render();
+clubCloudInit();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 crmAuto();
 let IP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;$('#ib').hidden=false});
