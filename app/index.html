@@ -276,7 +276,7 @@ const fc=()=>{
 };
 const due=()=>S.cus.filter(c=>c.s<4&&ago(c.lc)>=3);
 document.getElementById('dt').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
-const TABS=[['dash','داشبورد'],['files','فایل‌ها'],['crm','مشتریان'],['vis','بازدید'],['inc','درآمد'],['pub','ویترین']];
+const TABS=[['dash','داشبورد'],['files','فایل‌ها'],['crm','مشتریان'],['club','باشگاه مشتریان'],['vis','بازدید'],['inc','درآمد'],['pub','ویترین']];
 function go(t){S.tab=t;render();scrollTo(0,0)}
 let FM=null;
 const M=x=>x>=1e6?x/1e6:x;
@@ -399,6 +399,61 @@ function preview(){const d=$('#dlg2');if(!d)return;d.innerHTML='<iframe style="w
 function dlShow(){const h=buildShowcase(S.files,S.prof),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const visToday=()=>S.vis.filter(v=>v.dt===todayStr());
 const visList=()=>visToday().length?visToday().map(v=>`<div class="vis ${v.d?'done':''}"><time>${P(v.t)}</time><div>${esc(v.c)}<div class="meta">${esc(v.f)}</div></div></div>`).join(''):'<p class="empty">امروز بازدیدی ثبت نشده.</p>';
+
+/* ===== باشگاه مشتریان مستقل؛ بدون اتصال به اطلاعات مشتریان معاملاتی ===== */
+const CLUB_KEY='broker_club_contacts_v1';
+let CLUBS=[],CLUB_QUERY='',CLUB_CATEGORY='همه',CLUB_EDIT=null,CLUB_LOG_TARGET=null,CLUB_CONVERT_TARGET=null;
+const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی'];
+function clubDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
+function clubLoad(){try{const x=JSON.parse(localStorage.getItem(CLUB_KEY)||'[]');CLUBS=Array.isArray(x)?x:[]}catch(e){CLUBS=[]}}
+function clubPersist(){try{localStorage.setItem(CLUB_KEY,JSON.stringify(CLUBS))}catch(e){alert('ذخیره اطلاعات باشگاه مشتریان در این دستگاه انجام نشد. فضای ذخیره‌سازی را بررسی کنید.')}}
+function clubOpen(id){
+ const c=CLUBS.find(x=>x.id===id)||{n:'',p:'',cat:'عمومی',note:''};CLUB_EDIT=id||null;
+ const opts=CLUB_CATEGORIES.map(x=>`<option${x===c.cat?' selected':''}>${x}</option>`).join('');
+ $('#dlg').innerHTML=`<form id="club-form" onsubmit="clubSave(event)" style="display:grid;gap:12px"><h3>${id?'ویرایش مخاطب':'ثبت مخاطب جدید'}</h3><label>نام و نام خانوادگی<input name="n" value="${esc(c.n)}" required></label><label>شماره موبایل<input name="p" type="tel" inputmode="tel" value="${esc(c.p)}" required></label><label>دسته‌بندی<select name="cat">${opts}</select></label><label>توضیحات کوتاه<textarea name="note" style="height:90px">${esc(c.note||'')}</textarea></label><p id="club-error" class="meta" style="color:#c0392b;margin:0"></p><div class="row"><button class="btn" type="submit">ذخیره مخاطب</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
+ $('#dlg').showModal();
+}
+function clubSave(e){
+ e.preventDefault();const f=e.target,n=f.elements.n.value.trim(),p=f.elements.p.value.trim(),digits=clubDigits(p);
+ if(!n||!digits){$('#club-error').textContent='نام و شماره موبایل را وارد کنید.';return}
+ const dup=CLUBS.find(x=>clubDigits(x.p)===digits&&x.id!==CLUB_EDIT);
+ if(dup){$('#club-error').textContent='این شماره قبلاً در باشگاه مشتریان ثبت شده است.';return}
+ const v={n,p,cat:f.elements.cat.value,note:f.elements.note.value.trim()};
+ if(CLUB_EDIT){const c=CLUBS.find(x=>x.id===CLUB_EDIT);if(c)Object.assign(c,v)}
+ else CLUBS.unshift({id:'club-'+Date.now(),...v,createdAt:Date.now(),history:[],convertedTo:null});
+ clubPersist();$('#dlg').close();render();
+}
+function clubLog(id){
+ const c=CLUBS.find(x=>x.id===id);if(!c)return;CLUB_LOG_TARGET=id;
+ $('#dlg').innerHTML=`<form id="club-log-form" onsubmit="clubLogSave(event)" style="display:grid;gap:12px"><h3>ثبت سابقه ارتباط: ${esc(c.n)}</h3><label>شرح تماس یا گفتگو<textarea name="entry" required style="height:120px" placeholder="مثلاً تماس تلفنی؛ نتیجه گفتگو..."></textarea></label><div class="row"><button class="btn" type="submit">ثبت سابقه</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;$('#dlg').showModal();
+}
+function clubLogSave(e){
+ e.preventDefault();const c=CLUBS.find(x=>x.id===CLUB_LOG_TARGET),entry=e.target.elements.entry.value.trim();if(!c||!entry)return;
+ c.history=c.history||[];c.history.unshift({at:Date.now(),text:entry});clubPersist();$('#dlg').close();render();
+}
+function clubDelete(id){
+ const c=CLUBS.find(x=>x.id===id);if(!c)return;
+ if(!confirm('مخاطب «'+c.n+'» از باشگاه مشتریان حذف شود؟'))return;
+ CLUBS=CLUBS.filter(x=>x.id!==id);clubPersist();render();
+}
+function clubConvert(id){
+ const c=CLUBS.find(x=>x.id===id);if(!c||c.convertedTo)return;
+ CLUB_CONVERT_TARGET=id;
+ $('#dlg').innerHTML=`<form id="club-convert-form" onsubmit="clubConvertSave(event)" style="display:grid;gap:12px"><h3>انتقال به مشتریان معاملاتی</h3><p class="meta">مخاطب «${esc(c.n)}» با سوابقش در باشگاه باقی می‌ماند و یک پرونده در بخش مشتریان ساخته می‌شود.</p><label>نوع درخواست<select name="ty"><option>خرید</option><option>رهن و اجاره</option><option>تهاتر</option></select></label><label>سقف بودجه (میلیارد تومان)<input name="b" inputmode="decimal" placeholder="در صورت اطلاع"></label><label>محله مورد نظر<input name="a" placeholder="در صورت اطلاع"></label><div class="row"><button class="btn" type="submit">تأیید انتقال</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;$('#dlg').showModal();
+}
+function clubConvertSave(e){
+ e.preventDefault();const c=CLUBS.find(x=>x.id===CLUB_CONVERT_TARGET);if(!c||c.convertedTo)return;
+ const f=e.target,bRaw=String(f.elements.b.value||'').trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)),b=Number(bRaw)||0;
+ const id='c'+Date.now();
+ S.cus.unshift({id,n:c.n,p:c.p,ty:f.elements.ty.value,b:M(b),a:f.elements.a.value.trim(),nt:c.note||'',s:0,lc:now(),pr:[]});
+ c.convertedTo=id;c.convertedAt=Date.now();clubPersist();persist();$('#dlg').close();go('crm');
+}
+function clubFilter(){const box=$('#club-list');if(box)box.innerHTML=clubListHtml()}
+function clubListHtml(){
+ const q=CLUB_QUERY.trim().toLocaleLowerCase('fa'),L=CLUBS.filter(c=>(CLUB_CATEGORY==='همه'||c.cat===CLUB_CATEGORY)&&(!q||(c.n+' '+c.p+' '+(c.note||'')).toLocaleLowerCase('fa').includes(q)));
+ return L.length?L.map(c=>`<div class="card"><div class="bar" style="margin-bottom:6px"><div><b>${esc(c.n)}</b><div class="meta"><span dir="ltr">${P(esc(c.p))}</span> · ${esc(c.cat||'عمومی')}</div></div>${c.convertedTo?'<span class="badge">منتقل‌شده به مشتریان</span>':''}</div>${c.note?`<p class="meta" style="white-space:pre-wrap">${esc(c.note)}</p>`:''}${(c.history||[]).length?`<div class="meta" style="border-top:1px solid var(--ln);padding-top:7px;margin-top:7px">آخرین ارتباط: ${new Date(c.history[0].at).toLocaleDateString('fa-IR')} · ${esc(c.history[0].text)}</div>`:'<div class="meta">هنوز سابقه ارتباطی ثبت نشده است.</div>'}<div class="mv" style="margin-top:10px"><button class="btn ghost sm" onclick="clubLog('${c.id}')">ثبت ارتباط</button><button class="btn ghost sm" onclick="clubOpen('${c.id}')">ویرایش</button>${c.convertedTo?'':`<button class="btn sm" onclick="clubConvert('${c.id}')">انتقال به مشتریان</button>`}<button class="btn ghost sm" onclick="clubDelete('${c.id}')">حذف</button></div></div>`).join(''):'<p class="empty">مخاطبی با این مشخصات پیدا نشد.</p>';
+}
+
 const V={
 dash(){
  const e=!(S.files.length+S.cus.length+S.vis.length+S.deals.length),r=rl(),pc=Math.min(100,Math.round(r/S.goal*100)),d=due();
@@ -418,6 +473,11 @@ crm(){
  return `<div class="bar"><h2 style="margin:0">مسیر فروش</h2><button class="btn" onclick="addCus()">مشتری جدید</button></div>
  <div class="board">${STAGES.map((s,si)=>{const L=S.cus.map((c,i)=>({c,i})).filter(x=>x.c.s===si);
  return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${c.ty==='فروش'?'خرید':c.ty} · تا ${fmt(c.b)}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}${nl(c)?`<div class="meta">${N(nl(c))} فایل دیگر در بودجه (محله یا قیمت متفاوت)</div>`:''}<div class="mv"><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`},
+club(){
+ return `<div class="bar"><h2 style="margin:0">باشگاه مشتریان</h2><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div>
+ <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div></div>
+ <div id="club-list" class="grid">${clubListHtml()}</div>`;
+},
 vis(){
  return `<div class="bar"><h2 style="margin:0">بازدیدهای امروز</h2><button class="btn" onclick="addVis()">بازدید جدید</button></div>
  ${(()=>{
@@ -519,6 +579,7 @@ function crmAuto(){
 /* ===== پایان همگام‌سازی ===== */
 render();
 try{const raw=localStorage.getItem(KEY);if(raw)loadState(JSON.parse(raw))}catch(e){}
+clubLoad();
 render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 crmAuto();
