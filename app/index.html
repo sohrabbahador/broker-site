@@ -403,7 +403,7 @@ const visList=()=>visToday().length?visToday().map(v=>`<div class="vis ${v.d?'do
 /* ===== باشگاه مشتریان مستقل؛ بدون اتصال به اطلاعات مشتریان معاملاتی ===== */
 const CLUB_KEY='broker_club_contacts_v1',CLUB_CLOUD_KEY='broker_club_cloud_v1',CLUB_SESSION_KEY='broker_club_session_v1';
 let CLUBS=[],CLUB_QUERY='',CLUB_CATEGORY='همه',CLUB_EDIT=null,CLUB_LOG_TARGET=null,CLUB_CONVERT_TARGET=null;
-const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی'],CLUB_CLOUD={busy:false,msg:'ذخیره‌سازی محلی فعال است'};
+const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی','موجرین','مستاجرین','خریدار آپارتمان','فروشنده آپارتمان','نگهبان/سرایدار','لابی من','مدیر ساختمان'],CLUB_CLOUD={busy:false,msg:'ذخیره‌سازی محلی فعال است'};
 function clubDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
 function clubCloudConfig(){try{const c=JSON.parse(localStorage.getItem(CLUB_CLOUD_KEY)||'null');return c&&c.url?{...c,token:sessionStorage.getItem(CLUB_SESSION_KEY)||''}:null}catch(e){return null}}
 function clubLoad(){try{const x=JSON.parse(localStorage.getItem(CLUB_KEY)||'[]');CLUBS=Array.isArray(x)?x:[]}catch(e){CLUBS=[]}}
@@ -556,11 +556,11 @@ club(){
  <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div><div class="club-cloud-row"><button class="btn ghost sm" onclick="clubCloudConnect()">ورود و اتصال ابری</button><button class="btn ghost sm" onclick="clubCloudInit()" ${CLUB_CLOUD.busy?"disabled":""}>همگام‌سازی</button>${clubCloudConfig()?.token?'<button class="btn ghost sm" onclick="clubCloudLogout()">خروج</button>':''}<span class="club-cloud-state">${esc(CLUB_CLOUD.msg)}</span></div></div>
  <style>
  #club-list{display:flex;flex-direction:column;gap:7px}
- #club-list .club-contact{position:relative;background:var(--card,#fff);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;min-width:0}
- #club-list .club-contact-main{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
- #club-list .club-contact-main strong{font-size:13px;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis}
- #club-list .club-phone{font-size:12px;color:var(--tx);text-decoration:none;flex:0 0 auto}
- #club-list .club-category{font-size:11px;color:var(--mu);background:var(--bg);padding:2px 7px;border-radius:20px;overflow:hidden;text-overflow:ellipsis}
+ #club-list .club-contact{position:relative;background:var(--card,#fff);border:1px solid var(--ln);border-radius:12px;padding:7px 9px;min-width:0}
+ #club-list .club-contact-main{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;min-height:30px}
+ #club-list .club-contact-main strong{font-size:15px;line-height:20px;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis}
+ #club-list .club-phone{font-size:14px;line-height:20px;color:var(--tx);text-decoration:none;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #club-list .club-category{font-size:11px;line-height:18px;color:var(--mu);background:var(--bg);padding:1px 6px;border-radius:20px;overflow:hidden;text-overflow:ellipsis}
  #club-list .club-menu{position:relative;margin-inline-start:auto;flex:0 0 auto}
  #club-list .club-menu summary{list-style:none;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:9px;font-size:22px;line-height:1;color:var(--mu)}
  #club-list .club-menu summary::-webkit-details-marker{display:none}
@@ -570,7 +570,7 @@ club(){
  #club-list .club-contact-note,#club-list .club-contact-history{font-size:11px;color:var(--mu);margin-top:5px;white-space:normal;overflow-wrap:anywhere}
  #club-list .club-cloud-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
  #club-list .club-cloud-state{font-size:11px;color:var(--mu)}
- @media(max-width:520px){#club-list .club-contact{padding:8px 9px}#club-list .club-contact-main{gap:7px}#club-list .club-contact-main strong{max-width:30vw;font-size:12px}#club-list .club-phone{font-size:11px}#club-list .club-category{font-size:10px;padding:2px 5px}}
+ @media(max-width:520px){#club-list .club-contact{padding:6px 8px}#club-list .club-contact-main{gap:5px;min-height:30px}#club-list .club-contact-main strong{max-width:32vw;font-size:14px;line-height:19px}#club-list .club-phone{font-size:13px;line-height:19px}#club-list .club-category{font-size:10px;line-height:17px;padding:1px 5px}}
  </style>
  <div id="club-list" class="club-list">${clubListHtml()}</div>`;
 },
