@@ -403,6 +403,7 @@ const visList=()=>visToday().length?visToday().map(v=>`<div class="vis ${v.d?'do
 /* ===== باشگاه مشتریان مستقل؛ بدون اتصال به اطلاعات مشتریان معاملاتی ===== */
 const CLUB_KEY='broker_club_contacts_v1',CLUB_CLOUD_KEY='broker_club_cloud_v1',CLUB_SESSION_KEY='broker_club_session_v1';
 let CLUBS=[],CLUB_QUERY='',CLUB_CATEGORY='همه',CLUB_EDIT=null,CLUB_LOG_TARGET=null,CLUB_CONVERT_TARGET=null;
+let CLUB_IMPORT_ROWS=[],CLUB_IMPORT_FILE='';
 const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی','موجرین','مستاجرین','خریدار آپارتمان','فروشنده آپارتمان','نگهبان/سرایدار','لابی من','مدیر ساختمان'],CLUB_CLOUD={busy:false,msg:'ذخیره‌سازی محلی فعال است'};
 function clubDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
 function clubCloudConfig(){try{const c=JSON.parse(localStorage.getItem(CLUB_CLOUD_KEY)||'null');return c&&c.url?{...c,token:sessionStorage.getItem(CLUB_SESSION_KEY)||''}:null}catch(e){return null}}
@@ -484,6 +485,50 @@ async function clubCloudDelete(id){
  try{await clubCloudRequest('/panel/club/contacts/'+encodeURIComponent(id),'DELETE');localStorage.setItem('broker_club_deleted_v1',JSON.stringify(clubDeletedIds().filter(x=>x!==id)))}
  catch(e){clubRememberDeleted(id);CLUB_CLOUD.msg='حذف از سرور در انتظار اتصال مجدد است'}
 }
+function clubPhoneKey(v){let d=clubDigits(v);if(d.startsWith('0098'))d=d.slice(4);else if(d.startsWith('98')&&d.length>=12)d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return d}
+function clubCsvRows(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(ch===','&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);row=[];cell=''}else cell+=ch}
+ row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);return rows
+}
+function clubImportParse(text,fileName){
+ const rows=[];if(/\.vcf$/i.test(fileName)||/BEGIN:VCARD/i.test(text)){
+  const cards=text.replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'').split(/END:VCARD/i);
+  cards.forEach(card=>{if(!/BEGIN:VCARD/i.test(card))return;const lines=card.split(/\r?\n/);let name='',tel='';
+   for(const line of lines){const ix=line.indexOf(':');if(ix<0)continue;const key=line.slice(0,ix).toUpperCase(),val=line.slice(ix+1).replace(/\\([nN,;\\])/g,(_,x)=>x.toLowerCase()==='n'?' ':x).trim();
+    if(/^FN(?:;|$)/.test(key))name=val;else if(!name&&/^N(?:;|$)/.test(key)){const p=val.split(';').filter(Boolean);name=[p[1],p[0],...p.slice(2)].join(' ').trim()}if(/^TEL(?:;|$)/.test(key)&&!tel)tel=val;
+   }if(name&&tel)rows.push({n:name,p:tel})
+  });
+ }else{
+  const a=clubCsvRows(text);if(!a.length)return rows;const norm=x=>String(x||'').trim().toLocaleLowerCase('fa');const headers=a[0].map(norm);const find=tests=>headers.findIndex(h=>tests.some(t=>h.includes(t)));
+  let ni=find(['نام و نام خانوادگی','نام','name','full name','display name']),pi=find(['شماره موبایل','موبایل','تلفن','شماره','phone','mobile','tel']);let start=1;
+  if(ni<0||pi<0){ni=0;pi=1;start=0}
+  for(let i=start;i<a.length;i++){const r=a[i];if(r.length<=Math.max(ni,pi))continue;const n=String(r[ni]||'').trim(),p=String(r[pi]||'').trim();if(n&&p)rows.push({n,p})}
+ }
+ const seen=new Set();return rows.map(x=>({n:String(x.n||'').trim(),p:String(x.p||'').trim()})).filter(x=>{const k=clubPhoneKey(x.p);if(!x.n||k.length<10||k.length>15||seen.has(k))return false;seen.add(k);return true})
+}
+function clubImportOpen(){
+ CLUB_IMPORT_ROWS=[];CLUB_IMPORT_FILE='';
+ $('#dlg').innerHTML=`<div style="display:grid;gap:12px"><h3 style="margin:0">ورود گروهی مخاطبین</h3><p class="meta" style="margin:0">فایل خروجی مخاطبین گوشی (VCF) یا فایل Excel ذخیره‌شده با فرمت CSV را انتخاب کنید. اطلاعات فقط پس از پیش‌نمایش و تأیید وارد باشگاه می‌شود.</p><label>انتخاب فایل مخاطبین<input id="club-import-file" type="file" accept=".vcf,.csv,text/vcard,text/csv" onchange="clubImportRead(this.files[0])"></label><label>دسته‌بندی این گروه<select id="club-import-cat">${CLUB_CATEGORIES.map(x=>`<option>${x}</option>`).join('')}</select></label><div id="club-import-preview" class="meta">هنوز فایلی انتخاب نشده است.</div><div class="row"><button id="club-import-save" class="btn" type="button" onclick="clubImportSave()" disabled>ثبت مخاطبین جدید</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">بستن</button></div></div>`;
+ $('#dlg').showModal()
+}
+function clubImportRead(file){
+ if(!file)return;const box=$('#club-import-preview'),save=$('#club-import-save');if(!/\.(vcf|csv)$/i.test(file.name)){box.textContent='فرمت فایل پشتیبانی نمی‌شود؛ فایل VCF یا CSV انتخاب کنید.';save.disabled=true;return}
+ const reader=new FileReader();reader.onload=()=>{try{CLUB_IMPORT_ROWS=clubImportParse(String(reader.result||''),file.name);CLUB_IMPORT_FILE=file.name;clubImportPreview()}catch(e){CLUB_IMPORT_ROWS=[];box.textContent='خواندن فایل ممکن نشد. لطفاً فایل خروجی مخاطبین را بررسی کنید.';save.disabled=true}};reader.onerror=()=>{box.textContent='خواندن فایل ناموفق بود.';save.disabled=true};reader.readAsText(file,'UTF-8')
+}
+function clubImportPreview(){
+ const existing=new Set(CLUBS.map(x=>clubPhoneKey(x.p)).filter(Boolean)),unique=new Set(),valid=[],duplicates=[];
+ CLUB_IMPORT_ROWS.forEach(x=>{const k=clubPhoneKey(x.p);if(!k||k.length<10||k.length>15)return;if(existing.has(k)||unique.has(k))duplicates.push(x);else{unique.add(k);valid.push(x)}});
+ const box=$('#club-import-preview'),save=$('#club-import-save');if(!box||!save)return;
+ box.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px"><span>قابل ثبت: <b>${N(valid.length)}</b></span><span>تکراری: <b>${N(duplicates.length)}</b></span><span>ردشده/نامعتبر: <b>${N(Math.max(0,CLUB_IMPORT_ROWS.length-valid.length-duplicates.length))}</b></span></div><div style="max-height:210px;overflow:auto;border:1px solid var(--ln);border-radius:9px;padding:7px">${valid.slice(0,12).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--ln)"><span>${esc(x.n)}</span><span dir="ltr">${esc(x.p)}</span></div>`).join('')||'مخاطب جدید و معتبری برای ثبت پیدا نشد.'}${valid.length>12?`<div class="meta">و ${N(valid.length-12)} مخاطب دیگر…</div>`:''}</div><p class="meta" style="margin:7px 0 0">تکراری‌ها بدون تغییر اطلاعات قبلی رد می‌شوند. دسته انتخاب‌شده برای تمام مخاطبین جدید اعمال می‌شود.</p>`;
+ save.disabled=!valid.length;save.textContent=`ثبت ${N(valid.length)} مخاطب جدید`
+}
+function clubImportSave(){
+ const cat=$('#club-import-cat')?.value||'عمومی',existing=new Set(CLUBS.map(x=>clubPhoneKey(x.p)).filter(Boolean)),seen=new Set();const fresh=[];
+ CLUB_IMPORT_ROWS.forEach(x=>{const k=clubPhoneKey(x.p);if(!x.n||k.length<10||k.length>15||existing.has(k)||seen.has(k))return;seen.add(k);fresh.push({id:'club-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),n:x.n,p:x.p,cat,note:'',createdAt:Date.now(),updatedAt:Date.now(),history:[],convertedTo:null,source:'import',importFile:CLUB_IMPORT_FILE})});
+ if(!fresh.length){alert('مخاطب جدیدی برای ثبت وجود ندارد.');return}
+ CLUBS=[...fresh,...CLUBS];clubPersist();$('#dlg').close();CLUB_CATEGORY='همه';CLUB_QUERY='';render();alert(`${N(fresh.length)} مخاطب با موفقیت به باشگاه اضافه شد.`)
+}
 function clubOpen(id){
  const c=CLUBS.find(x=>x.id===id)||{n:'',p:'',cat:'عمومی',note:''};CLUB_EDIT=id||null;
  const opts=CLUB_CATEGORIES.map(x=>`<option${x===c.cat?' selected':''}>${x}</option>`).join('');
@@ -552,7 +597,7 @@ crm(){
  <div class="board">${STAGES.map((s,si)=>{const L=S.cus.map((c,i)=>({c,i})).filter(x=>x.c.s===si);
  return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${c.ty==='فروش'?'خرید':c.ty} · تا ${fmt(c.b)}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}${nl(c)?`<div class="meta">${N(nl(c))} فایل دیگر در بودجه (محله یا قیمت متفاوت)</div>`:''}<div class="mv"><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`},
 club(){
- return `<div class="bar"><h2 style="margin:0">باشگاه مشتریان</h2><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div>
+ return `<div class="bar"><h2 style="margin:0">باشگاه مشتریان</h2><div class="row"><button class="btn ghost" onclick="clubImportOpen()">ورود گروهی مخاطبین</button><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div></div>
  <div class="card" style="margin-bottom:12px"><p class="meta" style="margin-top:0">دفترچه مستقل مخاطبان؛ این اطلاعات با مشتریان معاملاتی و فایل‌های ملکی ادغام نمی‌شود.</p><input type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="row" style="margin-top:9px"><select style="max-width:220px" onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...CLUB_CATEGORIES].map(x=>`<option${CLUB_CATEGORY===x?' selected':''}>${x}</option>`).join('')}</select><span class="meta">${N(CLUBS.length)} مخاطب</span></div><div class="club-cloud-row"><button class="btn ghost sm" onclick="clubCloudConnect()">ورود و اتصال ابری</button><button class="btn ghost sm" onclick="clubCloudInit()" ${CLUB_CLOUD.busy?"disabled":""}>همگام‌سازی</button>${clubCloudConfig()?.token?'<button class="btn ghost sm" onclick="clubCloudLogout()">خروج</button>':''}<span class="club-cloud-state">${esc(CLUB_CLOUD.msg)}</span></div></div>
  <style>
  #club-list{display:flex;flex-direction:column;gap:7px}
