@@ -492,13 +492,18 @@ function clubCsvRows(text){
  row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);return rows
 }
 function clubVCardDecodeValue(key,raw){
- let value=String(raw||'');
- if(/ENCODING=QUOTED-PRINTABLE/i.test(key)){
-  value=value.replace(/=\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
-  try{value=new TextDecoder('utf-8').decode(Uint8Array.from(value,ch=>ch.charCodeAt(0)))}catch(e){}
+  let value=String(raw||'');
+  if(/ENCODING\s*=\s*QUOTED-PRINTABLE/i.test(key)){
+   value=value.replace(/=\r?\n/g,'');
+   const bytes=[];
+   for(let i=0;i<value.length;i++){
+    if(value[i]==='='&&/^[0-9a-f]{2}$/i.test(value.slice(i+1,i+3))){bytes.push(parseInt(value.slice(i+1,i+3),16));i+=2}
+    else {const code=value.charCodeAt(i);if(code<=255)bytes.push(code);else {const encoded=new TextEncoder().encode(value[i]);bytes.push(...encoded)}}
+   }
+   try{value=new TextDecoder(/CHARSET\s*=\s*([^;:]+)/i.exec(key)?.[1]?.replace(/['"]/g,'')||'utf-8').decode(new Uint8Array(bytes))}catch(e){try{value=new TextDecoder('utf-8').decode(new Uint8Array(bytes))}catch(_){}}
+  }
+  return value.replace(/\\([nN,;\\])/g,(_,x)=>x.toLowerCase()==='n'?' ':x).trim();
  }
- return value.replace(/\\([nN,;\\])/g,(_,x)=>x.toLowerCase()==='n'?' ':x).trim();
-}
 function clubImportParse(text,fileName){
  const rows=[];if(/\.vcf$/i.test(fileName)||/BEGIN:VCARD/i.test(text)){
   const normalized=String(text||'').replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'').replace(/=\r?\n/g,'');
@@ -516,6 +521,21 @@ function clubImportParse(text,fileName){
  }
  const seen=new Set();return rows.map(x=>({n:String(x.n||'').trim(),p:String(x.p||'').trim()})).filter(x=>{const k=clubPhoneKey(x.p);if(!x.n||k.length<10||k.length>15||seen.has(k))return false;seen.add(k);return true})
 }
+ function clubImportOpen(){
+  CLUB_IMPORT_ROWS=[];CLUB_IMPORT_FILE='';
+  const options=CLUB_CATEGORIES.map(x=>`<option${x==='آشنایان'?' selected':''}>${x}</option>`).join('');
+  $('#dlg').innerHTML=`<div style="display:grid;gap:12px"><h3 style="margin:0">ورود گروهی مخاطبین</h3><p class="meta" style="margin:0">فایل مخاطبین گوشی با فرمت VCF یا فایل CSV را انتخاب کنید. پیش از ثبت، نام‌ها و شماره‌ها بررسی می‌شوند.</p><label>انتخاب فایل مخاطبین<input id="club-import-file" type="file" accept=".vcf,.csv,text/vcard,text/csv" onchange="clubImportRead(this.files[0])"></label><label>دسته‌بندی مخاطبین<select id="club-import-cat">${options}</select></label><div id="club-import-preview" class="meta">هنوز فایلی انتخاب نشده است.</div><div class="row"><button id="club-import-save" class="btn" type="button" onclick="clubImportSave()" disabled>ثبت مخاطبین جدید</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></div>`;
+  $('#dlg').showModal();
+ }
+ function clubImportRead(file){
+  if(!file)return;
+  const box=$('#club-import-preview'),save=$('#club-import-save');
+  if(!/\.(vcf|csv)$/i.test(file.name)){box.textContent='فرمت فایل پشتیبانی نمی‌شود؛ فایل VCF یا CSV انتخاب کنید.';save.disabled=true;return}
+  const reader=new FileReader();
+  reader.onload=()=>{try{CLUB_IMPORT_ROWS=clubImportParse(String(reader.result||''),file.name);CLUB_IMPORT_FILE=file.name;clubImportPreview()}catch(e){CLUB_IMPORT_ROWS=[];box.textContent='خواندن فایل ناموفق بود. لطفاً فایل مخاطبین را بررسی کنید.';save.disabled=true}};
+  reader.onerror=()=>{box.textContent='خواندن فایل ناموفق بود.';save.disabled=true};
+  reader.readAsText(file,'UTF-8');
+ }
 function clubImportPreview(){
  const existing=new Set(CLUBS.map(x=>clubPhoneKey(x.p)).filter(Boolean)),unique=new Set(),valid=[],duplicates=[];
  CLUB_IMPORT_ROWS.forEach(x=>{const k=clubPhoneKey(x.p);if(!k||k.length<10||k.length>15)return;if(existing.has(k)||unique.has(k))duplicates.push(x);else{unique.add(k);valid.push(x)}});
