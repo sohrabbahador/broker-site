@@ -491,12 +491,21 @@ function clubCsvRows(text){
  for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(ch===','&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);row=[];cell=''}else cell+=ch}
  row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);return rows
 }
+function clubVCardDecodeValue(key,raw){
+ let value=String(raw||'');
+ if(/ENCODING=QUOTED-PRINTABLE/i.test(key)){
+  value=value.replace(/=\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+  try{value=new TextDecoder('utf-8').decode(Uint8Array.from(value,ch=>ch.charCodeAt(0)))}catch(e){}
+ }
+ return value.replace(/\\([nN,;\\])/g,(_,x)=>x.toLowerCase()==='n'?' ':x).trim();
+}
 function clubImportParse(text,fileName){
  const rows=[];if(/\.vcf$/i.test(fileName)||/BEGIN:VCARD/i.test(text)){
-  const cards=text.replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'').split(/END:VCARD/i);
+  const normalized=String(text||'').replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'').replace(/=\r?\n/g,'');
+  const cards=normalized.split(/END:VCARD/i);
   cards.forEach(card=>{if(!/BEGIN:VCARD/i.test(card))return;const lines=card.split(/\r?\n/);let name='',tel='';
-   for(const line of lines){const ix=line.indexOf(':');if(ix<0)continue;const key=line.slice(0,ix).toUpperCase(),val=line.slice(ix+1).replace(/\\([nN,;\\])/g,(_,x)=>x.toLowerCase()==='n'?' ':x).trim();
-    if(/^FN(?:;|$)/.test(key))name=val;else if(!name&&/^N(?:;|$)/.test(key)){const p=val.split(';').filter(Boolean);name=[p[1],p[0],...p.slice(2)].join(' ').trim()}if(/^TEL(?:;|$)/.test(key)&&!tel)tel=val;
+   for(const line of lines){const ix=line.indexOf(':');if(ix<0)continue;const key=line.slice(0,ix).toUpperCase(),val=clubVCardDecodeValue(key,line.slice(ix+1));
+    if(/^FN(?:;|$)/.test(key))name=val;else if(!name&&/^N(?:;|$)/.test(key)){const p=val.split(';');name=[p[1],p[0],...p.slice(2)].filter(Boolean).join(' ').trim()}if(/^TEL(?:;|$)/.test(key)&&!tel)tel=val;
    }if(name&&tel)rows.push({n:name,p:tel})
   });
  }else{
@@ -506,15 +515,6 @@ function clubImportParse(text,fileName){
   for(let i=start;i<a.length;i++){const r=a[i];if(r.length<=Math.max(ni,pi))continue;const n=String(r[ni]||'').trim(),p=String(r[pi]||'').trim();if(n&&p)rows.push({n,p})}
  }
  const seen=new Set();return rows.map(x=>({n:String(x.n||'').trim(),p:String(x.p||'').trim()})).filter(x=>{const k=clubPhoneKey(x.p);if(!x.n||k.length<10||k.length>15||seen.has(k))return false;seen.add(k);return true})
-}
-function clubImportOpen(){
- CLUB_IMPORT_ROWS=[];CLUB_IMPORT_FILE='';
- $('#dlg').innerHTML=`<div style="display:grid;gap:12px"><h3 style="margin:0">ورود گروهی مخاطبین</h3><p class="meta" style="margin:0">فایل خروجی مخاطبین گوشی (VCF) یا فایل Excel ذخیره‌شده با فرمت CSV را انتخاب کنید. اطلاعات فقط پس از پیش‌نمایش و تأیید وارد باشگاه می‌شود.</p><label>انتخاب فایل مخاطبین<input id="club-import-file" type="file" accept=".vcf,.csv,text/vcard,text/csv" onchange="clubImportRead(this.files[0])"></label><label>دسته‌بندی این گروه<select id="club-import-cat">${CLUB_CATEGORIES.map(x=>`<option>${x}</option>`).join('')}</select></label><div id="club-import-preview" class="meta">هنوز فایلی انتخاب نشده است.</div><div class="row"><button id="club-import-save" class="btn" type="button" onclick="clubImportSave()" disabled>ثبت مخاطبین جدید</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">بستن</button></div></div>`;
- $('#dlg').showModal()
-}
-function clubImportRead(file){
- if(!file)return;const box=$('#club-import-preview'),save=$('#club-import-save');if(!/\.(vcf|csv)$/i.test(file.name)){box.textContent='فرمت فایل پشتیبانی نمی‌شود؛ فایل VCF یا CSV انتخاب کنید.';save.disabled=true;return}
- const reader=new FileReader();reader.onload=()=>{try{CLUB_IMPORT_ROWS=clubImportParse(String(reader.result||''),file.name);CLUB_IMPORT_FILE=file.name;clubImportPreview()}catch(e){CLUB_IMPORT_ROWS=[];box.textContent='خواندن فایل ممکن نشد. لطفاً فایل خروجی مخاطبین را بررسی کنید.';save.disabled=true}};reader.onerror=()=>{box.textContent='خواندن فایل ناموفق بود.';save.disabled=true};reader.readAsText(file,'UTF-8')
 }
 function clubImportPreview(){
  const existing=new Set(CLUBS.map(x=>clubPhoneKey(x.p)).filter(Boolean)),unique=new Set(),valid=[],duplicates=[];
