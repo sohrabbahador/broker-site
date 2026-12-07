@@ -404,7 +404,7 @@ const visList=()=>visToday().length?visToday().map(v=>`<div class="vis ${v.d?'do
 const CLUB_KEY='broker_club_contacts_v1',CLUB_CLOUD_KEY='broker_club_cloud_v1',CLUB_SESSION_KEY='broker_club_session_v1';
 let CLUBS=[],CLUB_QUERY='',CLUB_CATEGORY='همه',CLUB_EDIT=null,CLUB_LOG_TARGET=null,CLUB_CONVERT_TARGET=null;
 let CLUB_IMPORT_ROWS=[],CLUB_IMPORT_FILE='';
-const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','مشتریان قدیمی','موجرین','مستاجرین','خریدار آپارتمان','فروشنده آپارتمان','نگهبان/سرایدار','لابی من','مدیر ساختمان'],CLUB_CLOUD={busy:false,msg:'ذخیره‌سازی محلی فعال است'};
+const CLUB_CATEGORIES=['عمومی','مخاطبان جدید','آشنایان','معرفی‌شده‌ها','دلال','مشتریان قدیمی','موجرین','مستاجرین','خریدار آپارتمان','فروشنده آپارتمان','نگهبان/سرایدار','لابی من','مدیر ساختمان'],CLUB_CLOUD={busy:false,msg:'ذخیره‌سازی محلی فعال است'};
 function clubDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
 function clubCloudConfig(){try{const c=JSON.parse(localStorage.getItem(CLUB_CLOUD_KEY)||'null');return c&&c.url?{...c,token:sessionStorage.getItem(CLUB_SESSION_KEY)||''}:null}catch(e){return null}}
 function clubLoad(){try{const x=JSON.parse(localStorage.getItem(CLUB_KEY)||'[]');CLUBS=Array.isArray(x)?x:[]}catch(e){CLUBS=[]}}
