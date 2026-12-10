@@ -557,19 +557,24 @@ function clubImportSave(){
 function clubOpen(id){
  const c=CLUBS.find(x=>x.id===id)||{n:'',p:'',cat:'عمومی',note:''};CLUB_EDIT=id||null;
  const opts=clubCategories().map(x=>`<option${x===c.cat?' selected':''}>${x}</option>`).join('');
- $('#dlg').innerHTML=`<form id="club-form" onsubmit="clubSave(event)" style="display:grid;gap:12px"><h3>${id?'ویرایش مخاطب':'ثبت مخاطب جدید'}</h3><label>نام و نام خانوادگی (در صورت نداشتن نام خالی بگذارید)<input name="n" value="${esc(c.n==='بدون نام'?'':c.n)}" placeholder="بدون نام"></label><label>شماره موبایل<input name="p" type="tel" inputmode="tel" value="${esc(c.p)}" required></label><label>دسته‌بندی<select name="cat">${opts}</select></label><label>توضیحات کوتاه<textarea name="note" style="height:90px">${esc(c.note||'')}</textarea></label><p id="club-error" class="meta" style="color:#c0392b;margin:0"></p><div class="row"><button class="btn" type="submit">ذخیره مخاطب</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
+ const actions=id?`<button class="btn" type="submit" value="exit">ذخیره مخاطب</button>`:`<button class="btn" type="submit" value="next">ذخیره و ثبت بعدی</button><button class="btn ghost" type="submit" value="exit">ذخیره و خروج</button>`;
+ $('#dlg').innerHTML=`<form id="club-form" onsubmit="clubSave(event)" style="display:grid;gap:12px"><h3>${id?'ویرایش مخاطب':'ثبت مخاطب جدید'}</h3><label>نام و نام خانوادگی (در صورت نداشتن نام خالی بگذارید)<input name="n" value="${esc(c.n==='بدون نام'?'':c.n)}" placeholder="بدون نام"></label><label>شماره موبایل<input name="p" type="tel" inputmode="tel" value="${esc(c.p)}" required></label><label>دسته‌بندی<select name="cat">${opts}</select></label><label>توضیحات کوتاه<textarea name="note" style="height:90px">${esc(c.note||'')}</textarea></label><p id="club-error" class="meta" style="color:#c0392b;margin:0"></p><div class="row">${actions}<button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
  $('#dlg').showModal();
 }
 function clubSave(e){
- e.preventDefault();const f=e.target,n=f.elements.n.value.trim(),p=f.elements.p.value.trim(),digits=clubDigits(p);
+ e.preventDefault();const f=e.target,n=f.elements.n.value.trim(),p=f.elements.p.value.trim(),digits=clubDigits(p),action=e.submitter?.value||'exit';
  if(!digits){$('#club-error').textContent='شماره موبایل را وارد کنید.';return}
  const dup=CLUBS.find(x=>clubDigits(x.p)===digits&&x.id!==CLUB_EDIT);
  if(dup){$('#club-error').textContent='این شماره قبلاً در باشگاه مشتریان ثبت شده است.';return}
  const v={n:n||'بدون نام',p,cat:n?f.elements.cat.value:'بدون نام',note:f.elements.note.value.trim()};
  const stamp=Date.now();
  if(CLUB_EDIT){const c=CLUBS.find(x=>x.id===CLUB_EDIT);if(c)Object.assign(c,v,{updatedAt:stamp})}
- else CLUBS.unshift({id:'club-'+stamp,...v,createdAt:stamp,updatedAt:stamp,history:[],convertedTo:null});
- clubPersist();$('#dlg').close();render();
+ else CLUBS.unshift({id:'club-'+stamp+'-'+Math.random().toString(36).slice(2,7),...v,createdAt:stamp,updatedAt:stamp,history:[],convertedTo:null});
+ clubPersist();render();
+ if(!CLUB_EDIT&&action==='next'){
+  f.elements.n.value='';f.elements.p.value='';f.elements.note.value='';$('#club-error').textContent='مخاطب ذخیره شد؛ اطلاعات نفر بعدی را وارد کنید.';f.elements.n.focus();return;
+ }
+ $('#dlg').close();
 }
 function clubLog(id){
  const c=CLUBS.find(x=>x.id===id);if(!c)return;CLUB_LOG_TARGET=id;
