@@ -558,7 +558,7 @@ function clubOpen(id){
  const c=CLUBS.find(x=>x.id===id)||{n:'',p:'',cat:'عمومی',note:''};CLUB_EDIT=id||null;
  const opts=clubCategories().map(x=>`<option${x===c.cat?' selected':''}>${x}</option>`).join('');
  const actions=id?`<button class="btn" type="submit" value="exit">ذخیره مخاطب</button>`:`<button class="btn" type="submit" value="next">ذخیره و ثبت بعدی</button><button class="btn ghost" type="submit" value="exit">ذخیره و خروج</button>`;
- $('#dlg').innerHTML=`<form id="club-form" onsubmit="clubSave(event)" style="display:grid;gap:12px"><h3>${id?'ویرایش مخاطب':'ثبت مخاطب جدید'}</h3><label>نام و نام خانوادگی (در صورت نداشتن نام خالی بگذارید)<input name="n" value="${esc(c.n==='بدون نام'?'':c.n)}" placeholder="بدون نام"></label><label>شماره موبایل<input name="p" type="tel" inputmode="tel" value="${esc(c.p)}" required></label><label>دسته‌بندی<select name="cat">${opts}</select></label><label>توضیحات کوتاه<textarea name="note" style="height:90px">${esc(c.note||'')}</textarea></label><p id="club-error" class="meta" style="color:#c0392b;margin:0"></p><div class="row">${actions}<button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
+ $('#dlg').innerHTML=`<form id="club-form" onsubmit="clubSave(event)" style="display:grid;gap:12px"><h3>${id?'ویرایش مخاطب':'ثبت مخاطب جدید'}</h3><label>نام و نام خانوادگی (در صورت نداشتن نام خالی بگذارید)<input name="n" value="${esc(c.n==='بدون نام'?'':c.n)}" placeholder="بدون نام"></label><label>شماره موبایل<input name="p" type="tel" inputmode="tel" value="${esc(c.p)}" required></label><label>دسته‌بندی<select name="cat">${opts}</select></label><label>توضیحات کوتاه<textarea name="note" style="height:90px">${esc(c.note||'')}</textarea></label><p id="club-error" class="meta" style="color:#c0392b;margin:0"></p><div class="club-form-actions">${actions}<button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
  $('#dlg').showModal();
 }
 function clubSave(e){
@@ -661,7 +661,16 @@ club(){
  #club-list .club-cloud-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
  #club-list .club-cloud-state{font-size:11px;color:var(--mu)}
  @media(max-width:520px){#club-list .club-contact{padding:6px 8px}#club-list .club-contact-main{gap:5px;min-height:30px}#club-list .club-contact-main strong{max-width:32vw;font-size:14px;line-height:19px}#club-list .club-phone{font-size:13px;line-height:19px}#club-list .club-category{font-size:10px;line-height:17px;padding:1px 5px}}
- </style>
+ 
+/* Club manual-entry dialog actions: scoped styling only */
+#club-form .club-form-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;align-items:stretch}
+#club-form .club-form-actions .btn{min-height:46px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.45;white-space:normal;box-shadow:0 2px 7px rgba(0,0,0,.06);transition:transform .15s ease,box-shadow .15s ease}
+#club-form .club-form-actions .btn:first-child{background:var(--pr);color:#fff;border:1px solid var(--pr)}
+#club-form .club-form-actions .btn:nth-child(2){background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
+#club-form .club-form-actions .btn:last-child{background:transparent;color:var(--tx);border:1px solid var(--ln);box-shadow:none}
+#club-form .club-form-actions .btn:active{transform:translateY(1px);box-shadow:none}
+@media(max-width:420px){#club-form .club-form-actions{grid-template-columns:1fr;gap:8px}#club-form .club-form-actions .btn{min-height:44px}}
+</style>
  <div id="club-list" class="club-list">${clubListHtml()}</div>`;
 },
 vis(){
