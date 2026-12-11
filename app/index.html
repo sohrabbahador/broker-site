@@ -619,6 +619,22 @@ function clubExportCSV(){
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='broker-amlak-contacts-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 } 
+async function clubCopyContacts(){
+ const q=CLUB_QUERY.trim().toLocaleLowerCase('fa');
+ const rows=CLUBS.filter(c=>(CLUB_CATEGORY==='همه'||(c.cat==='مشتریان قدیمی'?'مشتریان قدیم VIP':(c.cat||'عمومی'))===CLUB_CATEGORY)&&(!q||(c.n+' '+c.p+' '+(c.note||'')).toLocaleLowerCase('fa').includes(q)));
+ if(!rows.length){alert('مخاطبی برای کپی کردن پیدا نشد.');return}
+ const text='name\tmobile\r\n'+rows.map(c=>String(c.n||'')+'\t'+String(c.p||'')).join('\r\n');
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}
+  else{
+   const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');
+   area.style.position='fixed';area.style.opacity='0';area.style.left='-9999px';
+   document.body.appendChild(area);area.select();area.setSelectionRange(0,area.value.length);
+   const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');
+  }
+  alert(rows.length+' مخاطب کپی شد.');
+ }catch(e){alert('کپی خودکار انجام نشد؛ لطفاً از خروجی CSV استفاده کنید.')}
+}
 function clubFilter(){const box=$('#club-list');if(box)box.innerHTML=clubListHtml()}
 function clubListHtml(){
  const q=CLUB_QUERY.trim().toLocaleLowerCase('fa'),L=CLUBS.filter(c=>(CLUB_CATEGORY==='همه'||(c.cat==='مشتریان قدیمی'?'مشتریان قدیم VIP':(c.cat||'عمومی'))===CLUB_CATEGORY)&&(!q||(c.n+' '+c.p+' '+(c.note||'')).toLocaleLowerCase('fa').includes(q)));
@@ -651,7 +667,7 @@ club(){
  return `<section id="club-home">
  <div class="club-home-head"><h2>باشگاه مشتریان</h2><div class="club-home-actions"><button class="btn ghost" onclick="clubImportOpen()">ورود گروهی مخاطبین</button><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div></div>
  <div class="card club-home-panel"><input class="club-search" type="search" placeholder="جست‌وجوی نام، شماره یا توضیحات" value="${esc(CLUB_QUERY)}" oninput="CLUB_QUERY=this.value;clubFilter()"><div class="club-filter-row"><select onchange="CLUB_CATEGORY=this.value;clubFilter()">${['همه',...clubCategories()].map(x=>{const count=x==='همه'?CLUBS.length:CLUBS.filter(c=>(c.cat||'عمومی')===(x==='مشتریان قدیمی'?'مشتریان قدیم VIP':x)).length;return `<option value="${x}"${CLUB_CATEGORY===x?' selected':''}>${x} (${N(count)})</option>`}).join('')}</select><button class="btn ghost club-folder-add" type="button" title="ساخت پوشه" aria-label="ساخت پوشه جدید" onclick="clubCreateCategory()">+</button><span class="club-count">${N(CLUBS.filter(c=>(CLUB_CATEGORY==='همه'||(c.cat||'عمومی')===CLUB_CATEGORY)&&(!CLUB_QUERY.trim()||(c.n+' '+c.p+' '+(c.note||'')).toLocaleLowerCase('fa').includes(CLUB_QUERY.trim().toLocaleLowerCase('fa')))).length)} مخاطب</span></div>
- <div class="club-cloud-row"><button class="btn ghost sm" onclick="clubExportCSV()">خروجی شماره‌ها (CSV)</button><button class="btn ghost sm" onclick="clubCloudConnect()">ورود و اتصال ابری</button><button class="btn ghost sm" onclick="clubCloudInit()" ${CLUB_CLOUD.busy?"disabled":""}>همگام‌سازی</button>${clubCloudConfig()?.token?'<button class="btn ghost sm" onclick="clubCloudLogout()">خروج</button>':''}<span class="club-cloud-state">${esc(CLUB_CLOUD.msg)}</span></div></div>
+ <div class="club-cloud-row"><button class="btn ghost sm" onclick="clubExportCSV()">خروجی شماره‌ها (CSV)</button><button class="btn ghost sm" onclick="clubCopyContacts()">کپی مخاطبین</button><button class="btn ghost sm" onclick="clubCloudConnect()">ورود و اتصال ابری</button><button class="btn ghost sm" onclick="clubCloudInit()" ${CLUB_CLOUD.busy?"disabled":""}>همگام‌سازی</button>${clubCloudConfig()?.token?'<button class="btn ghost sm" onclick="clubCloudLogout()">خروج</button>':''}<span class="club-cloud-state">${esc(CLUB_CLOUD.msg)}</span></div></div>
  <style>
  #club-home{display:flex;flex-direction:column;gap:12px;min-width:0}
  #club-home .club-home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
