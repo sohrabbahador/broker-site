@@ -615,7 +615,7 @@ function clubExportCSV(){
  const q=CLUB_QUERY.trim().toLocaleLowerCase('fa');
  const rows=CLUBS.filter(c=>(CLUB_CATEGORY==='همه'||(c.cat==='مشتریان قدیمی'?'مشتریان قدیم VIP':(c.cat||'عمومی'))===CLUB_CATEGORY)&&(!q||(c.n+' '+c.p+' '+(c.note||'')).toLocaleLowerCase('fa').includes(q)));
  if(!rows.length){alert('مخاطبی برای خروجی گرفتن پیدا نشد.');return}
- const csv='\uFEFFmobile\r\n'+rows.map(c=>'"'+String(c.p||'').replace(/"/g,'""')+'"').join('\r\n');
+ const csv='\uFEFFname,mobile\r\n'+rows.map(c=>'"'+String(c.n||'').replace(/"/g,'""')+'","'+String(c.p||'').replace(/"/g,'""')+'"').join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='broker-amlak-contacts-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 } 
