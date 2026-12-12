@@ -565,21 +565,43 @@ function clubAddFromSource(kind,id){
  d.innerHTML=`<form id="club-add-source-form" onsubmit="clubAddFromSourceSave(event,'${kind}','${String(id).replace(/'/g,"\\'")}')" style="display:grid;gap:12px"><h3>افزودن به باشگاه مشتریان</h3><div class="meta">${esc(name||'بدون نام')} · <span dir="ltr">${esc(phone)}</span></div><label>پوشه مقصد<select name="cat">${options}</select></label><div class="row"><button class="btn" type="submit">افزودن مخاطب</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
  d.showModal();
 }
+function clubSourceDescription(kind,source){
+ const parts=[];
+ const add=(label,value)=>{const text=String(value??'').trim();if(text&&!parts.some(x=>x===text))parts.push(label?label+' : '+text:text)};
+ if(kind==='customer')add('',source.nt);
+ else{
+  add('امکانات',source.x);
+  add('توضیحات',source.nt);
+  add('اطلاعات تکمیلی',source.pl);
+  add('آدرس',source.ad);
+  add('زمان بازدید',source.vm);
+  add('توضیحات کمیسیون',source.cmt);
+ }
+ return parts.join('\n');
+}
 function clubAddFromSourceSave(e,kind,id){
  e.preventDefault();const cat=e.target.elements.cat.value;
  const source=kind==='file'?S.files.find(x=>String(x.id)===String(id)):S.cus.find(x=>String(x.id)===String(id));if(!source)return;
  const name=String(kind==='file'?source.ow||'':source.n||'').trim()||'بدون نام';
  const phone=String(kind==='file'?source.op||'':source.p||'').trim(),key=clubPhoneKey(phone);
  if(!key||key.length<10||key.length>15){alert('شماره موبایل معتبر نیست.');return}
+ const sourceNote=clubSourceDescription(kind,source);
  const duplicate=CLUBS.find(x=>clubPhoneKey(x.p)===key);
  if(duplicate){
-  if((duplicate.cat||'عمومی')!==cat&&confirm(`این شماره قبلاً با نام «${duplicate.n||'بدون نام'}» در پوشه «${duplicate.cat||'عمومی'}» ثبت شده است. به پوشه «${cat}» منتقل شود؟`)){
-   duplicate.cat=cat;duplicate.updatedAt=Date.now();clubPersist();
+  let changed=false;
+  if(sourceNote){
+   const oldNote=String(duplicate.note||'').trim();
+   const additions=sourceNote.split('\n').filter(line=>line&&!oldNote.includes(line));
+   if(additions.length){duplicate.note=[oldNote,...additions].filter(Boolean).join('\n');changed=true;}
   }
+  if((duplicate.cat||'عمومی')!==cat&&confirm(`این شماره قبلاً با نام «${duplicate.n||'بدون نام'}» در پوشه «${duplicate.cat||'عمومی'}» ثبت شده است. به پوشه «${cat}» منتقل شود؟`)){
+   duplicate.cat=cat;changed=true;
+  }
+  if(changed){duplicate.updatedAt=Date.now();clubPersist();}
   $('#dlg').close();if(S.tab==='club')render();return;
  }
  const stamp=Date.now();
- CLUBS.unshift({id:'club-'+stamp+'-'+Math.random().toString(36).slice(2,8),n:name,p:phone,cat,note:'',createdAt:stamp,updatedAt:stamp,history:[],convertedTo:null,source:kind==='file'?'app-file':'app-customer',sourceId:String(source.id)});
+ CLUBS.unshift({id:'club-'+stamp+'-'+Math.random().toString(36).slice(2,8),n:name,p:phone,cat,note:sourceNote,createdAt:stamp,updatedAt:stamp,history:[],convertedTo:null,source:kind==='file'?'app-file':'app-customer',sourceId:String(source.id)});
  clubPersist();$('#dlg').close();
  if(S.tab==='club'){CLUB_CATEGORY=cat;CLUB_QUERY='';CLUB_RENDER_LIMIT=80;render()}
  alert('مخاطب به باشگاه مشتریان اضافه شد.');
