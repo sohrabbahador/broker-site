@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191A"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>BROKER AMLAK | اپ کاربران</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17191A;--ink2:#202324;--gold:#80f000;--gold2:#a3ff45;--paper:#e9ebe8;--white:#f7f8f6;--muted:#737a7d;--line:#cdd1ce;--green:#58b900;--red:#b65c61;--shadow:0 12px 32px #17191A12}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;font-size:21px;line-height:1.7}button,input,select{font:inherit}button{cursor:pointer}.topline{height:4px;background:linear-gradient(90deg,#c1c5c8,var(--gold2),#c1c5c8)}.wrap{max-width:1160px;margin:auto;padding:0 20px 100px}.header{height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:1px solid var(--gold);border-radius:2px;display:grid;place-items:center;color:var(--gold);font-size:21px;transform:rotate(45deg)}.logo span{transform:rotate(-45deg)}.brand b{font-size:17px;letter-spacing:.04em;display:block;direction:ltr;text-align:right}.brand small{display:block;color:var(--muted);font-size:15px;letter-spacing:.12em}.hero{background:linear-gradient(118deg,#17191A 0%,#202324 100%);color:var(--white);border-radius:2px;padding:25px 26px 23px;position:relative;overflow:hidden;box-shadow:0 16px 38px #17191A20}.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #80f00033;border-radius:2px;left:-70px;top:-140px;box-shadow:0 0 0 35px #80f00010,0 0 0 70px #80f00009}.eyebrow{color:var(--gold2);font-size:16.5px;font-weight:700;letter-spacing:.12em}.hero h1{font-size:clamp(23px,4vw,34px);line-height:1.45;margin:7px 0 4px}.hero p{color:#d9dedc;margin:0 0 17px;font-size:19.5px}.searchbox{display:flex;align-items:center;gap:8px;background:var(--white);border-radius:2px;padding:6px 8px;max-width:720px;position:relative;z-index:1}.searchbox .glass{font-size:20px;color:#8b9298;padding:0 7px}.searchbox input{border:0;outline:0;min-width:0;flex:1;padding:9px 3px;color:var(--ink);background:transparent}.searchbox button{border:0;border-radius:2px;background:#80f000;color:#17191A;font-weight:800;padding:9px 18px}.quickfilters{display:flex;gap:8px;overflow:auto;padding:18px 0 4px;scrollbar-width:none}.quickfilters::-webkit-scrollbar{display:none}.pill{white-space:nowrap;border:1px solid var(--line);background:var(--white);color:#4d565e;border-radius:2px;padding:8px 15px;font-size:18px}.pill.active{background:#202324;border-color:#202324;color:#f7f8f6}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:24px 0 12px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:2px 0 0;color:var(--muted);font-size:18px}.sort{border:1px solid var(--line);border-radius:2px;background:var(--white);padding:7px 10px;color:#535b62;font-size:18px}.results{display:flex;flex-direction:column;gap:11px}.listing{display:grid;direction:ltr;grid-template-columns:190px minmax(0,1fr);gap:17px;background:var(--white);border:1px solid var(--line);border-radius:2px;padding:11px;transition:.18s;cursor:pointer;box-shadow:0 3px 14px #17191A08}.listing:hover{transform:translateY(-2px);box-shadow:0 14px 30px #17191A16;border-color:#c1c5c8}.photo{position:relative;min-height:145px;border-radius:2px;overflow:hidden;background:#d9dedc}.photo img{width:100%;height:100%;min-height:145px;object-fit:cover;display:block}.photo-count{position:absolute;bottom:8px;right:8px;background:#17191ac9;color:var(--white);border-radius:2px;padding:3px 8px;font-size:15px}.tag{position:absolute;top:8px;right:8px;background:#f7f8f6ef;color:var(--green);border:1px solid #cdd1ce;border-radius:2px;padding:2px 7px;font-size:15px;font-weight:800}.listing-main{direction:rtl;display:flex;flex-direction:column;min-width:0;padding:2px 1px}.listing-title{font-size:16px;font-weight:800;line-height:1.65;margin:0 0 5px}.location{color:var(--muted);font-size:18px}.specs{display:flex;gap:13px;flex-wrap:wrap;color:#515c63;font-size:18px;margin:10px 0}.specs span{display:flex;align-items:center;gap:4px}.listing-bottom{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:7px;border-top:1px solid #d9dedc}.price{font-weight:900;font-size:24px}.price small{font-size:16.5px;font-weight:500;color:var(--muted)}.status{font-size:16.5px;color:var(--green);font-weight:700}.price-line{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}.price-unit{font-size:16.5px;font-weight:700;color:var(--ink);white-space:nowrap}.fav{border:1px solid var(--line);background:var(--white);border-radius:2px;width:35px;height:35px;font-size:17px;color:#7e858a;flex:0 0 auto}.fav.saved{color:var(--red);border-color:#cdd1ce;background:#f7f8f6}.empty{display:none;text-align:center;padding:45px 15px;color:var(--muted);background:var(--white);border:1px dashed var(--line);border-radius:2px}.trust{margin-top:25px;background:#d9dedc;border-radius:2px;padding:15px 17px;display:flex;align-items:center;gap:12px;color:#4e555b}.trust strong{display:block;color:var(--ink);font-size:19.5px}.trust small{font-size:16.5px}.footer{margin-top:25px;text-align:center;color:#8a8d90;font-size:16.5px}.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--white);border-top:1px solid var(--line);display:flex;justify-content:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom))}.navinner{width:min(650px,100%);display:flex;justify-content:space-around}.navitem{border:0;background:transparent;color:#7b8288;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:15px;min-width:65px;padding:4px}.navitem i{font-style:normal;font-size:20px}.navitem.active{color:var(--green);font-weight:800}.modal{position:fixed;inset:0;z-index:20;background:#17191Aa8;display:none;align-items:flex-end;justify-content:center;padding:0}.modal.open{display:flex}.detail{background:var(--paper);width:min(850px,100%);max-height:94vh;overflow:auto;border-radius:2px;position:relative}.detail-close{position:sticky;top:10px;float:left;margin:10px 10px -50px 0;z-index:2;width:38px;height:38px;border:0;border-radius:2px;background:var(--white);color:var(--ink);font-size:21px;box-shadow:0 3px 14px #0002}.gallery{height:300px;background:#d9dedc}.gallery img{width:100%;height:100%;object-fit:cover}.detail-body{padding:20px 22px 28px}.detail-kicker{color:var(--green);font-size:18px;font-weight:800}.detail h2{font-size:22px;line-height:1.6;margin:4px 0}.detail-location{color:var(--muted);font-size:19.5px}.detail-price{font-size:33px;font-weight:900;margin:14px 0}.detail-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));direction:rtl;margin:22px 0 17px;padding:8px 0 14px;border-bottom:1px solid var(--line)}.summary-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:0 8px;text-align:center}.summary-cell+.summary-cell{border-right:1px solid var(--line)}.summary-cell span{font-size:19.5px;color:var(--muted)}.summary-cell b{font-size:25.5px;font-weight:800;color:var(--ink)}.detail-grid{display:block;margin:17px 0;border-top:1px solid var(--line)}.detail-spec{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 2px;border-bottom:1px solid var(--line);background:transparent;border-radius:0}.detail-spec small{color:var(--muted);font-size:19.5px}.detail-spec b{font-size:21px;font-weight:600;text-align:left}.detail-section{margin-top:24px}.detail-section h3{margin:0 0 12px}.amenities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:12px}.amenity{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;padding:10px 8px;background:var(--white);border:1px solid var(--line);border-radius:2px;font-size:19.5px}.amenity span{color:var(--muted)}.amenity b{font-weight:800;color:var(--ink);white-space:nowrap}.amenity.off{opacity:.55}.detail-desc{color:var(--ink);font-size:21px;line-height:2.1;white-space:pre-line;text-align:right}.detail-note{padding:12px;background:#eef0ed;border:1px solid var(--line)}.detail h3{font-size:16px;margin:20px 0 7px}.detail-desc{color:#505a60;font-size:19.5px}.contactbar{display:flex;gap:9px;margin-top:20px}.contactbar button{flex:1;border:1px solid var(--green);border-radius:2px;padding:12px;font-weight:800;background:var(--green);color:#f7f8f6}.contactbar button.secondary{background:var(--white);color:var(--green)}.toast{position:fixed;z-index:30;bottom:82px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--white);border-radius:2px;padding:9px 16px;font-size:18px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(min-width:760px){.wrap{padding-top:8px}.hero{padding:34px 38px}.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.listing{grid-template-columns:145px minmax(0,1fr);gap:12px}.photo,.photo img{min-height:145px}.listing-title{font-size:14px}.price{font-size:21px}.bottomnav{display:none}.modal{align-items:center;padding:20px}.detail{border-radius:2px}.gallery{height:360px}}
+@media(max-width:430px){.wrap{padding-left:12px;padding-right:12px}.header{height:66px}.brand b{font-size:15px}.hero{padding:21px 16px;border-radius:2px}.listing{grid-template-columns:118px minmax(0,1fr);gap:10px;padding:8px}.photo,.photo img{min-height:128px}.listing-title{font-size:13px}.specs{gap:7px;margin:7px 0;font-size:16.5px}.price{font-size:19.5px}.status{font-size:15px}.section-head h2{font-size:17px}}
+
+.head-tools{display:flex;align-items:center;gap:7px}.filter-toggle,.clear-filters{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:7px 10px;font-size:18px;font-weight:700;border-radius:2px}.filter-toggle.selected{background:#202324;color:var(--white);border-color:#202324}.advanced{background:var(--white);border:1px solid var(--line);padding:15px;margin:0 0 14px;box-shadow:0 4px 16px #17191A08}.advanced[hidden]{display:none}.advanced-head,.filter-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.advanced-head strong{font-size:21px}.clear-filters{color:var(--green);border:0;padding:4px}.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}.filter-grid label{display:flex;flex-direction:column;gap:5px;color:#566575;font-size:16.5px;font-weight:700}.filter-grid input,.filter-grid select{width:100%;min-width:0;border:1px solid var(--line);background:#f7f8f6;color:var(--ink);padding:9px 10px;outline:none;border-radius:2px;font-size:18px}.filter-grid input:focus,.filter-grid select:focus{border-color:#80f000;box-shadow:0 0 0 2px #80f0001c}.filter-grid .wide{grid-column:span 2}.filter-foot{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:16.5px;color:var(--muted)}.apply-filters{border:0;background:var(--green);color:var(--white);padding:8px 15px;font-weight:800;border-radius:2px}
+
+@media(max-width:650px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-grid .wide{grid-column:span 2}.head-tools{gap:5px}.filter-toggle,.sort{padding:7px 8px;font-size:16.5px}}
+
+.compare-dock{position:sticky;bottom:12px;z-index:4;background:#202324;color:#f7f8f6;padding:11px 14px;display:flex;align-items:center;gap:10px;margin:14px 0;border:1px solid #80f000}.compare-dock[hidden]{display:none}.compare-dock button,.primary-btn{border:0;background:#80f000;color:#17191A;padding:9px 14px;font-weight:800;border-radius:2px}.compare-dock .dock-clear{background:transparent;color:#d9dedc;border:1px solid #737a7d}.below-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}.feature-card{display:flex;gap:13px;background:var(--white);border:1px solid var(--line);padding:16px;align-items:flex-start}.feature-icon{width:38px;height:38px;display:grid;place-items:center;background:#e9ebe8;color:#58b900;font-size:22px;flex:0 0 auto}.feature-card b{font-size:21px}.feature-card p{font-size:16.5px;color:var(--muted);margin:3px 0 9px}.feature-card button,.assistant-choices button{background:var(--white);border:1px solid var(--line);padding:7px 11px;color:var(--green);font-size:16.5px;font-weight:800}.gallery{position:relative}.gallery-arrow{position:absolute;top:45%;z-index:1;border:0;background:#17191abf;color:white;width:35px;height:42px;font-size:26px}.gallery-arrow.prev{right:10px}.gallery-arrow.next{left:10px}.gallery-counter{position:absolute;bottom:10px;left:12px;background:#17191ac9;color:white;padding:3px 9px;font-size:16.5px}.detail-actions{display:flex;gap:8px;margin-top:16px}.detail-actions button{flex:1;padding:9px;border:1px solid var(--line);background:var(--white);color:var(--ink);font-weight:700}.panel-backdrop{position:fixed;inset:0;z-index:25;background:#17191a99;display:none;justify-content:flex-end}.panel-backdrop.open{display:flex}.side-panel{width:min(480px,100%);height:100%;overflow:auto;background:var(--paper);padding:20px;box-shadow:-10px 0 35px #0002}.side-panel[hidden]{display:none}.panel-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:13px}.panel-head b{font-size:27px}.panel-head button{border:1px solid var(--line);background:var(--white);width:36px;height:36px;font-size:22px}.panel-intro{font-size:18px;color:var(--muted);margin:13px 0}.app-form{display:flex;flex-direction:column;gap:11px}.app-form label{display:flex;flex-direction:column;gap:5px;font-size:18px;font-weight:700;color:#51595e}.app-form input,.app-form select,.app-form textarea,.chat-form input{width:100%;border:1px solid var(--line);background:var(--white);padding:10px;color:var(--ink);outline:0;border-radius:2px}.app-form input:focus,.app-form select:focus,.app-form textarea:focus{border-color:#80f000}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.profile-summary{display:flex;align-items:center;gap:12px;background:var(--white);padding:14px;margin:16px 0}.profile-avatar{width:46px;height:46px;background:#202324;color:#80f000;display:grid;place-items:center;font-size:25px}.profile-summary small,.profile-stats small{display:block;color:var(--muted);font-size:16.5px}.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}.profile-stats>div{background:var(--white);padding:12px;text-align:center;border:1px solid var(--line)}.profile-stats b{font-size:28.5px}.saved-list{font-size:18px;color:var(--muted);background:var(--white);padding:12px}.request-row{padding:9px 0;border-bottom:1px solid var(--line)}.request-row small{display:block;color:var(--muted);font-size:16.5px}.chat-messages{height:55vh;overflow:auto;background:var(--white);padding:12px;display:flex;flex-direction:column;gap:9px}.chat-bubble{max-width:85%;background:#e9ebe8;border:1px solid var(--line);padding:9px 12px;font-size:18px;align-self:flex-start}.chat-bubble.mine{background:#202324;color:#f7f8f6;align-self:flex-end}.chat-form{display:flex;gap:8px;margin-top:10px}.chat-form button{border:0;background:#80f000;padding:0 17px;font-weight:800}.assistant-choices{display:flex;gap:8px;flex-wrap:wrap}.assistant-answer{margin-top:15px;background:var(--white);border:1px solid var(--line);padding:14px;font-size:19.5px}.compare-table{width:100%;border-collapse:collapse;background:var(--white);font-size:18px;margin-top:14px}.compare-table th,.compare-table td{border:1px solid var(--line);padding:9px;text-align:right}.compare-table td:first-child{font-weight:800;background:#f0f2ef;white-space:nowrap}.notification-item{background:var(--white);border:1px solid var(--line);padding:12px;margin:9px 0;font-size:18px}.notification-item b{display:block;margin-bottom:3px}.notification-item small{color:var(--muted)}.card-actions{display:flex;gap:5px}.compare-btn{width:35px;height:35px;border:1px solid var(--line);background:var(--white);color:#687176;font-size:17px}.compare-btn.chosen{background:#202324;color:#80f000;border-color:#80f000}.gallery-thumbs{display:flex;gap:7px;overflow-x:auto;padding:9px 12px;background:var(--white);scrollbar-width:thin}.gallery-thumb{width:68px;height:52px;flex:0 0 auto;padding:0;border:2px solid transparent;background:var(--white);border-radius:2px;overflow:hidden;opacity:.72}.gallery-thumb.active{border-color:var(--green);opacity:1}.gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}.detail-topline{display:flex;align-items:center;justify-content:space-between;gap:10px}.detail-status{font-size:16.5px;font-weight:800;color:var(--green);border:1px solid var(--line);background:var(--white);padding:3px 9px}.detail-price-label{font-size:16.5px;color:var(--muted);margin-top:12px}.detail-price{margin:0 0 10px}.detail-section{border-top:1px solid var(--line);padding-top:5px;margin-top:17px}.amenities{display:flex;flex-wrap:wrap;gap:7px}.amenity{background:var(--white);border:1px solid var(--line);padding:6px 10px;font-size:18px}.amenity.off{color:#92999d;background:#eff1ef}.detail-note{background:#e3e6e3;border:1px solid var(--line);padding:10px 12px}.detail-actions{flex-wrap:wrap}.detail-actions button{min-width:0}.detail-actions button.saved{color:var(--red);border-color:var(--red)}.contactbar{position:sticky;bottom:0;background:var(--paper);padding:10px 0 calc(5px + env(safe-area-inset-bottom));z-index:2;border-top:1px solid var(--line)}@media(max-width:650px){.detail-body{padding:15px 14px 20px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.amenities{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.amenity{padding:9px 5px;gap:5px;font-size:18px}.gallery{height:250px}.detail-actions{display:grid;grid-template-columns:1fr 1fr}.detail-actions button{padding:9px 6px;font-size:16.5px}.contactbar button{padding:11px 7px;font-size:18px}}
+@media(max-width:650px){.below-grid{grid-template-columns:1fr}.compare-dock{bottom:72px;flex-wrap:wrap}.side-panel{padding:15px}.detail-actions{flex-direction:column}}
+
+
+/* Compact service actions in the main filter row */
+.quickfilters{align-items:center;gap:7px;padding:16px 0 5px}
+.quick-service-link{white-space:nowrap;flex:0 0 auto;border:1px solid #c1c5c8;border-radius:2px;padding:8px 13px;background:#202324;color:#f7f8f6;font:700 12px Vazirmatn,Tahoma,sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.quick-service-link span{font-size:24px;color:#80f000;line-height:1}
+.quick-service-link.request-link{background:#f7f8f6;color:#17191A;border-color:#80f000}
+.quick-service-link:hover{border-color:#80f000}
+.assistant-strip{grid-template-columns:1fr;max-width:100%;margin-top:18px}
+.assistant-strip .feature-card{padding:12px 14px;align-items:center}
+.assistant-strip .feature-icon{width:34px;height:34px;font-size:19px}
+.assistant-strip .feature-card p{margin:1px 0 5px}
+
+/* Detail amenities: Divar-inspired icon and label layout */
+.amenities{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;border-top:0!important;padding-top:8px!important}
+.amenity{min-height:104px;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:12px 5px!important;background:transparent!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;color:var(--ink)!important;font-size:19.5px!important}
+.amenity:last-child{border-left:0!important}
+.amenity b{font-weight:500!important;color:var(--ink)!important;white-space:normal!important}
+.amenity-icon{width:30px;height:30px;display:grid;place-items:center;color:var(--muted)}
+.amenity-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:650px){.amenities{grid-template-columns:repeat(4,minmax(0,1fr))!important}.amenity{min-height:92px;padding:10px 2px!important;font-size:18px!important;gap:6px!important}.amenity-icon{width:27px;height:27px}.amenity-icon svg{width:25px;height:25px}}
+
+/* v14: enlarge and strengthen all secondary text in property details; headings stay unchanged */
+.detail-body .detail-kicker{font-size:27px;font-weight:800}
+.detail-body .detail-location{font-size:19.5px;font-weight:700}
+.detail-body .detail-price{font-size:33px;font-weight:900}
+.detail-body .summary-cell span{font-size:19.5px;font-weight:700}
+.detail-body .summary-cell b{font-size:25.5px;font-weight:900}
+.detail-body .detail-spec small{font-size:19.5px;font-weight:700}
+.detail-body .detail-spec b{font-size:21px;font-weight:800}
+.detail-body .amenity{font-size:19.5px;font-weight:800}
+.detail-body .amenity b,.detail-body .amenity span{font-weight:800}
+.detail-body .detail-desc{font-size:19.5px;font-weight:700;line-height:2}
+.detail-body .detail-note{font-size:19.5px;font-weight:700}
+.detail-body .contactbar button{font-size:21px;font-weight:900}
+@media(max-width:650px){.detail-body .amenity{font-size:18px!important;font-weight:800!important}}
+
+/* v15: global readability pass for every app screen; headings and title text retain their existing size */
+body :where(p,span,small,label,a,button,input,select,textarea,li,strong,b,td,th,.location,.specs,.status,.footer,.navitem,.detail-spec,.amenity,.detail-desc,.feature-card,.panel-intro,.saved-list,.request-row,.chat-bubble,.assistant-answer,.notification-item,.filter-foot,.filter-grid) { font-weight: 700; }
+
+
+/* v16: restore the original compact homepage hero typography only */
+.hero .eyebrow{font-size:11px!important;font-weight:700!important}
+.hero p{font-size:13px!important;font-weight:400!important}
+.hero .searchbox input{font-size:14px!important;font-weight:400!important}
+.hero .searchbox button{font-size:14px!important;font-weight:800!important}
+
+/* Keep listing cards compact by removing the secondary specs row below each title */
+.listing .specs{display:none!important}
+
+/* Homepage tidy pass: spacing, hierarchy and compact controls */
+@media(max-width:650px){
+  .section-head{align-items:flex-start;flex-direction:column;gap:9px;margin:20px 0 10px}
+  .head-tools{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .filter-toggle,.sort{min-width:0;width:100%;font-size:15px;padding:8px 9px}
+  .quickfilters{padding:13px 0 4px;gap:6px}
+  .pill{font-size:15px;padding:7px 11px}
+  .quick-service-link{font-size:14px;padding:7px 11px;min-height:34px}
+  .quick-service-link span{font-size:19px}
+  .listing-title{font-size:15px;line-height:1.55;margin-bottom:3px}
+  .location{font-size:15.5px;line-height:1.55}
+  .listing-bottom{padding-top:6px}
+  .price{font-size:18.5px}
+  .price-unit{font-size:14px}
+  .card-actions{gap:4px}
+  .fav{width:32px;height:32px}
+}
+@media(min-width:651px){
+  .listing-title{font-size:16px;line-height:1.6}
+  .location{font-size:16px}
+}
+.assistant-strip{margin-top:18px}
+.assistant-strip .feature-card{align-items:center;gap:12px;padding:13px 15px}
+.assistant-strip .feature-card p{margin:2px 0 7px}
+.home-trust-note{display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:7px}
+.footer{padding-bottom:8px}
+
+
+/* v21: replace the homepage search hero with a compact dark property-category panel */
+.hero{padding:12px 13px!important;min-height:0}
+.hero:after{pointer-events:none;opacity:.8}
+.hero .quickfilters{position:relative;z-index:1;margin:0;padding:0;display:flex;align-items:center;gap:7px;direction:rtl;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+.hero .quickfilters::-webkit-scrollbar{display:none}
+.hero .quickfilters .pill{flex:0 0 auto;background:#292e2f;border:1px solid #59615e;color:#e9ebe8;border-radius:2px;padding:9px 13px;font-size:14px;font-weight:800;line-height:1.5}
+.hero .quickfilters .pill.active{background:var(--gold);border-color:var(--gold);color:#17191A}
+.hero .quickfilters .quick-service-link{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid #80f000;background:#202b1c;color:#a3ff45;border-radius:2px;padding:9px 12px;font-size:14px;font-weight:800;line-height:1.5;min-height:0}
+.hero .quickfilters .request-link{background:#80f000;color:#17191A;border-color:#80f000}
+.hero .quickfilters .quick-service-link span{font-size:17px;line-height:1}
+@media(max-width:650px){
+ .hero{padding:10px!important}
+ .hero .quickfilters{gap:6px}
+ .hero .quickfilters .pill,.hero .quickfilters .quick-service-link{font-size:13px;padding:8px 10px}
+}
+
+
+/* v22: restore the dark hero's original footprint and fit every action without horizontal scrolling */
+.hero{padding:25px 26px 23px!important;min-height:210px;display:flex;align-items:center;box-sizing:border-box}
+.hero .quickfilters{width:100%;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px!important;overflow:visible!important;overflow-x:visible!important;white-space:normal!important;align-items:stretch}
+.hero .quickfilters .pill,
+.hero .quickfilters .quick-service-link{box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:8px 5px!important;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal!important;overflow-wrap:anywhere;line-height:1.45;font-size:13px!important}
+.hero .quickfilters .quick-service-link{gap:4px}
+.hero .quickfilters .quick-service-link span{font-size:17px!important;flex:0 0 auto}
+@media(max-width:650px){
+ .hero{min-height:210px;padding:21px 16px!important}
+ .hero .quickfilters{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
+ .hero .quickfilters .pill,
+ .hero .quickfilters .quick-service-link{min-height:48px;padding:7px 3px!important;font-size:11.5px!important}
+ .hero .quickfilters .quick-service-link span{font-size:15px!important}
+}
+@media(max-width:360px){
+ .hero .quickfilters{gap:6px!important}
+ .hero .quickfilters .pill,
+ .hero .quickfilters .quick-service-link{font-size:10.5px!important;padding:6px 2px!important}
+}
+
+
+/* v23: refined hierarchy for the dark filter panel; preserve its original footprint */
+.hero{
+  min-height:210px!important;
+  padding:28px 30px!important;
+  display:flex!important;
+  align-items:center!important;
+  box-sizing:border-box!important;
+}
+.hero .quickfilters{
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:auto auto!important;
+  gap:11px 10px!important;
+  align-items:center!important;
+  overflow:visible!important;
+  white-space:normal!important;
+  direction:rtl!important;
+  position:relative!important;
+}
+.hero .quickfilters::after{
+  content:"";
+  grid-column:1/-1;
+  grid-row:2;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#68716c 15%,#68716c 85%,transparent);
+  opacity:.5;
+  align-self:start;
+  margin-top:-7px;
+  pointer-events:none;
+}
+.hero .quickfilters .pill,
+.hero .quickfilters .quick-service-link{
+  width:100%!important;
+  min-width:0!important;
+  min-height:43px!important;
+  box-sizing:border-box!important;
+  padding:8px 5px!important;
+  border-radius:2px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  line-height:1.35!important;
+  font-family:Vazirmatn,Tahoma,sans-serif!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  box-shadow:none!important;
+}
+.hero .quickfilters .pill{
+  background:rgba(255,255,255,.055)!important;
+  border:1px solid rgba(215,222,218,.28)!important;
+  color:#e9ebe8!important;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.hero .quickfilters .pill.active{
+  background:#80f000!important;
+  border-color:#80f000!important;
+  color:#17191A!important;
+  box-shadow:0 0 0 1px #80f00030!important;
+}
+.hero .quickfilters .quick-service-link{
+  background:rgba(128,240,0,.07)!important;
+  border:1px solid rgba(128,240,0,.75)!important;
+  color:#a3ff45!important;
+  gap:5px!important;
+}
+.hero .quickfilters .request-link{
+  background:transparent!important;
+  border:1px solid rgba(128,240,0,.75)!important;
+  color:#a3ff45!important;
+}
+.hero .quickfilters .quick-service-link span{
+  font-size:16px!important;
+  line-height:1!important;
+  flex:0 0 auto!important;
+}
+@media(max-width:650px){
+ .hero{min-height:210px!important;padding:26px 20px!important}
+ .hero .quickfilters{gap:10px 8px!important}
+ .hero .quickfilters .pill,.hero .quickfilters .quick-service-link{
+   min-height:42px!important;padding:7px 3px!important;font-size:12px!important
+ }
+}
+@media(max-width:360px){
+ .hero{padding:22px 14px!important}
+ .hero .quickfilters{gap:9px 6px!important}
+ .hero .quickfilters .pill,.hero .quickfilters .quick-service-link{font-size:10.5px!important}
+}
+
+
+/* v24 homepage polish: consistent header, structured filters, refined cards and navigation */
+.header{min-height:78px!important;height:auto!important;padding:9px 2px!important;border-bottom:1px solid rgba(115,122,125,.18);margin-bottom:15px}
+.brand{gap:13px!important;min-width:0}.logo{width:39px!important;height:39px!important;flex:0 0 39px}
+.brand b{font-size:16px!important;letter-spacing:.055em!important}.brand small{font-size:11px!important;letter-spacing:.15em!important;font-weight:700}
+.head-actions{gap:7px!important;flex:0 0 auto}
+.iconbtn{width:39px!important;height:39px!important;min-width:39px;display:grid;place-items:center;border:1px solid #c6ccca!important;background:#f7f8f6!important;color:#343a3b!important;font-size:19px!important;box-shadow:0 2px 6px #17191a08}
+.hero{min-height:0!important;padding:25px 27px!important;border:1px solid #303737!important;box-shadow:0 12px 28px #17191a16!important}
+.hero .quickfilters{width:100%!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(42px,auto))!important;gap:9px 8px!important;overflow:visible!important;white-space:normal!important;direction:rtl!important;align-items:stretch!important}
+.hero .quickfilters .pill,.hero .quickfilters .quick-service-link{width:100%!important;min-width:0!important;min-height:42px!important;grid-column:span 2!important;padding:7px 5px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important;border-radius:2px!important;font:700 12.5px/1.35 Vazirmatn,Tahoma,sans-serif!important}
+.hero .quickfilters .pill{background:linear-gradient(180deg,#292f30,#222728)!important;color:#e9ebe8!important;border:1px solid #59615e!important}
+.hero .quickfilters .pill.active{background:linear-gradient(180deg,#a3ff45,#80f000)!important;color:#17191a!important;border-color:#80f000!important;box-shadow:0 3px 10px #80f00025!important}
+.hero .quickfilters .quick-service-link{grid-column:span 3!important;gap:6px!important;min-height:44px!important;background:#202b1c!important;border:1px solid #80f000b8!important;color:#a3ff45!important}
+.hero .quickfilters .request-link{background:#80f000!important;color:#17191a!important;border-color:#80f000!important}
+.hero .quickfilters .quick-service-link span{font-size:16px!important;line-height:1!important}
+.section-head{margin:21px 0 11px!important;padding:0 1px 10px!important;border-bottom:1px solid #cdd1ce;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.listings-heading{min-width:0}.listings-heading h2{margin:0!important;font-size:16px!important;font-weight:900!important;color:#202324!important;white-space:nowrap}
+.head-tools{display:flex!important;align-items:center!important;gap:7px!important;min-width:0}
+.filter-toggle,.sort{min-height:39px!important;padding:6px 10px!important;border:1px solid #c5cbc8!important;border-radius:2px!important;background:#f7f8f6!important;color:#303738!important;font:700 12px/1.4 Vazirmatn,Tahoma,sans-serif!important;box-shadow:0 2px 5px #17191a06}
+.filter-toggle{background:#202324!important;color:#f7f8f6!important;border-color:#202324!important}
+.filter-toggle.selected{background:#80f000!important;color:#17191a!important;border-color:#80f000!important}.sort{min-width:105px}
+.advanced{border:1px solid #c7ceca!important;border-top:2px solid #80f000!important;box-shadow:0 6px 18px #17191a0b!important;padding:14px!important}
+.results{gap:12px!important}
+.listing{grid-template-columns:clamp(112px,29%,165px) minmax(0,1fr)!important;gap:14px!important;padding:10px!important;border:1px solid #cbd1ce!important;background:#f7f8f6!important;box-shadow:0 3px 12px #17191a09!important;transition:border-color .18s,box-shadow .18s!important}
+.listing:hover{transform:none!important;border-color:#aeb8b2!important;box-shadow:0 7px 18px #17191a10!important}
+.photo{min-height:142px!important;align-self:stretch;background:linear-gradient(145deg,#d9dedc,#edf0ed)!important;border:1px solid #e0e4e1;overflow:hidden;position:relative}
+.photo img{width:100%!important;height:100%!important;min-height:142px!important;object-fit:cover!important}
+.photo.photo-fallback{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#e2e6e3,#cbd2ce)!important}
+.photo.photo-fallback:before{content:"⌂";display:grid;place-items:center;width:42px;height:42px;border:1px solid #9ba59f;color:#65716a;font-size:25px;line-height:1}
+.photo.photo-fallback:after{content:"BROKER AMLAK";position:absolute;bottom:9px;left:0;right:0;text-align:center;color:#6d7771;font:700 9px/1 Vazirmatn,Tahoma,sans-serif;letter-spacing:.12em}
+.photo-count{font-size:11px!important;padding:3px 7px!important;background:#17191ad9!important;color:#f7f8f6!important}
+.listing-main{padding:2px 1px!important;min-height:142px!important}
+.listing-title{font-size:15px!important;line-height:1.7!important;font-weight:800!important;color:#202324!important;margin:0 0 5px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.location{font-size:13px!important;line-height:1.7!important;color:#737a7d!important;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.specs{display:none!important}
+.listing-bottom{padding-top:9px!important;margin-top:auto!important;border-top:1px solid #d9dedc!important;align-items:center!important}
+.price-line{gap:5px!important;align-items:baseline!important}.price{font-size:18px!important;font-weight:900!important;color:#17191a!important}
+.price-unit{font-size:12px!important;color:#626b67!important;font-weight:700!important}.card-actions{display:flex;align-items:center}
+.fav{width:34px!important;height:34px!important;border:1px solid #cbd1ce!important;background:#fff!important;color:#707a74!important;font-size:18px!important}
+.fav.saved{color:#b65c61!important;background:#fff8f8!important;border-color:#e2c5c7!important}
+.empty{margin-top:12px!important;border-radius:2px!important}
+.footer{margin:24px 0 12px!important;padding:14px 5px 5px!important;border-top:1px solid #cdd1ce!important;font-size:12px!important;color:#858d89!important;line-height:1.9}
+.bottomnav{background:rgba(247,248,246,.97)!important;border-top:1px solid #cdd1ce!important;box-shadow:0 -5px 18px #17191a0a;padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;backdrop-filter:blur(10px)}
+.navinner{max-width:650px!important;gap:4px!important}.navitem{flex:1;min-width:0!important;padding:5px 3px!important;gap:2px!important;font:600 12px/1.5 Vazirmatn,Tahoma,sans-serif!important}
+.navitem i{font-size:21px!important;line-height:1.25!important}.navitem.active{color:#58b900!important;font-weight:900!important}
+@media(min-width:760px){.header{margin-bottom:18px}.hero{padding:27px 34px!important}.hero .quickfilters{max-width:850px;margin:auto!important}.listing{grid-template-columns:145px minmax(0,1fr)!important}.listing-title{font-size:14px!important}.price{font-size:19px!important}.bottomnav{display:none}}
+@media(max-width:650px){
+ .wrap{padding-bottom:105px!important}.header{min-height:70px!important;margin-bottom:13px!important}
+ .brand b{font-size:14px!important}.brand small{font-size:9px!important}.logo{width:34px!important;height:34px!important;flex-basis:34px}
+ .iconbtn{width:35px!important;height:35px!important;min-width:35px;font-size:17px!important}.head-actions{gap:5px!important}
+ .hero{padding:22px 17px!important}.hero .quickfilters{gap:8px 7px!important;grid-template-rows:repeat(3,minmax(40px,auto))!important}
+ .hero .quickfilters .pill{font-size:11.5px!important;min-height:40px!important}.hero .quickfilters .quick-service-link{font-size:12px!important;min-height:42px!important}
+ .section-head{align-items:center!important;gap:7px!important;margin-top:18px!important}.listings-heading h2{font-size:14px!important}
+ .head-tools{gap:5px!important}.filter-toggle,.sort{font-size:11px!important;padding:6px 7px!important;min-height:37px!important}.sort{min-width:94px}
+ .listing{grid-template-columns:112px minmax(0,1fr)!important;gap:10px!important;padding:8px!important}
+ .photo,.photo img{min-height:126px!important}.listing-main{min-height:126px!important}
+ .listing-title{font-size:13px!important;line-height:1.65!important}.location{font-size:11.5px!important}
+ .price{font-size:16px!important}.price-unit{font-size:10.5px!important}.fav{width:31px!important;height:31px!important;font-size:16px!important}
+ .photo-count{font-size:10px!important}.footer{font-size:10.5px!important}
+}
+@media(max-width:370px){
+ .brand small{letter-spacing:.09em!important}.hero{padding:19px 12px!important}
+ .hero .quickfilters{gap:7px 5px!important}.hero .quickfilters .pill{font-size:10.5px!important}
+ .hero .quickfilters .quick-service-link{font-size:11px!important}
+ .listing{grid-template-columns:103px minmax(0,1fr)!important;gap:8px!important}
+ .listing-title{font-size:12px!important}.price{font-size:14.5px!important}
+ .filter-toggle,.sort{font-size:10px!important}.sort{min-width:88px}
+}
+
+
+/* v26: listing-card-only refinement; all other homepage sections remain unchanged */
+.listing{
+  min-height:0!important;
+  padding:7px 9px!important;
+  gap:11px!important;
+  align-items:stretch!important;
+}
+.photo,.photo img{min-height:112px!important;height:112px!important}
+.listing-main{
+  min-height:112px!important;
+  height:112px!important;
+  padding:0 1px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  gap:2px!important;
+}
+.listing-title{
+  font-size:16px!important;
+  line-height:1.55!important;
+  margin:0!important;
+  -webkit-line-clamp:2;
+}
+.location{
+  order:3!important;
+  font-size:12px!important;
+  line-height:1.45!important;
+  margin-top:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.listing-main>div:first-child{
+  display:contents!important;
+}
+.listing-main>div:first-child .listing-title{order:1!important}
+.listing-main>div:first-child .location{order:3!important}
+.specs{display:none!important}
+.listing-bottom{
+  order:2!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  min-height:0!important;
+  width:100%!important;
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+.price-line{
+  width:100%!important;
+  justify-content:center!important;
+  align-items:baseline!important;
+  text-align:center!important;
+  gap:5px!important;
+}
+.price{font-size:18px!important;line-height:1.4!important}
+.price-unit{font-size:11px!important}
+.card-actions{display:none!important}
+@media(max-width:650px){
+ .listing{grid-template-columns:104px minmax(0,1fr)!important;padding:6px 7px!important;gap:9px!important}
+ .photo,.photo img{height:104px!important;min-height:104px!important}
+ .listing-main{height:104px!important;min-height:104px!important}
+ .listing-title{font-size:14.5px!important;line-height:1.5!important}
+ .location{font-size:10.5px!important}
+ .price{font-size:16px!important}
+ .price-unit{font-size:10px!important}
+}
+@media(max-width:370px){
+ .listing{grid-template-columns:96px minmax(0,1fr)!important}
+ .photo,.photo img{height:98px!important;min-height:98px!important}
+ .listing-main{height:98px!important;min-height:98px!important}
+ .listing-title{font-size:13.5px!important}
+ .price{font-size:15px!important}
+}
+
+/* v27: strengthen listing title and address typography only */
+.listing .listing-title{
+  font-weight:900!important;
+}
+.listing .location{
+  font-size:14px!important;
+  font-weight:800!important;
+  line-height:1.45!important;
+}
+@media(max-width:650px){
+  .listing .location{font-size:13px!important;font-weight:800!important}
+}
+@media(max-width:370px){
+  .listing .location{font-size:12px!important}
+}
+
+
+/* v30: restore original text spacing; modestly enlarge title/address and card height by 10% */
+.listing{padding:6px 8px!important;gap:9px!important}
+.photo,.photo img{height:114px!important;min-height:114px!important}
+.listing-main{height:114px!important;min-height:114px!important;gap:1px!important}
+.listing .listing-title{font-size:16px!important;font-weight:800!important;line-height:1.42!important;letter-spacing:-.15px!important}
+.listing .location{font-size:14px!important;font-weight:700!important;line-height:1.35!important}
+@media(max-width:650px){
+ .listing{padding:5px 6px!important;gap:8px!important}
+ .photo,.photo img{height:106px!important;min-height:106px!important}
+ .listing-main{height:106px!important;min-height:106px!important}
+ .listing .listing-title{font-size:14.5px!important;line-height:1.38!important;font-weight:800!important}
+ .listing .location{font-size:13px!important;font-weight:700!important;line-height:1.3!important}
+}
+@media(max-width:370px){
+ .photo,.photo img{height:99px!important;min-height:99px!important}
+ .listing-main{height:99px!important;min-height:99px!important}
+ .listing .listing-title{font-size:13.5px!important}
+ .listing .location{font-size:12px!important}
+}
+/* v31: increase listing titles by 10% only */
+.listing .listing-title{font-size:17.6px!important}
+@media(max-width:650px){.listing .listing-title{font-size:15.95px!important}}
+@media(max-width:370px){.listing .listing-title{font-size:14.85px!important}}
+/* v32: title +10% and address +20%, preserving spacing and card layout */
+.listing .listing-title{font-size:19.36px!important}
+.listing .location{font-size:16.8px!important}
+@media(max-width:650px){
+ .listing .listing-title{font-size:17.545px!important}
+ .listing .location{font-size:15.6px!important}
+}
+@media(max-width:370px){
+ .listing .listing-title{font-size:16.335px!important}
+ .listing .location{font-size:14.4px!important}
+}
+
+/* v33 repaired: price typography matches address */
+.listing .price, .listing .price-unit{font-size:16.8px!important;color:var(--muted)!important}
+.listing .price{font-weight:800!important}
+.listing .price-unit{font-weight:700!important}
+@media(max-width:650px){.listing .price,.listing .price-unit{font-size:15.6px!important}}
+@media(max-width:370px){.listing .price,.listing .price-unit{font-size:14.4px!important}}
+
+/* Organized quick actions: six filters in two rows, two services in a balanced row */
+.hero .quickfilters{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:9px!important;
+  width:100%;
+  overflow:visible!important;
+  overflow-x:visible!important;
+  white-space:normal!important;
+  align-items:stretch;
+}
+.hero .quickfilters .pill{grid-column:span 2!important;min-width:0;width:100%;}
+.hero .quickfilters .quick-service-link{grid-column:span 3!important;min-width:0;width:100%;}
+@media(max-width:430px){
+  .hero .quickfilters{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important}
+  .hero .quickfilters .pill{grid-column:span 2!important;padding:8px 4px!important}
+  .hero .quickfilters .quick-service-link{grid-column:span 3!important;padding:8px 5px!important}
+}
+
+/* Screenshot-matched dark filter card: heading, 6 filters, divider, 2 actions */
+.hero{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  gap:18px!important;
+  min-height:0!important;
+  padding:25px 26px!important;
+}
+.hero-filter-heading{
+  position:relative;
+  z-index:1;
+  width:100%;
+  display:flex;
+  direction:rtl;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.hero-filter-heading h1{
+  margin:0!important;
+  color:#f7f8f6!important;
+  font:800 25px/1.45 Vazirmatn,Tahoma,sans-serif!important;
+}
+.hero-filter-heading span{
+  direction:ltr;
+  color:#a3ff45;
+  font:700 19px/1.3 Vazirmatn,Tahoma,sans-serif;
+  white-space:nowrap;
+}
+.hero .quickfilters{
+  position:relative!important;
+  z-index:1!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-template-rows:auto!important;
+  gap:9px 8px!important;
+  direction:rtl!important;
+  align-items:stretch!important;
+  overflow:visible!important;
+  white-space:normal!important;
+}
+.hero .quickfilters::after{display:none!important}
+.hero .quickfilters .pill{
+  grid-column:span 2!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:48px!important;
+  padding:8px 5px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  font:700 15px/1.45 Vazirmatn,Tahoma,sans-serif!important;
+  color:#f7f8f6!important;
+  background:#303637!important;
+  border:1px solid #303637!important;
+  border-radius:5px!important;
+  box-shadow:none!important;
+}
+.hero .quickfilters .pill.active{
+  color:#17191a!important;
+  background:#80f000!important;
+  border-color:#80f000!important;
+}
+.hero .quickfilters .quickfilters-divider{
+  grid-column:1/-1!important;
+  width:100%;
+  height:1px;
+  background:#68716c;
+  opacity:.75;
+  margin:13px 0 12px;
+}
+.hero .quickfilters .quick-service-link{
+  grid-column:span 3!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:78px!important;
+  padding:10px 8px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  white-space:nowrap!important;
+  border-radius:5px!important;
+  font:800 20px/1.4 Vazirmatn,Tahoma,sans-serif!important;
+  color:#a3ff45!important;
+  background:#202324!important;
+  border:1px solid #80f000!important;
+}
+.hero .quickfilters .quick-service-link span{
+  color:#a3ff45!important;
+  font-size:23px!important;
+  line-height:1!important;
+}
+.hero .quickfilters .request-link{
+  color:#17191a!important;
+  background:#f7f8f6!important;
+  border-color:#f7f8f6!important;
+}
+.hero .quickfilters .request-link span{color:#17191a!important}
+@media(max-width:650px){
+  .hero{padding:21px 17px!important;gap:16px!important}
+  .hero-filter-heading h1{font-size:22px!important}
+  .hero-filter-heading span{font-size:17px!important}
+  .hero .quickfilters{gap:8px 7px!important}
+  .hero .quickfilters .pill{min-height:48px!important;font-size:14px!important}
+  .hero .quickfilters .quickfilters-divider{margin:12px 0 11px}
+  .hero .quickfilters .quick-service-link{min-height:78px!important;font-size:18px!important}
+}
+@media(max-width:370px){
+  .hero{padding:18px 12px!important}
+  .hero-filter-heading h1{font-size:19px!important}
+  .hero-filter-heading span{font-size:14px!important}
+  .hero .quickfilters{gap:7px 5px!important}
+  .hero .quickfilters .pill{font-size:12px!important;padding:7px 2px!important}
+  .hero .quickfilters .quick-service-link{font-size:15px!important}
+}
+
+
+/* Reference-sized compact card: same order, reduced vertical footprint */
+.hero{padding:25px 13px!important;gap:13px!important;min-height:0!important}
+.hero-filter-heading h1{font-size:20px!important;line-height:1.35!important}
+.hero-filter-heading span{font-size:16px!important;line-height:1.25!important}
+.hero .quickfilters{gap:7px 6px!important;grid-template-rows:auto auto auto!important}
+.hero .quickfilters .pill{min-height:35px!important;padding:5px 4px!important;font-size:13px!important;line-height:1.3!important}
+.hero .quickfilters .quickfilters-divider{height:1px!important;margin:7px 0 6px!important}
+.hero .quickfilters .quick-service-link{min-height:40px!important;padding:6px 7px!important;font-size:17px!important;line-height:1.3!important}
+.hero .quickfilters .quick-service-link span{font-size:19px!important}
+@media(max-width:650px){
+ .hero{padding:25px 13px!important;gap:13px!important}
+ .hero-filter-heading h1{font-size:20px!important}
+ .hero-filter-heading span{font-size:16px!important}
+ .hero .quickfilters{gap:7px 6px!important}
+ .hero .quickfilters .pill{min-height:35px!important;font-size:13px!important}
+ .hero .quickfilters .quick-service-link{min-height:40px!important;font-size:17px!important}
+}
+@media(max-width:370px){
+ .hero{padding:18px 10px!important;gap:11px!important}
+ .hero-filter-heading h1{font-size:18px!important}
+ .hero-filter-heading span{font-size:14px!important}
+ .hero .quickfilters .pill{font-size:12px!important}
+ .hero .quickfilters .quick-service-link{font-size:15px!important}
+}
+
+/* Scoped polish: header shell, dark hero shell, and natural bottom-navigation icons only. */
+.header{min-height:76px!important;height:auto!important;padding:10px 3px!important;margin-bottom:14px!important;border-bottom:1px solid #cdd1ce!important}
+.header .logo{transform:none!important;border:1px solid #aeb8b2!important;border-radius:3px!important;color:#58b900!important;background:#f7f8f6!important;box-shadow:0 2px 7px #17191a0a!important}
+.header .logo span{transform:none!important;display:block!important;font-size:23px!important;line-height:1!important}
+.hero{background:linear-gradient(135deg,#17191a 0%,#242929 100%)!important;border:1px solid #39413e!important;border-radius:4px!important;box-shadow:0 7px 20px #17191a14!important}
+.hero:after{border-color:#80f00024!important;box-shadow:0 0 0 35px #80f0000b,0 0 0 70px #80f00006!important}
+.navitem i{width:23px!important;height:23px!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important}
+.navitem i svg{width:21px!important;height:21px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.navitem.active i svg{stroke-width:2!important}
+
+/* Final property-detail visual refinements: white information surfaces, no status badge or thumbnail strip */
+.detail{background:#ffffff!important}
+.detail-body{background:#ffffff!important}
+.detail-status{display:none!important}
+.gallery-thumbs{display:none!important;height:0!important;padding:0!important;margin:0!important;border:0!important}
+.detail-summary,.detail-grid,.detail-spec,.detail-section,.detail-note,.detail-price-label{background:#ffffff!important}
+.detail-note{border-color:#e3e6e3!important}
+.detail-section{border-top-color:#e3e6e3!important}
+.detail-summary,.detail-spec{border-color:#e3e6e3!important}
+.detail-price{background:#ffffff!important}
+@media(max-width:650px){.detail-body{background:#ffffff!important}}
+
+/* Detail-page refinement: remove redundant dividers, compact amenities, polish contact actions */
+.detail,.detail-body{background:#fff!important}
+.detail-status,.gallery-thumbs{display:none!important}
+.detail-summary{border-bottom:0!important;padding-bottom:4px!important;margin-bottom:12px!important}
+.detail-grid{border:0!important;margin:10px 0 14px!important}
+.detail-spec{border:0!important;padding:9px 2px!important;background:#fff!important}
+.detail-section{border-top:0!important;padding-top:0!important;margin-top:16px!important}
+.amenities{border-top:0!important;padding-top:0!important;gap:6px!important}
+.amenity{min-height:38px!important;padding:3px 6px!important;gap:6px!important;font-size:16px!important;border-radius:5px!important;background:#fff!important}
+.amenity .amenity-icon svg{width:19px!important;height:19px!important}
+.contactbar{display:flex!important;gap:10px!important;margin:18px -14px -20px!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:0!important;box-shadow:0 -5px 18px #17191a0b!important}
+.contactbar button{min-height:52px!important;padding:10px 8px!important;border:1px solid #58b900!important;border-radius:7px!important;font-size:16px!important;font-weight:800!important;box-shadow:0 2px 6px #17191a0a!important}
+.contactbar button:first-child{background:#58b900!important;color:#fff!important}
+.contactbar button.secondary{background:#fff!important;color:#58b900!important}
+@media(max-width:650px){.amenity{min-height:36px!important;padding:2px 4px!important;font-size:15px!important}.contactbar{margin-left:-14px!important;margin-right:-14px!important}.contactbar button{min-height:50px!important;font-size:15.5px!important}}
+
+
+/* Detail-page typography refinement only; homepage remains untouched */
+.detail{background:#fff}
+.detail-body{background:#fff;color:#17191a;padding:16px 18px 22px}
+.detail-topline{margin-bottom:4px}
+.detail-kicker{font-size:16px;line-height:1.45;font-weight:800}
+.detail h2{font-family:Vazirmatn,Tahoma,sans-serif;font-size:20px;line-height:1.5;font-weight:800;margin:3px 0 6px;letter-spacing:-.2px}
+.detail-location{font-size:15px;line-height:1.5;font-weight:500;color:#626b67}
+.detail-summary{margin:15px 0 12px;padding:5px 0 8px;border:0}
+.summary-cell{gap:3px;padding:0 7px}
+.summary-cell span{font-size:14px;line-height:1.4;font-weight:600;color:#737a7d}
+.summary-cell b{font-size:19px;line-height:1.4;font-weight:800}
+.detail-grid{margin:10px 0 13px;border:0}
+.detail-spec{padding:7px 2px;border:0;background:#fff;min-height:34px}
+.detail-spec small{font-size:14px;line-height:1.45;font-weight:600;color:#737a7d}
+.detail-spec b{font-size:16px;line-height:1.45;font-weight:700;color:#17191a}
+.detail-section{margin-top:14px;padding-top:0;border:0}
+.detail-section h3{font-size:16px;line-height:1.5;font-weight:800;margin:0 0 8px;color:#202324}
+.amenities{display:flex;flex-wrap:wrap;gap:6px;padding:0;border:0}
+.amenity{min-height:0;padding:5px 8px;gap:6px;background:#fff;border:1px solid #e1e5e2;border-radius:3px;font-size:14px;line-height:1.4}
+.amenity b{font-size:14px;line-height:1.4;font-weight:700}
+.amenity-icon svg{width:17px;height:17px}
+.detail-desc{font-size:14px;line-height:1.8;font-weight:400;color:#424b47}
+.detail-note{background:#fff;border:0;padding:0}
+.detail-price-label{font-size:14px;line-height:1.5}
+.detail-price{font-size:25px;line-height:1.45;margin:5px 0 8px}
+.detail-actions{gap:7px;margin-top:12px}
+.detail-actions button{font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px;line-height:1.4;padding:8px 9px;border-radius:3px}
+.contactbar{background:#fff;padding:9px 0 calc(5px + env(safe-area-inset-bottom));border-top:1px solid #edf0ed}
+.contactbar button{font-family:Vazirmatn,Tahoma,sans-serif;font-size:15px;line-height:1.45;padding:10px 8px;border-radius:4px}
+@media(max-width:650px){.detail-body{padding:13px 14px 18px}.detail h2{font-size:19px;line-height:1.5}.detail-location{font-size:14px}.summary-cell span{font-size:13px}.summary-cell b{font-size:18px}.detail-spec{padding:6px 1px}.detail-spec small{font-size:13px}.detail-spec b{font-size:15px}.detail-section h3{font-size:15px;margin-bottom:7px}.amenity{padding:4px 7px;font-size:13px}.amenity b{font-size:13px}.detail-desc{font-size:13.5px;line-height:1.8}.contactbar button{font-size:14px;padding:9px 6px}}
+
+
+
+/* v17: requested property-detail typography refinement only; homepage remains untouched */
+.detail-body .detail-kicker{font-size:8.1px!important;line-height:1.35!important;font-weight:800!important}
+.detail-body .detail-summary{border-top:1px solid #e3e6e3!important;border-bottom:0!important;margin:16px 0 14px!important;padding:10px 0 8px!important}
+.detail-body .summary-cell{gap:2px!important;padding:0 6px!important;min-height:48px}
+.detail-body .summary-cell span{font-size:13.65px!important;line-height:1.35!important}
+.detail-body .summary-cell b{font-size:17.85px!important;line-height:1.35!important}
+.detail-body .detail-grid{margin:13px 0!important}
+.detail-body .detail-spec{min-height:30px!important;padding:5px 2px!important;line-height:1.35!important}
+.detail-body .detail-spec:nth-child(-n+2) small{font-size:11.2px!important;line-height:1.35!important}
+.detail-body .detail-spec:nth-child(-n+2) b{font-size:12.8px!important;line-height:1.35!important}
+
+
+
+/* vNext: requested detail typography adjustments only */
+.detail-body .detail-location{font-size:17.55px!important}
+/* Total price and price-per-meter rows: +10% */
+.detail-body .detail-spec:nth-child(1) small,
+.detail-body .detail-spec:nth-child(2) small{font-size:12.32px!important;line-height:1.35!important}
+.detail-body .detail-spec:nth-child(1) b,
+.detail-body .detail-spec:nth-child(2) b{font-size:14.08px!important;line-height:1.35!important}
+/* Floor typography aligned with the price-row typography */
+.detail-body .detail-spec:nth-child(3) small{font-size:12.32px!important;line-height:1.35!important}
+.detail-body .detail-spec:nth-child(3) b{font-size:14.08px!important;line-height:1.35!important}
+/* Elevator, parking and storage labels: +10% */
+.detail-body .amenity b{font-size:16.5px!important;line-height:1.4!important}
+.detail-body .amenity{font-size:16.5px!important}
+/* Property description copy: -10% */
+.detail-body .detail-desc{font-size:17.55px!important;line-height:1.8!important}
+@media(max-width:650px){
+ .detail-body .detail-location{font-size:17.55px!important}
+ .detail-body .amenity b{font-size:16.5px!important}
+ .detail-body .detail-desc{font-size:17.55px!important}
+}
+
+
+/* v18: final requested detail-label refinement; no homepage or behavior changes */
+.detail-body .detail-kicker{font-size:8.91px!important}
+/* Right-side labels only (not the numeric/value text): larger type, lighter weight */
+.detail-body .detail-spec:nth-child(-n+3) small{font-size:14.78px!important;font-weight:560!important;line-height:1.4!important}
+@media(max-width:650px){
+ .detail-body .detail-kicker{font-size:8.91px!important}
+ .detail-body .detail-spec:nth-child(-n+3) small{font-size:14.78px!important;font-weight:560!important}
+}
+
+
+/* v19: requested additional refinement for the three right-side detail labels only */
+.detail-body .detail-spec:nth-child(-n+3) small{font-size:16.258px!important;font-weight:450!important;line-height:1.4!important}
+@media(max-width:650px){
+ .detail-body .detail-spec:nth-child(-n+3) small{font-size:16.258px!important;font-weight:450!important}
+}
+
+
+/* v20: match address and area/year/room text weight to the price labels; preserve all font sizes */
+.detail-body .detail-location,
+.detail-body .summary-cell span,
+.detail-body .summary-cell b{font-weight:450!important}
+
+
+/* v21: requested detail-page refinements only */
+.detail-body .detail-kicker{font-size:9.801px!important}
+.detail-body .detail-section h3{font-size:17.6px!important}
+.detail-body .detail-desc{font-weight:560!important}
+@media(max-width:650px){
+ .detail-body .detail-kicker{font-size:9.801px!important}
+ .detail-body .detail-section h3{font-size:16.5px!important}
+ .detail-body .detail-desc{font-weight:560!important}
+}
+
+
+/* v7: replace area/year/room summary with four amenity tiles; homepage and other app areas untouched */
+.detail-body .detail-amenity-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;margin:15px 0 12px!important;padding:8px 0!important;border:0!important}
+.detail-body .detail-amenity-summary .summary-cell{gap:3px!important;padding:3px 4px!important;border-left:1px solid #e3e6e3!important}
+.detail-body .detail-amenity-summary .summary-cell:last-child{border-left:0!important}
+.detail-body .detail-amenity-summary .summary-cell>span:not(.summary-icon){font-size:13px!important;line-height:1.35!important;font-weight:700!important;color:#737a7d!important}
+.detail-body .detail-amenity-summary .summary-cell b{font-size:14px!important;line-height:1.35!important;font-weight:800!important;color:#202324!important}
+.detail-body .summary-icon{width:24px;height:24px;display:grid;place-items:center;color:#737a7d}
+.detail-body .summary-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:650px){.detail-body .detail-amenity-summary .summary-cell>span:not(.summary-icon){font-size:12px!important}.detail-body .detail-amenity-summary .summary-cell b{font-size:12px!important}.detail-body .summary-icon{width:22px;height:22px}.detail-body .summary-icon svg{width:20px;height:20px}}
+
+/* v8: hide availability words and softly mute amenities explicitly marked absent */
+.detail-body .detail-amenity-summary .summary-cell.is-muted{opacity:.38;filter:grayscale(1)}
+.detail-body .detail-amenity-summary .summary-cell.is-muted .summary-icon{opacity:.72}
+
+/* v23: make only the four amenity labels pure black; preserve muted unavailable cards */
+.detail-body .detail-summary .summary-cell > span:not(.summary-icon){
+  font-size:15.015px!important;
+  font-weight:900!important;
+  color:#000!important;
+}
+
+
+/* v24: compact address-to-amenity spacing and subtle separator above amenity labels */
+.detail-body .detail-location{margin-bottom:0!important;line-height:1.3!important}
+.detail-body .detail-amenity-summary{margin-top:3px!important;margin-bottom:7px!important;padding-top:2px!important;padding-bottom:4px!important}
+.detail-body .detail-amenity-summary .summary-cell{gap:2px!important;padding-top:0!important;padding-bottom:0!important}
+.detail-body .detail-amenity-summary .summary-cell>span:not(.summary-icon){
+  display:block!important;
+  width:78%!important;
+  margin-top:2px!important;
+  padding-top:3px!important;
+  border-top:1px solid #cfd3d0!important;
+  line-height:1.25!important;
+}
+@media(max-width:650px){
+  .detail-body .detail-location{line-height:1.25!important}
+  .detail-body .detail-amenity-summary{margin-top:2px!important;margin-bottom:6px!important;padding-top:1px!important;padding-bottom:3px!important}
+  .detail-body .detail-amenity-summary .summary-cell>span:not(.summary-icon){padding-top:2px!important;margin-top:1px!important}
+}
+
+
+
+/* v25: one continuous divider above all four amenity icons; align construction-year value with total price and floor values */
+.detail-body .detail-amenity-summary{
+  position:relative!important;
+  padding-top:9px!important;
+}
+.detail-body .detail-amenity-summary::before{
+  content:""!important;
+  position:absolute!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  height:1px!important;
+  background:#cfd3d0!important;
+}
+.detail-body .detail-amenity-summary .summary-cell>span:not(.summary-icon){
+  border-top:0!important;
+  padding-top:0!important;
+  margin-top:0!important;
+}
+.detail-body #dspecs .detail-spec:nth-child(4) b{
+  font-size:14.08px!important;
+  line-height:1.35!important;
+}
+@media(max-width:650px){
+  .detail-body .detail-amenity-summary{padding-top:7px!important}
+  .detail-body #dspecs .detail-spec:nth-child(4) b{font-size:14.08px!important;line-height:1.35!important}
+}
+
+
+
+/* v26: remove the horizontal divider above the amenity icons; match construction-year value typography to the upper spec values */
+.detail-body .detail-amenity-summary{border-top:0!important;padding-top:10px!important}
+.detail-body .detail-amenity-summary::before{display:none!important;content:none!important}
+.detail-body #dspecs .detail-spec-year b{font-size:14.08px!important;font-weight:800!important;line-height:1.35!important}
+@media(max-width:650px){
+  .detail-body .detail-amenity-summary{padding-top:10px!important}
+  .detail-body #dspecs .detail-spec-year b{font-size:14.08px!important;font-weight:800!important;line-height:1.35!important}
+}
+
+
+/* v27: match construction-year value weight exactly to the other detail-spec values */
+.detail-body #dspecs .detail-spec-year b{font-weight:700!important}
+@media(max-width:650px){.detail-body #dspecs .detail-spec-year b{font-weight:700!important}}
+
+/* v28: make construction-year value exactly match total-price and per-meter values */
+.detail-body #dspecs .detail-spec-year b{font-size:14.08px!important;font-weight:800!important;line-height:1.35!important}
+@media(max-width:650px){.detail-body #dspecs .detail-spec-year b{font-size:14.08px!important;font-weight:800!important;line-height:1.35!important}}
+
+/* v27: compact horizontal extra-amenities accordion directly below construction year */
+.detail-body .amenities-accordion{margin:8px 0 10px;background:var(--white);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.detail-body .amenities-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:9px 13px;cursor:pointer}
+.detail-body .amenities-accordion>summary::-webkit-details-marker{display:none}
+.detail-body .amenities-accordion-title{font-size:17px;font-weight:800;color:var(--ink)}
+.detail-body .amenities-accordion-toggle{display:flex;align-items:center;gap:8px;color:var(--green);font-size:14px;font-weight:800;white-space:nowrap}
+.detail-body .amenities-accordion-toggle b{font-size:19px;line-height:1;transition:transform .18s}
+.detail-body .amenities-accordion[open] .amenities-accordion-toggle b{transform:rotate(180deg)}
+.detail-body .amenities-accordion .amenities{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border-top:1px solid #e3e6e3;padding:9px}
+.detail-body .amenities-accordion .amenity{font-size:14px;padding:7px 6px;min-height:36px}
+@media(max-width:650px){.detail-body .amenities-accordion{margin:6px 0 8px}.detail-body .amenities-accordion>summary{min-height:43px;padding:7px 10px}.detail-body .amenities-accordion-title{font-size:15px}.detail-body .amenities-accordion-toggle{font-size:12px}.detail-body .amenities-accordion .amenity{font-size:12px;padding:6px 4px}}
+
+/* v18: property information in one collapsible card; keep primary price/floor/year rows visible */
+.detail-body .property-info-card{margin:9px 0 14px;background:#fff;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.detail-body .property-info-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;min-height:46px;cursor:pointer}
+.detail-body .property-info-card>summary::-webkit-details-marker{display:none}
+.detail-body .property-info-card>summary>b{font-size:16px;font-weight:800;color:var(--ink)}
+.detail-body .property-info-card>summary>span{display:flex;align-items:center;gap:7px;color:var(--green);font-size:13px;font-weight:800;white-space:nowrap}
+.detail-body .property-info-card>summary i{font-style:normal;font-size:19px;transition:transform .18s}
+.detail-body .property-info-card[open]>summary i{transform:rotate(180deg)}
+.detail-body .property-info-content{padding:3px 12px 11px;border-top:1px solid #e3e6e3}
+.detail-body .property-info-content .detail-spec{padding:7px 1px!important}
+.detail-body .property-extra-amenities h4{font-size:14px;margin:10px 0 6px;color:var(--ink)}
+.detail-body .property-info-content .amenities{border-top:0;padding-top:0}
+
+
+/* Contact number chooser */
+.call-choice-backdrop{position:fixed;inset:0;z-index:10050;background:rgba(8,12,18,.58);display:flex;align-items:center;justify-content:center;padding:18px}
+.call-choice-backdrop[hidden]{display:none!important}
+.call-choice{width:min(100%,340px);background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.24);direction:rtl}
+.call-choice-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#111}
+.call-choice-head b{font-size:15px;font-weight:800}
+.call-choice-head button{border:0;background:#f1f2f3;border-radius:9px;width:30px;height:30px;font-size:21px;line-height:1;color:#222}
+.call-choice-number{display:flex;align-items:center;justify-content:center;padding:13px 10px;margin-top:9px;border:1px solid #e4e7e9;border-radius:11px;background:#fafafa;color:#111;text-decoration:none;font-size:17px;font-weight:800;letter-spacing:.3px}
+.call-choice-number:active{background:#eef2f3}
+
+/* v20: separator line immediately above property description only */
+.detail-body > .detail-section{border-top:1px solid var(--line)!important}
+/* v21: add breathing room between the separator and the description heading only */
+.detail-body > .detail-section{padding-top:12px!important}
+
+/* v23: nested property categories under transaction type */
+.hero .quickfilters .category-subfilters{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:-2px}
+.hero .quickfilters .category-subfilters[hidden]{display:none!important}
+.hero .quickfilters .category-subfilters .pill{grid-column:span 3!important;min-height:34px!important;padding:5px 4px!important;font-size:12px!important;background:#252b2b!important;border:1px solid #59615e!important;color:#e9ebe8!important}
+.hero .quickfilters .category-subfilters .pill.active{background:#80f000!important;border-color:#80f000!important;color:#17191a!important}
+@media(max-width:650px){.hero .quickfilters .category-subfilters{gap:7px 6px}.hero .quickfilters .category-subfilters .pill{min-height:34px!important;font-size:12px!important}}
+
+
+/* v24: redesign ONLY the dark category panel and its internal controls.
+   Property listing cards and all other page sections remain untouched. */
+.hero{
+  min-height:0!important;
+  padding:17px 18px!important;
+  gap:13px!important;
+  background:#f7f8f6!important;
+  color:#17191a!important;
+  border:1px solid #cdd1ce!important;
+  border-radius:5px!important;
+  box-shadow:0 3px 12px #17191a08!important;
+}
+.hero:after{display:none!important}
+.hero-filter-heading{padding:0 1px 9px!important;border-bottom:1px solid #e1e5e1!important}
+.hero-filter-heading h1{color:#202625!important;font-size:19px!important;font-weight:800!important}
+.hero-filter-heading span{color:#68736d!important;font-size:12px!important;letter-spacing:.08em!important}
+.hero .quickfilters{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:auto!important;
+  gap:8px!important;
+  align-items:stretch!important;
+}
+.hero .quickfilters .pill{
+  grid-column:span 1!important;
+  min-height:39px!important;
+  padding:7px 5px!important;
+  border:1px solid #d8ded9!important;
+  border-radius:4px!important;
+  background:#eef1ee!important;
+  color:#39433e!important;
+  font:700 13px/1.4 Vazirmatn,Tahoma,sans-serif!important;
+  box-shadow:none!important;
+  transition:background .16s,border-color .16s,color .16s!important;
+}
+.hero .quickfilters .pill.active{
+  background:#202625!important;
+  border-color:#202625!important;
+  color:#a3ff45!important;
+  box-shadow:inset 0 -2px 0 #80f000!important;
+}
+.hero .quickfilters .category-subfilters{
+  grid-column:1/-1!important;
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+  margin:0!important;
+  padding:9px!important;
+  border:1px solid #e0e5e0!important;
+  border-radius:4px!important;
+  background:#f0f3f0!important;
+  animation:categoryReveal .18s ease-out both;
+}
+.hero .quickfilters .category-subfilters[hidden]{display:none!important}
+.hero .quickfilters .category-subfilters .pill{
+  grid-column:span 1!important;
+  min-height:34px!important;
+  padding:5px 7px!important;
+  background:#fff!important;
+  border:1px solid #d9dfda!important;
+  color:#46514a!important;
+  font-size:12px!important;
+}
+.hero .quickfilters .category-subfilters .pill.active{
+  background:#e6f5d9!important;
+  border-color:#80c83b!important;
+  color:#294319!important;
+  box-shadow:inset 0 -2px 0 #80c83b!important;
+}
+.hero .quickfilters .quickfilters-divider{display:none!important}
+.hero .quickfilters .quick-service-link{
+  grid-column:span 2!important;
+  min-height:37px!important;
+  padding:6px 8px!important;
+  border:1px solid #d6ded7!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#435047!important;
+  font:700 12px/1.4 Vazirmatn,Tahoma,sans-serif!important;
+  gap:6px!important;
+}
+.hero .quickfilters .quick-service-link span{font-size:16px!important;color:#57952b!important}
+.hero .quickfilters .request-link{background:#eaf4e3!important;border-color:#cfe3c1!important;color:#31521f!important}
+.hero .quickfilters .request-link span{color:#57952b!important}
+@keyframes categoryReveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){
+  .hero{padding:14px 12px!important;gap:10px!important}
+  .hero-filter-heading{padding-bottom:8px!important}
+  .hero-filter-heading h1{font-size:17px!important}
+  .hero-filter-heading span{font-size:10px!important}
+  .hero .quickfilters{gap:7px!important}
+  .hero .quickfilters .pill{min-height:36px!important;font-size:12px!important;padding:6px 3px!important}
+  .hero .quickfilters .category-subfilters{padding:7px!important;gap:6px!important}
+  .hero .quickfilters .category-subfilters .pill{min-height:32px!important;font-size:11.5px!important}
+  .hero .quickfilters .quick-service-link{min-height:35px!important;font-size:11.5px!important}
+}
+@media(max-width:360px){
+  .hero{padding:12px 9px!important}
+  .hero .quickfilters{gap:5px!important}
+  .hero .quickfilters .pill{font-size:11px!important}
+}
+
+
+/* v26: merge the existing header identity into the existing file-selection panel only. */
+.hero-filter-heading{
+  min-height:48px!important;
+  padding:0 1px 9px!important;
+  direction:rtl!important;
+  align-items:center!important;
+}
+.hero-filter-heading h1{order:0!important;text-align:right!important}
+.hero-filter-heading .brand{
+  order:1!important;
+  margin-inline-start:auto!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:10px!important;
+  direction:ltr!important;
+}
+.hero-filter-heading .brand .logo{
+  width:38px!important;height:38px!important;
+  border-color:#58b900!important;
+  color:#58b900!important;
+  flex:0 0 38px!important;
+}
+.hero-filter-heading .brand b{
+  color:#202625!important;
+  font-size:15px!important;
+  line-height:1.35!important;
+}
+.hero-filter-heading .brand small{
+  color:#68736d!important;
+  font-size:10px!important;
+  line-height:1.35!important;
+}
+@media(max-width:650px){
+  .hero-filter-heading{min-height:42px!important;gap:8px!important}
+  .hero-filter-heading h1{font-size:17px!important}
+  .hero-filter-heading .brand{gap:8px!important}
+  .hero-filter-heading .brand .logo{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:18px!important}
+  .hero-filter-heading .brand b{font-size:12px!important}
+  .hero-filter-heading .brand small{font-size:8px!important;letter-spacing:.08em!important}
+}
+
+</style>
+</head>
+<body><div class="topline"></div>
+<div class="wrap">
+<section class="hero"><div class="hero-filter-heading"><h1>انتخاب نوع فایل</h1><div class="brand"><div class="logo"><span>⌂</span></div><div><b>BROKER AMLAK</b><small>PROPERTY EXPERIENCE</small></div></div></div><div class="quickfilters" id="filters"><button class="pill active" data-filter="همه" onclick="setFilter(this)">همه فایل‌ها</button><button class="pill" data-filter="فروش" onclick="setFilter(this)">خرید و فروش</button><button class="pill" data-filter="اجاره" onclick="setFilter(this)">رهن و اجاره</button><button class="pill" data-filter="تهاتر" onclick="setFilter(this)">تهاتر</button><div class="category-subfilters" id="categorySubfilters" hidden><button class="pill" data-kind="آپارتمان" onclick="setKindFilter(this)">آپارتمان</button><button class="pill" data-kind="ویلایی-کلنگی" onclick="setKindFilter(this)">ویلایی/کلنگی</button></div><div class="quickfilters-divider" aria-hidden="true"></div><button type="button" class="quick-service-link barter-link" onclick="openPanel('barterPanel')"><span>⇄</span> تهاتر ملک</button><button type="button" class="quick-service-link request-link" onclick="openPanel('requestPanel')"><span>＋</span> ثبت درخواست</button></div></section>
+<div class="section-head"><div class="listings-heading"><h2>فایل‌های املاک</h2></div><div class="head-tools"><button class="filter-toggle" id="filterToggle" onclick="toggleAdvanced()">فیلتر پیشرفته <span>☷</span></button><select class="sort" id="sort" onchange="render()"><option value="new">جدیدترین</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select></div></div>
+<section class="advanced" id="advanced" hidden>
+ <div class="advanced-head"><strong>جست‌وجوی دقیق ملک</strong><button type="button" class="clear-filters" onclick="clearAdvanced()">پاک‌کردن فیلترها</button></div>
+ <div class="filter-grid">
+  <label>حداقل متراژ<input id="minArea" type="number" inputmode="numeric" placeholder="مثلاً ۶۰" oninput="render()"></label>
+  <label>حداکثر متراژ<input id="maxArea" type="number" inputmode="numeric" placeholder="مثلاً ۱۵۰" oninput="render()"></label>
+  <label>حداقل قیمت (تومان)<input id="minPrice" type="number" inputmode="numeric" placeholder="حداقل" oninput="render()"></label>
+  <label>حداکثر قیمت (تومان)<input id="maxPrice" type="number" inputmode="numeric" placeholder="حداکثر" oninput="render()"></label>
+  <label>تعداد خواب<select id="roomsFilter" onchange="render()"><option value="">همه</option><option value="1">۱ خواب</option><option value="2">۲ خواب</option><option value="3">۳ خواب</option><option value="4">۴ خواب و بیشتر</option></select></label>
+  <label>نوع معامله<select id="dealFilter" onchange="render()"><option value="">همه</option><option value="فروش">خرید و فروش</option><option value="اجاره">رهن و اجاره</option></select></label>
+  <label class="wide">محله یا منطقه<input id="locationFilter" type="search" placeholder="مثلاً جنت‌آباد، شهر زیبا..." oninput="render()"></label>
+  <label>نوع ملک<select id="kindFilter" onchange="render()"><option value="">همه انواع</option><option>آپارتمان</option><option>ویلایی</option><option>کلنگی</option><option>زمین</option></select></label>
+  <label>سن بنا<select id="ageFilter" onchange="render()"><option value="">مهم نیست</option><option value="5">تا ۵ سال</option><option value="10">تا ۱۰ سال</option><option value="20">تا ۲۰ سال</option></select></label>
+  <label>پارکینگ<select id="parkingFilter" onchange="render()"><option value="">مهم نیست</option><option value="yes">دارای پارکینگ</option><option value="no">بدون پارکینگ</option></select></label>
+  <label>آسانسور<select id="elevatorFilter" onchange="render()"><option value="">مهم نیست</option><option value="yes">دارای آسانسور</option><option value="no">بدون آسانسور</option></select></label><label>انباری<select id="storageFilter" onchange="render()"><option value="">مهم نیست</option><option value="yes">دارای انباری</option><option value="no">بدون انباری</option></select></label>
+ </div>
+ <div class="filter-foot"><span id="activeFilterCount">بدون فیلتر اضافی</span><button type="button" class="apply-filters" onclick="render()">نمایش فایل‌ها</button></div>
+</section>
+<div class="results" id="results"></div><div class="empty" id="empty">فایلی با این مشخصات پیدا نشد.</div>
+
+
+<div class="footer">BROKER AMLAK · اپ کاربران | نسخه نمایشی · اطلاعات و قیمت‌ها نمونه‌اند.</div>
+</div>
+<nav class="bottomnav"><div class="navinner"><button class="navitem active" onclick="nav(this,'خانه')"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></i>آگهی‌ها</button><button class="navitem" onclick="showFavorites(this)"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg></i>نشان‌شده‌ها</button><button class="navitem" onclick="openPanel('chatPanel')"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4H12a8 8 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14.5h5"/></svg></i>گفتگو</button><button class="navitem" onclick="openPanel('profilePanel')"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></i>دیوار من</button></div></nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeDetail()"><article class="detail"><button class="detail-close" onclick="closeDetail()">×</button><div class="gallery"><button class="gallery-arrow prev" onclick="galleryStep(-1)" aria-label="تصویر قبلی">‹</button><img id="dimg" alt="تصویر ملک"><button class="gallery-arrow next" onclick="galleryStep(1)" aria-label="تصویر بعدی">›</button><div class="gallery-counter" id="galleryCounter">۱ / ۳</div></div><div class="gallery-thumbs" id="galleryThumbs" aria-label="انتخاب تصویر"></div><div class="detail-body"><div class="detail-topline"><div class="detail-kicker" id="dtype"></div><span class="detail-status" id="dstatus"></span></div><h2 id="dtitle"></h2><div class="detail-location" id="dloc"></div><div class="detail-summary detail-amenity-summary" id="dsummary">
+<div class="summary-cell"><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M8 8l1.5-2L11 8M13 16l1.5 2L16 16"/></svg></span><span>آسانسور</span><b id="d-elevator">—</b></div>
+<div class="summary-cell"><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l2-6h14l2 6v5H3zM5 14h14M6 19v2m12-2v2m-11-10h10"/><circle cx="7" cy="16.5" r="1"/><circle cx="17" cy="16.5" r="1"/></svg></span><span>پارکینگ</span><b id="d-parking">—</b></div>
+<div class="summary-cell"><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 12h16M8 7h8M8 16h8"/></svg></span><span>انباری</span><b id="d-storage">—</b></div>
+<div class="summary-cell"><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8h14v12M5 12h14M8 8V5h8v3M8 15v5m8-5v5"/><path d="M2 5l2-2m18 2-2-2"/></svg></span><span>تراس</span><b id="d-terrace">—</b></div>
+</div><div class="detail-grid" id="dspecs"></div><div id="dmore"></div><section class="detail-section"><h3>توضیحات ملک</h3><div class="detail-desc" id="ddesc"></div></section><div class="detail-actions"><button onclick="shareCurrent()">اشتراک‌گذاری فایل</button><button id="detailFav" onclick="toggleCurrentFav()">♡ ذخیره فایل</button></div><div class="contactbar"><button onclick="openContactChooser()">تماس</button><button class="secondary" onclick="openPanel('chatPanel')">گفتگو با بروکر</button></div></div></article></div><div class="call-choice-backdrop" id="callChoice" hidden onclick="if(event.target===this)closeContactChooser()"><section class="call-choice" role="dialog" aria-modal="true" aria-labelledby="callChoiceTitle"><div class="call-choice-head"><b id="callChoiceTitle">انتخاب شماره تماس</b><button type="button" onclick="closeContactChooser()" aria-label="بستن">×</button></div><a href="tel:09123692401" class="call-choice-number" dir="ltr">09123692401</a><a href="tel:09003692401" class="call-choice-number" dir="ltr">09003692401</a></section></div><div class="panel-backdrop" id="panelBackdrop" onclick="if(event.target===this)closePanels()">
+<section class="side-panel" id="notificationPanel" hidden><div class="panel-head"><b>اعلان‌های داخل اپ</b><button onclick="closePanels()">×</button></div><p class="panel-intro">اعلان‌ها فقط داخل همین اپ نمایشی هستند.</p><div id="notificationList" class="notification-list"></div></section><section class="side-panel" id="barterPanel" hidden><div class="panel-head"><b>درخواست تهاتر ملک</b><button onclick="closePanels()">×</button></div>
+ <p class="panel-intro">مشخصات ملکی که برای تهاتر دارید و ملکی که می‌خواهید دریافت کنید را وارد کنید. این فرم در نسخه نمایشی روی همین دستگاه ذخیره می‌شود.</p>
+ <form id="barterForm" class="app-form">
+  <label>نام و نام خانوادگی<input name="name" required placeholder="نام شما"></label>
+  <label>شماره موبایل<input name="phone" required inputmode="tel" pattern="[0-9۰-۹+ -]{8,}" placeholder="09xxxxxxxxx"></label>
+  <div class="form-row"><label>نوع ملک شما<select name="offerKind"><option>آپارتمان</option><option>ویلایی</option><option>کلنگی</option><option>زمین</option><option>تجاری</option></select></label><label>متراژ ملک شما (متر)<input name="offerArea" type="number" min="1" placeholder="مثلاً ۱۲۰"></label></div>
+  <label>محله ملک شما<input name="offerLocation" required placeholder="محله و منطقه"></label>
+  <label>ارزش تقریبی ملک شما (تومان)<input name="offerValue" inputmode="decimal" placeholder="مثلاً ۸ میلیارد تومان"></label>
+  <div class="form-row"><label>ملک موردنظر برای تهاتر<select name="wantKind"><option>آپارتمان</option><option>ویلایی</option><option>کلنگی</option><option>زمین</option><option>تجاری</option><option>فرقی ندارد</option></select></label><label>متراژ موردنظر<input name="wantArea" type="number" min="1" placeholder="اختیاری"></label></div>
+  <label>محله موردنظر<input name="wantLocation" placeholder="محله‌های موردنظر"></label>
+  <label>میزان مابه‌التفاوت یا نقدینگی (تومان)<input name="difference" inputmode="decimal" placeholder="مثلاً ۲ میلیارد تومان یا توافقی"></label>
+  <label>توضیحات و شرایط تهاتر<textarea name="notes" rows="3" placeholder="شرایط، اولویت‌ها و توضیحات تکمیلی..."></textarea></label>
+  <button class="primary-btn" type="submit">ثبت درخواست تهاتر</button>
+ </form></section>
+ <section class="side-panel" id="requestPanel" hidden><div class="panel-head"><b>ثبت درخواست ملک</b><button onclick="closePanels()">×</button></div><p class="panel-intro">درخواست در این نسخه فقط روی همین دستگاه ذخیره می‌شود.</p><form id="requestForm" class="app-form"><label>نام و نام خانوادگی<input name="name" required placeholder="نام شما"></label><label>شماره موبایل<input name="phone" required inputmode="tel" placeholder="09xxxxxxxxx"></label><label>نوع درخواست<select name="deal" required><option value="">انتخاب کنید</option><option>خرید</option><option>رهن و اجاره</option><option>مشارکت در ساخت</option><option>تهاتر</option><option>فروش ملک</option></select></label><label>نوع ملک<select name="kind"><option>آپارتمان</option><option>ویلایی</option><option>کلنگی</option><option>زمین</option></select></label><div class="form-row"><label>حداقل بودجه<input name="minBudget" inputmode="decimal" placeholder="مثلاً ۳ میلیارد تومان"></label><label>حداکثر بودجه<input name="maxBudget" inputmode="decimal" placeholder="مثلاً ۸ میلیارد تومان"></label></div><label>محله‌های مدنظر<input name="location" placeholder="مثلاً جنت‌آباد جنوبی، شهرزیبا"></label>
+ <label>متراژ و تعداد خواب مدنظر<input name="specs" placeholder="مثلاً ۸۰ تا ۱۲۰ متر، دو خواب"></label><label>توضیحات<textarea name="notes" rows="3" placeholder="متراژ، تعداد خواب و شرایط مدنظر..."></textarea></label><button class="primary-btn">ذخیره درخواست</button></form></section>
+<section class="side-panel" id="profilePanel" hidden><div class="panel-head"><b>حساب کاربری من</b><button onclick="closePanels()">×</button></div><div class="profile-summary"><div class="profile-avatar">♙</div><div><b id="profileName">کاربر مهمان</b><small id="profilePhone">اطلاعات پروفایل را وارد کنید.</small></div></div><form id="profileForm" class="app-form"><label>نام و نام خانوادگی<input name="name" required></label><label>شماره موبایل<input name="phone" required inputmode="tel"></label><button class="primary-btn">ذخیره پروفایل</button></form><div class="profile-stats"><div><b id="favStat">۰</b><small>نشان‌شده</small></div><div><b id="requestStat">۰</b><small>درخواست</small></div><div><b id="viewStat">۰</b><small>بازدید فایل</small></div></div><h3>درخواست‌های من</h3><div id="myRequests" class="saved-list">هنوز درخواستی ثبت نشده است.</div></section>
+<section class="side-panel" id="chatPanel" hidden><div class="panel-head"><b>گفتگو با بروکر</b><button onclick="closePanels()">×</button></div><p class="panel-intro">گفتگوی نمایشی؛ ارسال واقعی پیام پس از اتصال سرویس ارتباطی فعال می‌شود.</p><div id="chatMessages" class="chat-messages"><div class="chat-bubble">سلام، برای راهنمایی درباره فایل‌ها در خدمتم. چه ملکی مدنظرتان است؟</div></div><form id="chatForm" class="chat-form"><input name="message" required placeholder="پیام خود را بنویسید..."><button>ارسال</button></form></section>
+<section class="side-panel" id="assistantPanel" hidden><div class="panel-head"><b>دستیار انتخاب ملک</b><button onclick="closePanels()">×</button></div><p class="panel-intro">راهنمایی اولیه بر اساس موضوع انتخابی؛ نسخه هوشمند واقعی نیازمند اتصال است.</p><div class="assistant-choices"><button onclick="assistantReply('برای خرید آپارتمان، بودجه و محله را مشخص کنید؛ سپس متراژ و تعداد خواب را فیلتر می‌کنیم.')">راهنمای خرید</button><button onclick="assistantReply('برای رهن و اجاره، مبلغ ودیعه، اجاره ماهانه و محدوده محله را مشخص کنید.')">راهنمای رهن و اجاره</button><button onclick="assistantReply('برای مشارکت، متراژ زمین، عرض گذر، تراکم و شرایط مالکیت باید بررسی شود.')">راهنمای مشارکت</button></div><div id="assistantAnswer" class="assistant-answer">یکی از موضوعات بالا را انتخاب کنید.</div></section>
+</div><div class="toast" id="toast"></div>
+<script>
+let listings=[];
+const AB='../',PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><rect width="640" height="420" fill="#d9ddda"/></svg>');
+const faDigits=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const faMoney=n=>faDigits(Math.round(n).toLocaleString('en-US'));
+const thumbOf=p=>String(p).replace(/^(images\/[^/]+)\/([^/]+?)(\.[^./]+)?$/,'$1/t/$2.webp');
+const safeImg=p=>typeof p==='string'&&p.indexOf('..')<0&&/^images\//.test(p);
+function stableId(key,used){let h=0;for(let i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))>>>0;h=h||1;while(used.has(h))h++;used.add(h);return h}
+function adaptFiles(files,manifest){
+ const used=new Set(),types={'فروش':'فروش','رهن و اجاره':'اجاره','تهاتر':'تهاتر'},out=[];
+ (Array.isArray(files)?files:[]).forEach(f=>{
+  if(!f||typeof f.id!=='string'||!types[f.ty])return;
+  const type=types[f.ty],price=(Number(f.p)||0)*1000000,area=Number(f.m)||0,rooms=Number(f.r)||0,text=String(f.x||''),head=String(f.cat||'')+' '+String(f.t||'');
+  const kind=/کلنگی/.test(head)?'کلنگی':(/ویلا/.test(head)?'ویلایی':'آپارتمان');
+  const has=w=>text.indexOf(w)>=0,std=['آسانسور','پارکینگ','انباری','تراس'];
+  const features=text.split(/[،,;؛\n\/]+/).map(v=>v.trim()).filter(v=>v&&!std.some(w=>v.indexOf(w)>=0));
+  const raw=manifest&&manifest[f.id],full=(Array.isArray(raw)?raw:(typeof raw==='string'?[raw]:[])).filter(safeImg);
+  const imgs=full.length?full.map(p=>AB+p):[PH],img=full.length?AB+thumbOf(full[0]):PH;
+  const money=price?faMoney(price)+' تومان':'توافقی';
+  const x={id:stableId(f.id,used),type,kind,title:String(f.t||'ملک'),loc:String(f.a||'—'),area:area?faDigits(area):'—',rooms:rooms?faDigits(rooms):'—',year:'—',yearNum:999,areaNum:area,roomsNum:rooms,price,priceText:type==='اجاره'?'رهن '+money:(type==='تهاتر'?'ارزش '+money:money),status:'موجود',count:full.length,parking:has('پارکینگ'),elevator:has('آسانسور'),storage:has('انباری'),terrace:has('تراس'),img,imgFull:imgs[0],imgs,desc:''};
+  if(f.f!=null&&String(f.f).trim()&&String(f.f).trim()!=='—')x.floor=String(f.f).trim();
+  if(type==='اجاره'&&price)x.depositText=faMoney(price)+' تومان';
+  if(features.length)x.features=features;
+  out.push(x);
+ });
+ return out;
+}
+function loadListings(){
+ const j=u=>fetch(u+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error(r.status)));
+ return Promise.all([j('data.json'),j(AB+'images/manifest.json').catch(()=>({}))])
+  .then(r=>{listings=adaptFiles(r[0]&&r[0].files,r[1])})
+  .catch(()=>{listings=[]})
+  .then(render);
+}
+const STORE='brokerAmlakUserDemoV1';let state={favorites:[],requests:[],profile:{},views:[]};try{state={...state,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){}let favorites=new Set(state.favorites||[]),filter='همه',filterKind='',onlyFav=false,currentListing=null,galleryIndex=0;
+function persist(){state.favorites=[...favorites];try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}updateProfile()}
+function money(n){return new Intl.NumberFormat('fa-IR').format(n)}
+function render(){const v=id=>document.getElementById(id)?.value||'';let q=v('search').trim().toLowerCase(),storage=v('storageFilter'),minA=Number(v('minArea'))||0,maxA=Number(v('maxArea'))||Infinity,minP=Number(v('minPrice'))||0,maxP=Number(v('maxPrice'))||Infinity,rooms=v('roomsFilter'),deal=v('dealFilter'),loc=v('locationFilter').trim().toLowerCase(),kind=v('kindFilter'),age=Number(v('ageFilter'))||Infinity,parking=v('parkingFilter'),elevator=v('elevatorFilter');let n=[minA>0,maxA<Infinity,minP>0,maxP<Infinity,!!rooms,!!deal,!!loc,!!kind,age<Infinity,!!parking,!!elevator,!!storage].filter(Boolean).length;document.getElementById('activeFilterCount').textContent=n?`${money(n)} فیلتر فعال`:'بدون فیلتر اضافی';let arr=listings.filter(x=>(filter==='همه'||x.type===filter)&&(!filterKind||(filterKind==='ویلایی-کلنگی'?['ویلایی','کلنگی'].includes(x.kind):x.kind===filterKind))&&(!onlyFav||favorites.has(x.id))&&(!q||(x.title+' '+x.loc+' '+x.kind+' '+x.type).toLowerCase().includes(q))&&x.areaNum>=minA&&x.areaNum<=maxA&&x.price>=minP&&x.price<=maxP&&(!rooms||(rooms==='4'?x.roomsNum>=4:x.roomsNum===Number(rooms)))&&(!deal||x.type===deal)&&(!loc||x.loc.toLowerCase().includes(loc))&&(!kind||x.kind===kind)&&x.yearNum<=age&&(parking===''||(parking==='yes'?x.parking:!x.parking))&&(elevator===''||(elevator==='yes'?x.elevator:!x.elevator))&&(storage===''||(storage==='yes'?x.storage:!x.storage)));let sort=v('sort');if(sort==='low')arr.sort((a,b)=>a.price-b.price);if(sort==='high')arr.sort((a,b)=>b.price-a.price);document.getElementById('results').innerHTML=arr.map(x=>{let rawPrice=String(x.priceText||'—'),priceParts=rawPrice.split('تومان');let priceValue=priceParts[0].trim(),priceUnit=priceParts.length>1?'تومان'+priceParts.slice(1).join('تومان'):'';return `<article class="listing" onclick="openDetail(${x.id})"><div class="photo"><img loading="lazy" src="${x.img}" alt="${x.title}" data-full="${x.imgFull}" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full;return}this.onerror=null;this.style.display='none';this.parentElement.classList.add('photo-fallback')"><span class="photo-count">▧ ${x.count} تصویر</span></div><div class="listing-main"><div><h3 class="listing-title">${x.title}</h3><div class="location">⌖ ${x.loc}</div></div><div class="specs"><span>▣ ${x.area} متر</span><span>▦ ${x.rooms} خواب</span><span>⌂ ${x.year}</span></div><div class="listing-bottom"><div class="price-line"><span class="price">${escapeHtml(priceValue)}</span>${priceUnit?`<small class="price-unit">${escapeHtml(priceUnit)}</small>`:''}</div><div class="card-actions"><button class="fav ${favorites.has(x.id)?'saved':''}" aria-label="ذخیره" onclick="event.stopPropagation();toggleFav(${x.id})">${favorites.has(x.id)?'♥':'♡'}</button></div></div></div></article>`}).join('');document.getElementById('empty').style.display=arr.length?'none':'block';updateProfile()}
+function toggleAdvanced(){let p=document.getElementById('advanced');p.hidden=!p.hidden;document.getElementById('filterToggle').classList.toggle('selected',!p.hidden)}function clearAdvanced(){['minArea','maxArea','minPrice','maxPrice','roomsFilter','dealFilter','locationFilter','kindFilter','ageFilter','parkingFilter','elevatorFilter','storageFilter'].forEach(id=>document.getElementById(id).value='');render()}function setFilter(el){filter=el.dataset.filter;filterKind='';onlyFav=false;document.querySelectorAll('#filters>.pill').forEach(p=>p.classList.toggle('active',p===el));let sub=document.getElementById('categorySubfilters');sub.hidden=!['فروش','اجاره'].includes(filter);sub.querySelectorAll('.pill').forEach(p=>{p.hidden=filter==='اجاره'&&p.dataset.kind!=='آپارتمان';p.classList.remove('active')});render()}function setKindFilter(el){filterKind=el.dataset.kind;document.querySelectorAll('#categorySubfilters .pill').forEach(p=>p.classList.toggle('active',p===el));render()}function toggleFav(id){favorites.has(id)?favorites.delete(id):favorites.add(id);persist();render();toast(favorites.has(id)?'به نشان‌شده‌ها اضافه شد':'از نشان‌شده‌ها حذف شد')}function showFavorites(){onlyFav=true;filter='همه';filterKind='';document.getElementById('categorySubfilters').hidden=true;document.querySelectorAll('#filters>.pill').forEach(p=>p.classList.toggle('active',p.dataset.filter==='همه'));render();window.scrollTo({top:350,behavior:'smooth'})}
+function openDetail(id){let x=listings.find(a=>a.id===id);if(!x)return;currentListing=x;galleryIndex=0;state.views=state.views||[];if(!state.views.includes(id))state.views.push(id);persist();fillGallery();document.getElementById('dtype').textContent=x.type+' · '+x.kind;document.getElementById('dtitle').textContent=x.title;document.getElementById('dloc').textContent='⌖ '+x.loc;document.getElementById('dstatus').textContent=x.status;for(const [id,key] of [['d-elevator','elevator'],['d-parking','parking'],['d-storage','storage'],['d-terrace','terrace']]){const value=document.getElementById(id);value.textContent='';value.closest('.summary-cell').classList.toggle('is-muted',x[key]===false)}let detailRows=[['قیمت کل',x.priceText||'—'],['قیمت هر متر مربع',x.type==='فروش'&&x.price&&x.areaNum?money(Math.round(x.price/x.areaNum))+' تومان':'—'],['طبقه',x.floor||'—'],['سال ساخت',x.year],['تعداد طبقات ساختمان',x.totalFloors],['تعداد واحد',x.units],['جهت ساختمان',x.direction],['نوع سند',x.deed],['وضعیت تخلیه',x.vacancy],['ودیعه',x.depositText],['اجاره ماهانه',x.monthlyRentText],['توضیح تکمیلی',x.extraSpecs]].filter(a=>a[1]!==undefined&&a[1]!==null&&String(a[1]).trim()!=='');let primaryRows=detailRows.filter(a=>['قیمت کل','قیمت هر متر مربع','طبقه','سال ساخت'].includes(a[0]));let extraRows=detailRows.filter(a=>!['قیمت کل','قیمت هر متر مربع','طبقه','سال ساخت'].includes(a[0]));let amenityFields=[];let amenityIcons={elevator:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M8 8l1.5-2L11 8M13 16l1.5 2L16 16"/></svg>',parking:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l2-6h14l2 6v5H3zM5 14h14M6 19v2m12-2v2M7 11h10"/><circle cx="7" cy="16.5" r="1"/><circle cx="17" cy="16.5" r="1"/></svg>',storage:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 12h16M8 7h8M8 16h8"/></svg>',terrace:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8h14v12M5 12h14M8 8V5h8v3M8 15v5m8-5v5"/><path d="M2 5l2-2m18 2-2-2"/></svg>'};let amenities=amenityFields.filter(a=>typeof x[a[1]]==='boolean'&&x[a[1]]).map(a=>({name:a[0],icon:amenityIcons[a[2]]}));if(Array.isArray(x.features))amenities.push(...x.features.filter(Boolean).map(v=>({name:String(v),icon:''})));if(Array.isArray(x.amenities))amenities.push(...x.amenities.filter(Boolean).map(v=>({name:String(v),icon:''})));else if(x.amenities&&typeof x.amenities==='object')amenities.push(...Object.entries(x.amenities).filter(([k,v])=>v===true||typeof v==='string'&&v.trim()).map(([k,v])=>({name:k,icon:''})));let standardAmenityNames=['آسانسور','پارکینگ','انباری','تراس'];amenities=amenities.filter(a=>!standardAmenityNames.includes(a.name.trim()));let extraContent=extraRows.map(a=>`<div class="detail-spec"><small>${escapeHtml(a[0])}</small><b>${escapeHtml(a[1])}</b></div>`).join('');if(amenities.length)extraContent+=`<div class="property-extra-amenities"><h4>امکانات اضافی</h4><div class="amenities">${amenities.map(a=>`<div class="amenity">${a.icon?`<span class="amenity-icon">${a.icon}</span>`:''}<b>${escapeHtml(a.name)}</b></div>`).join('')}</div></div>`;document.getElementById('dspecs').innerHTML=primaryRows.map(a=>`<div class="detail-spec${a[0]==='سال ساخت'?' detail-spec-year':''}"><small>${escapeHtml(a[0])}</small><b>${escapeHtml(a[1])}</b></div>`).join('');document.getElementById('dmore').innerHTML=extraRows.length||amenities.length?`<details class="property-info-card"><summary><b>اطلاعات ملک</b><span>مشاهده اطلاعات <i aria-hidden="true">⌄</i></span></summary><div class="property-info-content">${extraContent}</div></details>`:'';document.getElementById('ddesc').textContent=(x.desc||'توضیحی برای این فایل ثبت نشده است.')+(x.type==='تهاتر'&&x.barterType?'\n\nنوع درخواست تهاتر: '+x.barterType:'');updateDetailFav();document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden'}function fillGallery(){let a=currentListing.imgs||[currentListing.img];document.getElementById('dimg').src=a[galleryIndex];document.getElementById('galleryCounter').textContent=`${money(galleryIndex+1)} / ${money(a.length)}`;document.getElementById('galleryThumbs').innerHTML=a.map((src,i)=>`<button class="gallery-thumb ${i===galleryIndex?'active':''}" onclick="setGallery(${i})" aria-label="نمایش تصویر ${money(i+1)}"><img src="${src}" alt="تصویر ${money(i+1)} ملک"></button>`).join('')}function setGallery(i){if(!currentListing)return;galleryIndex=i;fillGallery()}function galleryStep(n){if(!currentListing)return;let l=(currentListing.imgs||[currentListing.img]).length;galleryIndex=(galleryIndex+n+l)%l;fillGallery()}function updateDetailFav(){let b=document.getElementById('detailFav');if(!b||!currentListing)return;b.classList.toggle('saved',favorites.has(currentListing.id));b.textContent=favorites.has(currentListing.id)?'♥ ذخیره‌شده':'♡ ذخیره فایل'}function toggleCurrentFav(){if(!currentListing)return;let id=currentListing.id;favorites.has(id)?favorites.delete(id):favorites.add(id);persist();updateDetailFav();render();toast(favorites.has(id)?'فایل ذخیره شد':'فایل از نشان‌شده‌ها حذف شد')}function closeDetail(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+function shareCurrent(){if(!currentListing)return;let t=`${currentListing.title}\n${currentListing.loc}\n${currentListing.priceText}\nBROKER AMLAK`;if(navigator.share)navigator.share({title:currentListing.title,text:t}).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('مشخصات فایل کپی شد')).catch(()=>toast(t));else toast(t)}function openPanel(id,listingId){closePanels();if(id==='notificationPanel')renderNotifications();let p=document.getElementById(id);if(!p)return;if(id==='requestPanel'&&listingId){let x=listings.find(a=>a.id===listingId);document.querySelector('#requestForm [name="deal"]').value=x?.type==='اجاره'?'رهن و اجاره':'خرید';document.querySelector('#requestForm [name="kind"]').value=x?.kind||'آپارتمان';document.querySelector('#requestForm [name="location"]').value=x?.loc||''}document.getElementById('panelBackdrop').classList.add('open');p.hidden=false;document.body.style.overflow='hidden';if(id==='profilePanel')updateProfile()}function closePanels(){document.getElementById('panelBackdrop').classList.remove('open');document.querySelectorAll('.side-panel').forEach(p=>p.hidden=true);document.body.style.overflow=''}
+function updateProfile(){let p=state.profile||{};document.getElementById('profileName').textContent=p.name||'کاربر مهمان';document.getElementById('profilePhone').textContent=p.phone||'اطلاعات پروفایل را وارد کنید.';document.getElementById('favStat').textContent=money(favorites.size);document.getElementById('requestStat').textContent=money((state.requests||[]).length+(state.barterRequests||[]).length);document.getElementById('viewStat').textContent=money((state.views||[]).length);let req=(state.requests||[]).map(r=>({...r,displayTitle:`${r.deal} · ${r.kind}`,displayLocation:r.location||'محدوده مشخص نشده'}));let barter=(state.barterRequests||[]).map(r=>({...r,displayTitle:'درخواست تهاتر ملک',displayLocation:`ملک پیشنهادی: ${r.offerLocation||'ثبت نشده'} · مقصد: ${r.wantLocation||'تعیین نشده'}`}));let allRequests=[...req,...barter].sort((a,b)=>(b.date||'').localeCompare(a.date||''));document.getElementById('myRequests').innerHTML=allRequests.length?allRequests.map(r=>`<div class="request-row"><b>${escapeHtml(r.displayTitle)}</b><small>${escapeHtml(r.displayLocation)} — ${escapeHtml(r.date||'')}</small></div>`).join(''):'هنوز درخواستی ثبت نشده است.';let f=document.getElementById('profileForm');if(f&&p.name){f.elements.name.value=p.name;f.elements.phone.value=p.phone||''}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('barterForm').addEventListener('submit',e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries());state.barterRequests=state.barterRequests||[];state.barterRequests.unshift({...data,date:new Date().toLocaleDateString('fa-IR')});persist();e.target.reset();closePanels();toast('درخواست تهاتر روی این دستگاه ذخیره شد')});
+document.getElementById('requestForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target).entries());state.requests=state.requests||[];state.requests.unshift({...d,date:new Date().toLocaleDateString('fa-IR')});persist();e.target.reset();closePanels();toast('درخواست روی این دستگاه ذخیره شد')});document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();state.profile=Object.fromEntries(new FormData(e.target).entries());persist();toast('پروفایل روی این دستگاه ذخیره شد')});document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();let input=e.target.elements.message,m=input.value.trim();if(!m)return;let b=document.getElementById('chatMessages');b.insertAdjacentHTML('beforeend',`<div class="chat-bubble mine">${escapeHtml(m)}</div>`);input.value='';b.scrollTop=b.scrollHeight;setTimeout(()=>{b.insertAdjacentHTML('beforeend','<div class="chat-bubble">پیام شما در نسخه نمایشی ثبت شد. پاسخ واقعی پس از اتصال سرویس گفتگو فعال می‌شود.</div>');b.scrollTop=b.scrollHeight},300)});function assistantReply(t){document.getElementById('assistantAnswer').textContent=t}function renderNotifications(){let a=[{title:'به BROKER AMLAK خوش آمدید',body:'فایل‌های نمونه را بررسی کنید و ملک‌های موردعلاقه را ذخیره کنید.',date:'اعلان سیستمی'},{title:'درخواست بازدید',body:'پس از اتصال به سامانه مرکزی، وضعیت درخواست‌های شما در همین بخش اطلاع‌رسانی می‌شود.',date:'قابلیت نمایشی'}];document.getElementById('notificationList').innerHTML=a.map(n=>`<div class="notification-item"><b>${n.title}</b>${n.body}<small>${n.date}</small></div>`).join('')}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.classList.remove('show'),2300)}function nav(el){document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n===el));window.scrollTo({top:0,behavior:'smooth'});onlyFav=false;render()}document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();closePanels()}if(e.key==='ArrowLeft'&&document.getElementById('modal').classList.contains('open'))galleryStep(1);if(e.key==='ArrowRight'&&document.getElementById('modal').classList.contains('open'))galleryStep(-1)});loadListings();if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function openContactChooser(){const el=document.getElementById('callChoice');if(el)el.hidden=false}
+function closeContactChooser(){const el=document.getElementById('callChoice');if(el)el.hidden=true}
+</script></body></html>
