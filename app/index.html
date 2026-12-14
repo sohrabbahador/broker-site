@@ -116,6 +116,22 @@ function ghs(c){localStorage.setItem(GK,JSON.stringify(c))}
 function hsh(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length}
 let PT=null,PB=false;
 function schedPub(){const c=ghc();if(!c||!c.auto)return;clearTimeout(PT);PT=setTimeout(()=>pubSite(false),2500)}
+/* انتشار داده‌ی اپ کاربران (user/data.json) — فقط فیلدهای عمومی فایل‌های فعال؛ اطلاعات مالک و کمیسیون هرگز منتشر نمی‌شود */
+function buildUserData(files){
+ return {v:1,files:(files||[]).filter(f=>f.st==='فعال'&&f.pub!==false&&!f.bk).map(f=>({id:f.id,t:f.t,a:f.a,ty:f.ty,cat:f.cat||'',p:f.p,m:f.m,r:f.r,f:f.f,x:f.x}))};
+}
+async function pubUserData(c,br,H){
+ const api='https://api.github.com/repos/'+c.repo+'/contents/user/data.json';
+ const bytes=new TextEncoder().encode(JSON.stringify(buildUserData(S.files)));let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));
+ for(let i=0;i<2;i++){
+  const g=await fetch(api+'?ref='+encodeURIComponent(br)+'&_='+Date.now(),{headers:H,cache:'no-store'});
+  let sha=null;if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('S'+g.status);
+  const body={message:'update user app data',content:btoa(bin),branch:br};if(sha)body.sha=sha;
+  const r=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(body)});
+  if(r.ok)return true;if(r.status!==409&&r.status!==422)throw new Error('S'+r.status);
+ }
+ return false;
+}
 async function pubSite(force){
  const c=ghc();if(!c){stat('⚠ اول «اتصال به سایت» را انجام دهید','#c0392b');return}
  const html=buildShowcase(S.files,S.prof),h=hsh(html);
@@ -130,7 +146,7 @@ async function pubSite(force){
    if(!g.ok)throw new Error('S'+g.status);
    const sha=(await g.json()).sha;
    const r=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({message:'update showcase',content:btoa(bin),sha:sha,branch:br})});
-   if(r.ok){c.last=h;ghs(c);stat('✓ ویترین سایت به‌روز شد؛ تا یکی دو دقیقه دیگر در سایت دیده می‌شود');return true}
+   if(r.ok){c.last=h;ghs(c);try{await pubUserData(c,br,H)}catch(e){}stat('✓ ویترین سایت به‌روز شد؛ تا یکی دو دقیقه دیگر در سایت دیده می‌شود');return true}
    if(r.status!==409&&r.status!==422)throw new Error('S'+r.status)
   }
   throw new Error('conflict')
