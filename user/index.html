@@ -1115,7 +1115,8 @@ function adaptRentFiles(rows,base){
   const code=String(f.code).trim(),id=stableId('rent-'+code,used),title=String(f.t||'ملک رهن و اجاره'),loc=String(f.a||'—'),text=String(f.x||''),photos=(Array.isArray(f.photoUrls)?f.photoUrls:[]).filter(u=>typeof u==='string'&&u.startsWith('https://bale-rent-broker-robot.onrender.com/public/rent/photo?'));
   const imgs=photos.length?photos:[PH],area=rentNumber(f.m),rooms=rentNumber(f.r),price=rentPriceNumber(f.priceLabel),has=w=>text.includes(w),std=['آسانسور','پارکینگ','انباری','تراس'],features=text.split(/[،,;؛\n\/]+/).map(v=>v.trim()).filter(v=>v&&!std.some(w=>v.includes(w)));
   const propertyKind=/کلنگی/.test(title)?'کلنگی':(/ویلا/.test(title)?'ویلایی':'آپارتمان');
-  const x={id,type:'اجاره',kind:propertyKind,title,loc,area:area?faDigits(area):'—',rooms:rooms?faDigits(rooms):'—',year:'—',yearNum:999,areaNum:area,roomsNum:rooms,price,priceText:String(f.priceLabel||'رهن و اجاره'),status:'موجود',count:photos.length,parking:has('پارکینگ'),elevator:has('آسانسور'),storage:has('انباری'),terrace:has('تراس'),img:imgs[0],imgFull:imgs[0],imgs,desc:''};
+  const thumb=photos.length?photos[0]+(photos[0].includes('?')?'&':'?')+'w=640':PH;
+  const x={id,type:'اجاره',kind:propertyKind,title,loc,area:area?faDigits(area):'—',rooms:rooms?faDigits(rooms):'—',year:'—',yearNum:999,areaNum:area,roomsNum:rooms,price,priceText:String(f.priceLabel||'رهن و اجاره'),status:'موجود',count:photos.length,parking:has('پارکینگ'),elevator:has('آسانسور'),storage:has('انباری'),terrace:has('تراس'),img:thumb,imgFull:imgs[0],imgs,desc:''};
   if(f.f!=null&&String(f.f).trim()&&String(f.f).trim()!=='—')x.floor=String(f.f).trim();
   if(features.length)x.features=features;
   out.push(x);
@@ -1124,10 +1125,21 @@ function adaptRentFiles(rows,base){
 }
 function loadListings(){
  const j=u=>fetch(u+(u.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error(r.status)));
- return Promise.all([j('data.json'),j(AB+'images/manifest.json').catch(()=>({})),j(RENT_PUBLIC_API).catch(()=>({listings:[]}))])
-  .then(r=>{const base=adaptFiles(r[0]&&r[0].files,r[1]);listings=base.concat(adaptRentFiles(r[2]&&r[2].listings,base))})
-  .catch(()=>{listings=[]})
-  .then(render);
+ // فروش مستقل و فوری بارگذاری می‌شود؛ پاسخ کند رهن و اجاره مانع نمایش فایل‌های فروش نیست.
+ return Promise.all([j('data.json'),j(AB+'images/manifest.json').catch(()=>({}))])
+  .then(r=>{
+   const base=adaptFiles(r[0]&&r[0].files,r[1]);
+   listings=base;
+   render();
+   // فایل‌های اجاره پس از نمایش فروش، جداگانه دریافت و به فهرست اضافه می‌شوند.
+   j(RENT_PUBLIC_API).then(rent=>{
+    const rentRows=adaptRentFiles(rent&&rent.listings,base);
+    const keep=listings.filter(x=>x.type!=='اجاره');
+    listings=keep.concat(rentRows);
+    render();
+   }).catch(err=>console.warn('Rent listings could not be loaded:',err));
+  })
+  .catch(err=>{console.warn('Sale listings could not be loaded:',err);listings=[];render()});
 }
 const STORE='brokerAmlakUserDemoV1';let state={favorites:[],requests:[],profile:{},views:[]};try{state={...state,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){}let favorites=new Set(state.favorites||[]),filter='همه',filterKind='',onlyFav=false,currentListing=null,galleryIndex=0;
 function persist(){state.favorites=[...favorites];try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}updateProfile()}
