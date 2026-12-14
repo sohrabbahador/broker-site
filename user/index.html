@@ -1105,10 +1105,27 @@ function adaptFiles(files,manifest){
  });
  return out;
 }
+const RENT_PUBLIC_API='https://bale-rent-broker-robot.onrender.com/public/rent/listings';
+function rentNumber(v){const s=String(v==null?'':v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const m=s.match(/\d+/);return m?Number(m[0]):0}
+function rentPriceNumber(v){const s=String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬،]/g,'');let total=0,found=false;for(const m of s.matchAll(/(\d+(?:\.\d+)?)\s*(میلیارد|میلیون|هزار)/g)){found=true;total+=Number(m[1])*({'میلیارد':1e9,'میلیون':1e6,'هزار':1e3}[m[2]]||1)}return found?total:0}
+function adaptRentFiles(rows,base){
+ const used=new Set(base.map(x=>x.id)),out=[];
+ (Array.isArray(rows)?rows:[]).forEach(f=>{
+  if(!f||!String(f.code||'').trim())return;
+  const code=String(f.code).trim(),id=stableId('rent-'+code,used),title=String(f.t||'ملک رهن و اجاره'),loc=String(f.a||'—'),text=String(f.x||''),photos=(Array.isArray(f.photoUrls)?f.photoUrls:[]).filter(u=>typeof u==='string'&&u.startsWith('https://bale-rent-broker-robot.onrender.com/public/rent/photo?'));
+  const imgs=photos.length?photos:[PH],area=rentNumber(f.m),rooms=rentNumber(f.r),price=rentPriceNumber(f.priceLabel),has=w=>text.includes(w),std=['آسانسور','پارکینگ','انباری','تراس'],features=text.split(/[،,;؛\n\/]+/).map(v=>v.trim()).filter(v=>v&&!std.some(w=>v.includes(w)));
+  const propertyKind=/کلنگی/.test(title)?'کلنگی':(/ویلا/.test(title)?'ویلایی':'آپارتمان');
+  const x={id,type:'اجاره',kind:propertyKind,title,loc,area:area?faDigits(area):'—',rooms:rooms?faDigits(rooms):'—',year:'—',yearNum:999,areaNum:area,roomsNum:rooms,price,priceText:String(f.priceLabel||'رهن و اجاره'),status:'موجود',count:photos.length,parking:has('پارکینگ'),elevator:has('آسانسور'),storage:has('انباری'),terrace:has('تراس'),img:imgs[0],imgFull:imgs[0],imgs,desc:''};
+  if(f.f!=null&&String(f.f).trim()&&String(f.f).trim()!=='—')x.floor=String(f.f).trim();
+  if(features.length)x.features=features;
+  out.push(x);
+ });
+ return out;
+}
 function loadListings(){
- const j=u=>fetch(u+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error(r.status)));
- return Promise.all([j('data.json'),j(AB+'images/manifest.json').catch(()=>({}))])
-  .then(r=>{listings=adaptFiles(r[0]&&r[0].files,r[1])})
+ const j=u=>fetch(u+(u.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error(r.status)));
+ return Promise.all([j('data.json'),j(AB+'images/manifest.json').catch(()=>({})),j(RENT_PUBLIC_API).catch(()=>({listings:[]}))])
+  .then(r=>{const base=adaptFiles(r[0]&&r[0].files,r[1]);listings=base.concat(adaptRentFiles(r[2]&&r[2].listings,base))})
   .catch(()=>{listings=[]})
   .then(render);
 }
