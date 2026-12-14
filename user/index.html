@@ -1023,6 +1023,21 @@ body :where(p,span,small,label,a,button,input,select,textarea,li,strong,b,td,th,
   .hero-filter-heading .brand small{font-size:8px!important;letter-spacing:.08em!important}
 }
 
+
+/* Scoped fix: rent/deposit text matches listing address; typography only. */
+.listing .rent-price-lines{
+  font-size:15.6px!important;
+  line-height:1.35!important;
+  font-weight:400!important;
+  color:var(--muted)!important;
+}
+.listing .rent-price-lines b{
+  color:var(--muted)!important;
+  font-weight:400!important;
+}
+@media(max-width:370px){
+  .listing .rent-price-lines{font-size:14.4px!important}
+}
 </style>
 </head>
 <body><div class="topline"></div>
