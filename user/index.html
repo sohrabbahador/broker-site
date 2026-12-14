@@ -1059,6 +1059,8 @@ body :where(p,span,small,label,a,button,input,select,textarea,li,strong,b,td,th,
   box-sizing:border-box!important;
   overflow-wrap:anywhere!important;
 }
+/* فقط ضخامت عنوان کارت فایل‌ها؛ بدون تغییر اندازه یا سایر اجزا */
+.listing .listing-title{font-weight:520!important}
 </style>
 </head>
 <body><div class="topline"></div>
@@ -1269,7 +1271,3 @@ function openContactChooser(){const el=document.getElementById('callChoice');if(
 function closeContactChooser(){const el=document.getElementById('callChoice');if(el)el.hidden=true}
 </script></body></html>
 
-
-/* v53: reduce only the bold property-card titles by approximately 20%.
-   Keep title size, card dimensions, prices, addresses, and all other styles unchanged. */
-.listing .listing-title{font-weight:650!important}
