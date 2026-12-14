@@ -1125,17 +1125,29 @@ function adaptRentFiles(rows,base){
 }
 function loadListings(){
  const j=u=>fetch(u+(u.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error(r.status)));
- // فروش مستقل و فوری بارگذاری می‌شود؛ پاسخ کند رهن و اجاره مانع نمایش فایل‌های فروش نیست.
+ const RENT_CACHE_KEY='brokerAmlakRentListingsCacheV1',RENT_CACHE_MAX_AGE=30*60*1000;
+ // درخواست اجاره از همان لحظه ورود شروع می‌شود تا بیدارشدن احتمالی سرویس Render هم‌زمان با دریافت فروش انجام شود.
+ const rentRequest=j(RENT_PUBLIC_API);
  return Promise.all([j('data.json'),j(AB+'images/manifest.json').catch(()=>({}))])
   .then(r=>{
    const base=adaptFiles(r[0]&&r[0].files,r[1]);
    listings=base;
+   // آخرین پاسخ موفق اجاره، در صورت تازه‌بودن، بدون انتظار برای API نمایش داده می‌شود.
+   try{
+    const cached=JSON.parse(localStorage.getItem(RENT_CACHE_KEY)||'null');
+    if(cached&&Array.isArray(cached.listings)&&Date.now()-Number(cached.savedAt||0)<RENT_CACHE_MAX_AGE){
+     listings=base.concat(adaptRentFiles(cached.listings,base));
+    }
+   }catch(cacheError){console.warn('Rent cache read error:',cacheError)}
    render();
-   // فایل‌های اجاره پس از نمایش فروش، جداگانه دریافت و به فهرست اضافه می‌شوند.
-   j(RENT_PUBLIC_API).then(rent=>{
-    const rentRows=adaptRentFiles(rent&&rent.listings,base);
+   // پاسخ تازه جایگزین کش می‌شود؛ فروش و سایر فایل‌ها دست‌نخورده می‌مانند.
+   rentRequest.then(rent=>{
+    const rows=Array.isArray(rent&&rent.listings)?rent.listings:[];
+    const rentRows=adaptRentFiles(rows,base);
     const keep=listings.filter(x=>x.type!=='اجاره');
     listings=keep.concat(rentRows);
+    try{localStorage.setItem(RENT_CACHE_KEY,JSON.stringify({savedAt:Date.now(),listings:rows}))}
+    catch(cacheError){console.warn('Rent cache write error:',cacheError)}
     render();
    }).catch(err=>console.warn('Rent listings could not be loaded:',err));
   })
