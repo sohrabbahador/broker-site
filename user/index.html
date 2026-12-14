@@ -1038,6 +1038,27 @@ body :where(p,span,small,label,a,button,input,select,textarea,li,strong,b,td,th,
 @media(max-width:370px){
   .listing .rent-price-lines{font-size:14.4px!important}
 }
+
+/* Rent cards only: allow content to determine card height so title, amounts and address never overlap. */
+.listing:has(.rent-price-lines) .listing-main{
+  height:auto!important;
+  min-height:106px!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+}
+.listing:has(.rent-price-lines) .listing-main > div:first-child{
+  flex:0 0 auto!important;
+}
+.listing:has(.rent-price-lines) .listing-bottom{
+  flex:0 0 auto!important;
+  margin-top:0!important;
+  padding-top:4px!important;
+}
+.listing:has(.rent-price-lines) .rent-price-lines{
+  width:100%!important;
+  box-sizing:border-box!important;
+  overflow-wrap:anywhere!important;
+}
 </style>
 </head>
 <body><div class="topline"></div>
