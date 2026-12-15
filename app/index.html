@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E5A57"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17191A"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="robots" content="noindex,nofollow">
 <title>سهراب بهادر | بروکر املاک - BROKER AMLAK</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EDF2F3;--sf:#fff;--tx:#17282E;--mu:#5F727A;--ln:#DAE3E6;--pr:#0E5A57;--pr2:#E1F0EF;--ac:#C98A12;--ac2:#FBF1DC;--ok:#2E7D4F;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A1D;--sf:#15262A;--tx:#E6EEF0;--mu:#93A7AE;--ln:#243A40;--pr:#3FB5AE;--pr2:#173A3A;--ac:#E5AE3A;--ac2:#3A2F14;--ok:#5CC48A}}
-:root[data-theme="dark"]{--bg:#0E1A1D;--sf:#15262A;--tx:#E6EEF0;--mu:#93A7AE;--ln:#243A40;--pr:#3FB5AE;--pr2:#173A3A;--ac:#E5AE3A;--ac2:#3A2F14;--ok:#5CC48A}
+:root{--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#e6f5d9;--ok:#58b900;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#e6f5d9;--ok:#58b900}}
+:root[data-theme="dark"]{--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#e6f5d9;--ok:#58b900}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:'Vazirmatn',Tahoma,sans-serif;font-size:15px;line-height:1.7}
@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .shell{max-width:1100px;margin:0 auto;padding:16px 16px 96px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
-.mark{width:42px;height:42px;flex:0 0 42px;border-radius:10px;overflow:hidden;display:block;background:#17191a}
+.mark{width:42px;height:42px;flex:0 0 42px;border-radius:10px;overflow:hidden;display:block;background:#17191A}
 .mark img{display:block;width:100%;height:100%;object-fit:cover}
 .date{color:var(--mu);font-size:13px}
 nav{position:fixed;inset-inline:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
@@ -28,12 +28,12 @@ nav button.on{color:var(--pr);background:var(--pr2);font-weight:700}
 h2{font-size:20px;margin:0 0 12px}
 h3{margin:0 0 8px;font-size:16px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.btn{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer}
+.btn{background:var(--pr);color:#f7f8f6;border:0;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer}
 .btn.ghost{background:none;color:var(--tx);border:1px solid var(--ln)}
 .btn.sm{padding:3px 10px;font-size:13px;font-weight:500}
 .chips{display:flex;gap:6px}
 .chip{border:1px solid var(--ln);background:var(--sf);border-radius:99px;padding:3px 14px;cursor:pointer;font-size:14px}
-.chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.chip.on{background:var(--pr);color:#f7f8f6;border-color:var(--pr)}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin-bottom:12px}
@@ -79,12 +79,12 @@ a{color:var(--pr)}
 .card,
 .col,
 dialog {
-  background:#fff!important;
+  background:#f7f8f6!important;
   border:1px solid #cdd1ce!important;
   border-radius:2px!important;
   box-shadow:none!important;
 }
-.col { background:#fff!important; }
+.col { background:#f7f8f6!important; }
 input,
 select,
 textarea,
@@ -121,13 +121,13 @@ textarea,
 /* Manager files: public listing card mirrors the user app; private controls stay collapsed */
 .manager-files{display:block;min-width:0}
 .manager-file-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.manager-file-types{display:flex;gap:7px;flex-wrap:wrap;min-width:0}.manager-file-types .chip{border-radius:3px;padding:6px 13px;font-weight:600}.manager-file-types .chip.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.manager-file-types{display:flex;gap:7px;flex-wrap:wrap;min-width:0}.manager-file-types .chip{border-radius:3px;padding:6px 13px;font-weight:600}.manager-file-types .chip.on{background:var(--pr);border-color:var(--pr);color:#17191A}
 .manager-add{white-space:nowrap;padding:9px 17px}.manager-sync{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 0 12px;border-bottom:1px solid var(--ln);margin-bottom:12px}
 .manager-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,155px);gap:8px;margin-bottom:15px}.manager-search{position:relative;margin:0;min-width:0}.manager-search>span{position:absolute;right:12px;top:7px;font-size:23px;color:var(--mu);pointer-events:none}.manager-search input{height:42px;margin:0;padding:7px 39px 7px 10px;background:var(--sf);border-radius:3px;min-width:0}.manager-tools select{height:42px;margin:0;background:var(--sf);border-radius:3px;min-width:0}
 .manager-file-count{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin:4px 0 10px}.manager-file-count span{font-size:12px;color:var(--mu);font-weight:500}.manager-file-list{display:grid;gap:12px}
 /* Match .listing in user/index.html: same thumbnail column, image size, padding and text order */
 .manager-file-card{direction:ltr;display:grid;grid-template-columns:clamp(104px,29%,165px) minmax(0,1fr);gap:11px;padding:7px 9px;background:var(--sf);border:1px solid var(--ln);border-radius:2px;min-width:0;align-items:stretch;box-shadow:0 3px 12px #17191a09}
-.manager-file-photo{position:relative;min-width:0;height:112px;min-height:112px;align-self:stretch;background:#d9dedc;overflow:hidden;border:1px solid #e0e4e1}.manager-file-photo img{display:block;width:100%;height:100%;min-height:0;max-height:none;object-fit:cover}
+.manager-file-photo{position:relative;min-width:0;height:112px;min-height:112px;align-self:stretch;background:#cdd1ce;overflow:hidden;border:1px solid #cdd1ce}.manager-file-photo img{display:block;width:100%;height:100%;min-height:0;max-height:none;object-fit:cover}
 .manager-file-content{direction:rtl;display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:112px;min-height:112px;padding:0 1px;gap:2px}
 .manager-file-content h3{order:1;font-size:16px;line-height:1.55;font-weight:900;margin:0;color:var(--tx);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .manager-file-price{order:2;width:100%;font-size:18px;font-weight:900;line-height:1.4;color:var(--tx);text-align:center;white-space:normal;overflow-wrap:anywhere}.manager-rent-price{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;line-height:1.35;font-weight:700;color:var(--mu);text-align:right}.manager-rent-price b{color:var(--tx);font-weight:800}.manager-file-location{order:3;font-size:12px;color:var(--mu);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.manager-file-kicker{display:none}
@@ -915,8 +915,8 @@ club(){
  #club-list>.row select{max-width:220px;min-height:40px;border-radius:10px}
  #club-list>.row .btn{min-height:40px;border-radius:10px}
  @media(max-width:520px){#club-home .club-home-head{align-items:stretch}#club-home .club-home-head h2{font-size:20px}#club-home .club-home-actions{display:grid;grid-template-columns:1fr 1fr}#club-home .club-home-actions .btn{padding:8px 7px;font-size:13px}#club-home .club-home-panel{padding:11px;gap:10px}#club-home .club-filter-row{grid-template-columns:minmax(0,1fr) 42px auto;gap:6px}#club-home .club-count{font-size:11px}#club-home .club-cloud-row{gap:6px}#club-home .club-cloud-row .btn{font-size:11px;padding:7px 9px}#club-home .club-cloud-state{width:100%;margin:0}#club-list>.row select{max-width:52vw}}
- #club-list .club-contact{touch-action:pan-y;position:relative;background:var(--card,#fff);border:1px solid var(--ln);border-radius:12px;padding:7px 9px;min-width:0}
- #club-list .club-contact{touch-action:pan-y;position:relative;background:var(--card,#fff);border:1px solid var(--ln);border-radius:12px;padding:7px 9px;min-width:0}
+ #club-list .club-contact{touch-action:pan-y;position:relative;background:var(--card,#f7f8f6);border:1px solid var(--ln);border-radius:12px;padding:7px 9px;min-width:0}
+ #club-list .club-contact{touch-action:pan-y;position:relative;background:var(--card,#f7f8f6);border:1px solid var(--ln);border-radius:12px;padding:7px 9px;min-width:0}
  #club-list .club-contact.club-selected{border:2px solid var(--pr);background:var(--pr2)}
  #club-list .club-select-mark{width:22px;height:22px;flex:0 0 22px;border:1px solid var(--pr);border-radius:50%;display:grid;place-items:center;color:var(--pr);font-weight:700}
  #club-list .club-contact-main{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;min-height:30px}
@@ -937,7 +937,7 @@ club(){
 /* Club manual-entry dialog actions: scoped styling only */
 #club-form .club-form-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;align-items:stretch}
 #club-form .club-form-actions .btn{min-height:46px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.45;white-space:normal;box-shadow:0 2px 7px rgba(0,0,0,.06);transition:transform .15s ease,box-shadow .15s ease}
-#club-form .club-form-actions .btn:first-child{background:var(--pr);color:#fff;border:1px solid var(--pr)}
+#club-form .club-form-actions .btn:first-child{background:var(--pr);color:#f7f8f6;border:1px solid var(--pr)}
 #club-form .club-form-actions .btn:nth-child(2){background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
 #club-form .club-form-actions .btn:last-child{background:transparent;color:var(--tx);border:1px solid var(--ln);box-shadow:none}
 #club-form .club-form-actions .btn:active{transform:translateY(1px);box-shadow:none}
