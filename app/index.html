@@ -8,9 +8,9 @@
 <title>سهراب بهادر | بروکر املاک - BROKER AMLAK</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#e6f5d9;--ok:#58b900;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#e6f5d9;--ok:#58b900}}
-:root[data-theme="dark"]{--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#e6f5d9;--ok:#58b900}
+:root{--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#80f0001c;--ok:#58b900;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#80f0001c;--ok:#58b900}}
+:root[data-theme="dark"]{--bg:#e9ebe8;--sf:#f7f8f6;--tx:#17191A;--mu:#737a7d;--ln:#cdd1ce;--pr:#80f000;--pr2:#80f0001c;--ac:#58b900;--ac2:#80f0001c;--ok:#58b900}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:'Vazirmatn',Tahoma,sans-serif;font-size:15px;line-height:1.7}
@@ -132,11 +132,20 @@ textarea,
 .manager-file-content h3{order:1;font-size:16px;line-height:1.55;font-weight:900;margin:0;color:var(--tx);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .manager-file-price{order:2;width:100%;font-size:18px;font-weight:900;line-height:1.4;color:var(--tx);text-align:center;white-space:normal;overflow-wrap:anywhere}.manager-rent-price{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;line-height:1.35;font-weight:700;color:var(--mu);text-align:right}.manager-rent-price b{color:var(--tx);font-weight:800}.manager-file-location{order:3;font-size:12px;color:var(--mu);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.manager-file-kicker{display:none}
 .manager-file-management{grid-column:1/-1;direction:rtl;min-width:0;border-top:1px solid var(--ln);padding-top:6px;margin-top:1px}.manager-file-management>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;color:var(--mu);font-size:12px;font-weight:700;min-height:28px;outline:none}.manager-file-management>summary::-webkit-details-marker{display:none}.manager-file-management>summary:after{content:'⌄';font-size:18px;line-height:1;color:var(--pr);transition:transform .18s}.manager-file-management[open]>summary:after{transform:rotate(180deg)}.manager-file-management-body{display:flex;flex-direction:column;gap:7px;padding:7px 0 2px}
-.manager-file-private{display:flex;flex-wrap:wrap;gap:3px 12px;padding-top:5px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}.manager-file-private b{color:var(--tx);font-weight:600}.manager-photo-strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px}.manager-photo-strip img{width:38px;height:32px;object-fit:cover;border:1px solid var(--ln)}.manager-photo-strip span{font-size:10px;color:var(--mu)}.manager-file-origin,.manager-photo-status{font-size:11.5px;line-height:1.7;color:var(--mu);overflow-wrap:anywhere}.manager-public-status{margin-top:2px}.manager-file-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;padding-top:8px;border-top:1px solid var(--ln)}.manager-file-actions .btn{border-radius:3px;padding:5px 9px;font-size:12px}.manager-file-actions .btn.danger{background:transparent;color:#a33;border:1px solid #d9b8b8}.manager-file-card .meta[style]{margin:5px 0!important}
+.manager-file-private{display:flex;flex-wrap:wrap;gap:3px 12px;padding-top:5px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}.manager-file-private b{color:var(--tx);font-weight:600}.manager-photo-strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px}.manager-photo-strip img{width:38px;height:32px;object-fit:cover;border:1px solid var(--ln)}.manager-photo-strip span{font-size:10px;color:var(--mu)}.manager-file-origin,.manager-photo-status{font-size:11.5px;line-height:1.7;color:var(--mu);overflow-wrap:anywhere}.manager-public-status{margin-top:2px}.manager-file-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;padding-top:8px;border-top:1px solid var(--ln)}.manager-file-actions .btn{border-radius:3px;padding:5px 9px;font-size:12px}.manager-file-actions .btn.danger{background:transparent;color:#b65c61;border:1px solid #b65c61}.manager-file-card .meta[style]{margin:5px 0!important}
 @media(max-width:650px){.manager-file-card{grid-template-columns:104px minmax(0,1fr);gap:9px;padding:6px 7px}.manager-file-photo,.manager-file-content{height:104px;min-height:104px}.manager-file-content h3{font-size:14.5px;line-height:1.5}.manager-file-price{font-size:16px}.manager-file-location{font-size:10.5px}.manager-file-management>summary{font-size:11px}}
 @media(max-width:390px){.manager-file-card{grid-template-columns:96px minmax(0,1fr)}.manager-file-photo,.manager-file-content{height:98px;min-height:98px}.manager-file-content h3{font-size:13.5px}.manager-file-price{font-size:15px}.manager-file-types{gap:4px}.manager-file-types .chip{padding:4px 9px;font-size:12px}}
 @media(min-width:760px){.manager-file-list{gap:14px}.manager-file-card{grid-template-columns:145px minmax(0,1fr);gap:12px;padding:7px 9px}.manager-file-photo,.manager-file-content{height:145px;min-height:145px}.manager-file-content h3{font-size:14px}.manager-file-price{font-size:19px}}
 
+
+/* Exact user-app interaction palette: dark selected filters, LED primary actions, quiet bottom navigation. */
+.btn{background:#80f000!important;color:#17191A!important;border-color:#80f000!important}
+.btn.ghost{background:#f7f8f6!important;color:#17191A!important;border-color:#cdd1ce!important}
+.chip.on,.manager-file-types .chip.on{background:#202324!important;border-color:#202324!important;color:#f7f8f6!important}
+nav button.on{color:#58b900!important;background:transparent!important}
+.manager-file-types .chip:not(.on){background:#f7f8f6!important;color:#202324!important;border-color:#cdd1ce!important}
+.manager-add{background:#80f000!important;color:#17191A!important;border-color:#80f000!important}
+.manager-file-actions .btn.danger{background:transparent!important;color:#b65c61!important;border-color:#b65c61!important}
 </style>
 </head>
 <body>
@@ -168,11 +177,11 @@ vis:[{t:'10:30',c:'رضا کریمی',f:'آپارتمان ۸۵ متری، ونک
 const KEY='ba_state_v1',SNAPK=['files','cus','vis','deals','goal','prof','ov','bn'];
 function snap(){const o=Object.assign({},S.xtra||{},{files:S.files,cus:S.cus,vis:S.vis,deals:S.deals,goal:S.goal,prof:S.prof});if(S.ov!==undefined)o.ov=S.ov;if(S.bn!==undefined)o.bn=S.bn;return o}
 function stat(t,c){const e=$('#st');if(e){e.textContent=t;e.style.color=c||''}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(snap()));stat('✓ ذخیره شد روی این دستگاه');schedPub()}catch(e){logErr({place:'ذخیره‌سازی محلی',sev:'high',msg:String(e&&e.name||e)});stat('⚠ ذخیره روی این دستگاه انجام نشد؛ حتماً «پشتیبان‌گیری» بزنید','#c0392b')}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(snap()));stat('✓ ذخیره شد روی این دستگاه');schedPub()}catch(e){logErr({place:'ذخیره‌سازی محلی',sev:'high',msg:String(e&&e.name||e)});stat('⚠ ذخیره روی این دستگاه انجام نشد؛ حتماً «پشتیبان‌گیری» بزنید','#b65c61')}}
 function loadState(d){S.ov=d.ov&&typeof d.ov==='object'&&!Array.isArray(d.ov)?d.ov:undefined;S.bn=d.bn&&typeof d.bn==='object'&&!Array.isArray(d.bn)?d.bn:undefined;S.xtra={};Object.keys(d).forEach(k=>{if(!SNAPK.includes(k))S.xtra[k]=d[k]});S.files=d.files||[];S.cus=d.cus||[];S.vis=d.vis||[];S.deals=d.deals||[];S.goal=d.goal||150;{const DF=Object.assign({},S.prof),sv=d.prof||{};Object.keys(sv).forEach(k=>{if(sv[k])DF[k]=sv[k]});S.prof=DF}S.files.forEach((f,i)=>{f.id=f.id||'f'+i});S.cus.forEach((c,i)=>{c.id=c.id||'c'+i;c.pr=c.pr||[];c.lc=c.lc||now()});normVis()}
 function normVis(){const t=todayStr();S.vis.forEach(v=>{if(!v.dt)v.dt=t})}
 function backup(){const b=new Blob([JSON.stringify(snap())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='broker-amlak-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
-function restore(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result));persist();render()}catch(e){stat('⚠ فایل پشتیبان معتبر نیست','#c0392b')}};r.readAsText(f)}
+function restore(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result));persist();render()}catch(e){stat('⚠ فایل پشتیبان معتبر نیست','#b65c61')}};r.readAsText(f)}
 const GK='ba_gh_v1';
 function ghc(){try{return JSON.parse(localStorage.getItem(GK)||'null')}catch(e){return null}}
 function ghs(c){localStorage.setItem(GK,JSON.stringify(c))}
@@ -218,12 +227,12 @@ async function pubUserIfChanged(c){
  try{
   const br=await ghBranch(c),H={Authorization:'Bearer '+c.tk,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   const ok=await pubUserData(c,br,H);
-  stat(ok?'✓ اپ کاربران به‌روز شد':'⚠ انتشار اپ کاربران کامل نشد؛ دوباره امتحان می‌شود',ok?'':'#c0392b');
- }catch(e){const m=String(e.message);logErr({place:'انتشار اپ کاربران',sev:'high',msg:m});stat('⚠ انتشار اپ کاربران انجام نشد (اینترنت یا توکن)','#c0392b')}
+  stat(ok?'✓ اپ کاربران به‌روز شد':'⚠ انتشار اپ کاربران کامل نشد؛ دوباره امتحان می‌شود',ok?'':'#b65c61');
+ }catch(e){const m=String(e.message);logErr({place:'انتشار اپ کاربران',sev:'high',msg:m});stat('⚠ انتشار اپ کاربران انجام نشد (اینترنت یا توکن)','#b65c61')}
  finally{PB=false}
 }
 async function pubSite(force){
- const c=ghc();if(!c){stat('⚠ اول «اتصال به سایت» را انجام دهید','#c0392b');return}
+ const c=ghc();if(!c){stat('⚠ اول «اتصال به سایت» را انجام دهید','#b65c61');return}
  const html=buildShowcase(S.files,S.prof),h=hsh(html);
  if(!force&&c.last===h){await pubUserIfChanged(c);return}
  if(PB){clearTimeout(PT);PT=setTimeout(()=>pubSite(force),2500);return}
@@ -240,7 +249,7 @@ async function pubSite(force){
    if(r.status!==409&&r.status!==422)throw new Error('S'+r.status)
   }
   throw new Error('conflict')
- }catch(e){const m=String(e.message);logErr({place:'انتشار در سایت',sev:'high',msg:m});stat(/S40[134]/.test(m)?'⚠ توکن نامعتبر است یا به این مخزن دسترسی ندارد':'⚠ انتشار انجام نشد (اینترنت یا VPN؟)؛ با تغییر بعدی یا دکمه‌ی «انتشار همین الان» دوباره امتحان می‌شود','#c0392b');return false}
+ }catch(e){const m=String(e.message);logErr({place:'انتشار در سایت',sev:'high',msg:m});stat(/S40[134]/.test(m)?'⚠ توکن نامعتبر است یا به این مخزن دسترسی ندارد':'⚠ انتشار انجام نشد (اینترنت یا VPN؟)؛ با تغییر بعدی یا دکمه‌ی «انتشار همین الان» دوباره امتحان می‌شود','#b65c61');return false}
  finally{PB=false}
 }
 
@@ -314,7 +323,7 @@ async function loadManagerPhotoManifest(){if(MANAGER_PHOTO_MANIFEST_LOADING)retu
 
 function choosePhoto(id){
  const f=S.files.find(x=>x.id===id);if(!f)return;
- if(!ghc()){stat('ابتدا اتصال GitHub را از بخش انتشار سایت فعال کنید','#c0392b');return}
+ if(!ghc()){stat('ابتدا اتصال GitHub را از بخش انتشار سایت فعال کنید','#b65c61');return}
  const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,image/avif';input.multiple=true;
  input.onchange=()=>{const selected=Array.from(input.files||[]);if(!selected.length)return;
   const urls=selected.filter(x=>/^image\/(jpeg|png|webp|avif)$/.test(x.type)).map(x=>URL.createObjectURL(x));
@@ -326,7 +335,7 @@ function blobBase64(blob){return new Promise((resolve,reject)=>{const r=new File
 async function uploadPropertyPhotos(id,selected,previewUrls){
  const c=ghc();if(!c||!S.files.some(x=>x.id===id))return;
  const valid=selected.filter(f=>/^image\/(jpeg|png|webp|avif)$/.test(f.type)&&f.size<=15*1024*1024);
- if(!valid.length){swapPreviews(id,previewUrls,[]);if(S.tab==='files')render();stat('عکس معتبر انتخاب نشده؛ فرمت JPG، PNG، WebP یا AVIF و حجم حداکثر ۱۵ مگابایت مجاز است','#c0392b');return}
+ if(!valid.length){swapPreviews(id,previewUrls,[]);if(S.tab==='files')render();stat('عکس معتبر انتخاب نشده؛ فرمت JPG، PNG، WebP یا AVIF و حجم حداکثر ۱۵ مگابایت مجاز است','#b65c61');return}
  const thumbUrls=[],created=[];
  try{
   const prefix='images/'+id+'/',paths=[],seen=new Set();let done=0,failed=0,firstErr=null;
@@ -355,8 +364,8 @@ async function uploadPropertyPhotos(id,selected,previewUrls){
   const published=await pubSite(true);
   PHOTO_STATUS[id]=failed?'ارسال '+paths.length+' عکس؛ '+failed+' ناموفق':'ارسال عکس‌ها کامل شد';
   swapPreviews(id,previewUrls,thumbUrls);if(S.tab==='files')render();
-  stat((failed?'✓ '+paths.length+' عکس بارگذاری شد؛ '+failed+' عکس ناموفق بود. ':'✓ همه '+paths.length+' عکس به گالری ملک اضافه شدند. ')+(published===false?'انتشار سایت ناموفق بود':'سایت نیز به‌روزرسانی شد'),published===false?'#c07800':undefined);
- }catch(e){logErr({place:'بارگذاری عکس فایل',sev:'medium',msg:String(e&&e.message||e)});PHOTO_STATUS[id]='پیش‌نمایش محلی؛ ارسال ناموفق بود';swapPreviews(id,previewUrls,thumbUrls);if(S.tab==='files')render();stat(/S40[134]/.test(String(e.message))?'⚠ دسترسی GitHub کافی نیست؛ اتصال مخزن را بررسی کنید':'⚠ بارگذاری عکس‌ها کامل نشد؛ اینترنت یا اتصال GitHub را بررسی کنید','#c0392b')}
+  stat((failed?'✓ '+paths.length+' عکس بارگذاری شد؛ '+failed+' عکس ناموفق بود. ':'✓ همه '+paths.length+' عکس به گالری ملک اضافه شدند. ')+(published===false?'انتشار سایت ناموفق بود':'سایت نیز به‌روزرسانی شد'),published===false?'#737a7d':undefined);
+ }catch(e){logErr({place:'بارگذاری عکس فایل',sev:'medium',msg:String(e&&e.message||e)});PHOTO_STATUS[id]='پیش‌نمایش محلی؛ ارسال ناموفق بود';swapPreviews(id,previewUrls,thumbUrls);if(S.tab==='files')render();stat(/S40[134]/.test(String(e.message))?'⚠ دسترسی GitHub کافی نیست؛ اتصال مخزن را بررسی کنید':'⚠ بارگذاری عکس‌ها کامل نشد؛ اینترنت یا اتصال GitHub را بررسی کنید','#b65c61')}
 }
 function setupGH(){form('اتصال به سایت',[{k:'tk',l:'توکن GitHub (با github_pat_ شروع می‌شود)',y:'password'},{k:'rp',l:'مخزن (همین را نگه دارید)',v:'sohrabbahador/broker-site'}],v=>{ghs({tk:v.tk,repo:v.rp,auto:1,last:''});setTimeout(()=>pubSite(true),300)})}
 function ghAuto(){const c=ghc();if(c){c.auto=c.auto?0:1;ghs(c);render()}}
@@ -393,7 +402,7 @@ let FM=null;
 const M=x=>x>=1e6?x/1e6:x;
 function form(title,fields,save){
  const d=$('#dlg');FM=save;
- d.innerHTML=`<div id="fm"><h3>${title}</h3>${fields.map(f=>`<label>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.y==='area'?`<textarea name="${f.k}" data-opt="1" style="height:${f.h||90}px">${esc(f.v||'')}</textarea>`:f.y==='money'?`<input name="${f.k}" data-money="1" data-u="${f.u||1}" value="${esc(f.v||'')}" autocomplete="off" oninput="mw(this)" placeholder="${f.u===1000?'مثلاً ۲٫۵ یعنی دو و نیم میلیارد؛ یا «۶۰۰ میلیون»':'مثلاً ۱۸۰ یعنی صد و هشتاد میلیون'}"><small class="mw"></small>`:`<input name="${f.k}" value="${esc(f.v||'')}" ${f.opt?'data-opt="1"':''} type="${f.y==='number'?'text':(f.y||'text')}" ${f.y==='number'?'inputmode="decimal" data-num="1"':''} ${f.y==='number'||f.y==='tel'?'data-n="1"':''}>`}</label>`).join('')}<p id="fe" class="meta" style="color:#c0392b;margin:0"></p><div class="row"><button class="btn" onclick="fmOk()">ذخیره</button><button class="btn ghost" onclick="$('#dlg').close()">انصراف</button></div></div>`;
+ d.innerHTML=`<div id="fm"><h3>${title}</h3>${fields.map(f=>`<label>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.y==='area'?`<textarea name="${f.k}" data-opt="1" style="height:${f.h||90}px">${esc(f.v||'')}</textarea>`:f.y==='money'?`<input name="${f.k}" data-money="1" data-u="${f.u||1}" value="${esc(f.v||'')}" autocomplete="off" oninput="mw(this)" placeholder="${f.u===1000?'مثلاً ۲٫۵ یعنی دو و نیم میلیارد؛ یا «۶۰۰ میلیون»':'مثلاً ۱۸۰ یعنی صد و هشتاد میلیون'}"><small class="mw"></small>`:`<input name="${f.k}" value="${esc(f.v||'')}" ${f.opt?'data-opt="1"':''} type="${f.y==='number'?'text':(f.y||'text')}" ${f.y==='number'?'inputmode="decimal" data-num="1"':''} ${f.y==='number'||f.y==='tel'?'data-n="1"':''}>`}</label>`).join('')}<p id="fe" class="meta" style="color:#b65c61;margin:0"></p><div class="row"><button class="btn" onclick="fmOk()">ذخیره</button><button class="btn ghost" onclick="$('#dlg').close()">انصراف</button></div></div>`;
  d.showModal();d.querySelectorAll('[data-money]').forEach(mw);
 }
 function fmOk(){
@@ -425,7 +434,7 @@ function parseMoney(s,def){
 const w3=n=>{const a=[],h=Math.floor(n/100),r=n%100;if(h)a.push(H[h]);if(r<20){if(r)a.push(O[r])}else{a.push(T10[Math.floor(r/10)]);if(r%10)a.push(O[r%10])}return a.join(' و ')};
 const wi=n=>{const m=Math.floor(n/1e6),k=Math.floor(n%1e6/1e3),r=n%1e3,p=[];if(m)p.push(w3(m)+' میلیون');if(k)p.push(k===1?'هزار':w3(k)+' هزار');if(r)p.push(w3(r));return p.join(' و ')};
 function toW(n){if(!n)return 'صفر تومان';const b=Math.floor(n/1e9),r=n%1e9,p=[];if(b)p.push(wi(b)+' میلیارد');if(r)p.push(wi(r));return p.join(' و ')+' تومان'}
-function mw(el){const o=el.parentNode.querySelector('.mw'),r=el.value.trim();if(!r){o.textContent='';return}const p=parseMoney(r,+el.dataset.u||1);if(p==null){o.style.color='#c0392b';o.textContent='قابل‌تشخیص نیست؛ عدد یا حروف فارسی بنویسید';return}o.style.color='';o.textContent='= '+toW(Math.round(p*1e6))+' ('+N(p)+' میلیون)'}
+function mw(el){const o=el.parentNode.querySelector('.mw'),r=el.value.trim();if(!r){o.textContent='';return}const p=parseMoney(r,+el.dataset.u||1);if(p==null){o.style.color='#b65c61';o.textContent='قابل‌تشخیص نیست؛ عدد یا حروف فارسی بنویسید';return}o.style.color='';o.textContent='= '+toW(Math.round(p*1e6))+' ('+N(p)+' میلیون)'}
 function editFile(id){const f=S.files.find(x=>x.id===id);form('ویرایش فایل',[{k:'t',l:'عنوان فایل',v:f.t},{k:'a',l:'محله',v:f.a},{k:'ty',l:'نوع معامله',o:TY,v:f.ty},{k:'p',l:'قیمت یا رهن (به میلیارد تومان)',y:'money',u:1000,v:String(f.p/1000)},{k:'m',l:'متراژ',y:'number',v:String(f.m)},{k:'r',l:'تعداد خواب',y:'number',v:String(f.r)},{k:'f',l:'طبقه (اختیاری)',v:f.f==='—'?'':String(f.f),opt:1},{k:'x',l:'امکانات',v:f.x},{k:'ow',l:'نام مالک',v:f.ow},{k:'op',l:'موبایل مالک',y:'tel',v:f.op},{k:'cm',l:'کمیسیون مورد انتظار (به میلیون تومان)',y:'money',u:1,v:String(f.cm||0)},{k:'st',l:'وضعیت',o:['فعال','غیرفعال','قرارداد شده'],v:f.st}],v=>Object.assign(f,{t:v.t,a:v.a,ty:v.ty,p:M(+v.p),m:+v.m,r:+v.r,f:v.f||'—',x:v.x,ow:v.ow,op:v.op,cm:M(+v.cm),st:v.st}))}
 function editCus(id){const c=S.cus.find(x=>x.id===id);form('ویرایش مشتری',[{k:'n',l:'نام و نام خانوادگی',v:c.n},{k:'p',l:'موبایل',y:'tel',v:c.p},{k:'ty',l:'دنبال چه هست؟',o:CTY,v:c.ty==='فروش'?'خرید':c.ty},{k:'b',l:'سقف بودجه (به میلیارد تومان)',y:'money',u:1000,v:String(c.b/1000)},{k:'a',l:'محله مورد نظر',v:c.a},{k:'nt',l:'توضیحات (اختیاری)',y:'area',v:c.nt,opt:1}],v=>Object.assign(c,{n:v.n,p:v.p,ty:v.ty,b:M(+v.b),a:v.a,nt:v.nt}))}
 function note(id){const c=S.cus.find(x=>x.id===id);form('یادداشت: '+esc(c.n),[{k:'nt',l:'توضیحات',y:'area',v:c.nt,opt:1}],v=>{c.nt=v.nt})}
@@ -485,7 +494,7 @@ async function removePropertyPhotos(id){
 }
 async function del(k,id){
  if(S.cf!==k+id){S.cf=k+id;render();return}
- if(k==='f'){try{await removePropertyPhotos(id)}catch(e){stat('حذف تصاویر کامل نشد؛ فایل حذف نشد تا تصویر بدون مالک باقی نماند','#c0392b');return}}
+ if(k==='f'){try{await removePropertyPhotos(id)}catch(e){stat('حذف تصاویر کامل نشد؛ فایل حذف نشد تا تصویر بدون مالک باقی نماند','#b65c61');return}}
  S.cf='';if(k==='f')S.files=S.files.filter(x=>x.id!==id);else S.cus=S.cus.filter(x=>x.id!==id);persist();render();
 }
 function tg(i){S.vis[i].d=!S.vis[i].d;persist();render()}
@@ -579,7 +588,7 @@ async function clubCloudInit(){
 }
 function clubCloudConnect(){
  const c=clubCloudConfig(),d=$('#dlg');
- d.innerHTML=`<form id="club-cloud-login" onsubmit="clubCloudLogin(event)" style="display:grid;gap:12px"><h3>اتصال امن باشگاه مشتریان</h3><label>آدرس سرویس Render<input name="url" type="url" value="${esc(c?.url||'https://broker-club-8oef.onrender.com')}" required></label><label>رمز ورود مدیر باشگاه<input name="password" type="password" autocomplete="current-password" required></label><p id="club-cloud-error" class="meta" style="color:#c0392b;margin:0"></p><p class="meta">رمز مدیر در مرورگر ذخیره نمی‌شود؛ فقط نشست موقت ورود نگهداری می‌شود.</p><div class="row"><button class="btn" type="submit">ورود و اتصال</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
+ d.innerHTML=`<form id="club-cloud-login" onsubmit="clubCloudLogin(event)" style="display:grid;gap:12px"><h3>اتصال امن باشگاه مشتریان</h3><label>آدرس سرویس Render<input name="url" type="url" value="${esc(c?.url||'https://broker-club-8oef.onrender.com')}" required></label><label>رمز ورود مدیر باشگاه<input name="password" type="password" autocomplete="current-password" required></label><p id="club-cloud-error" class="meta" style="color:#b65c61;margin:0"></p><p class="meta">رمز مدیر در مرورگر ذخیره نمی‌شود؛ فقط نشست موقت ورود نگهداری می‌شود.</p><div class="row"><button class="btn" type="submit">ورود و اتصال</button><button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
  d.showModal()
 }
 async function clubCloudLogin(e){
@@ -723,7 +732,7 @@ function clubOpen(id){
  const c=CLUBS.find(x=>x.id===id)||{n:'',p:'',cat:'عمومی',note:''};CLUB_EDIT=id||null;
  const opts=clubCategories().map(x=>`<option${x===c.cat?' selected':''}>${x}</option>`).join('');
  const actions=id?`<button class="btn" type="submit" value="exit">ذخیره مخاطب</button>`:`<button class="btn" type="submit" value="next">ذخیره و ثبت بعدی</button><button class="btn ghost" type="submit" value="exit">ذخیره و خروج</button>`;
- $('#dlg').innerHTML=`<form id="club-form" onsubmit="clubSave(event)" style="display:grid;gap:12px"><h3>${id?'ویرایش مخاطب':'ثبت مخاطب جدید'}</h3><label>نام و نام خانوادگی (در صورت نداشتن نام خالی بگذارید)<input name="n" value="${esc(c.n==='بدون نام'?'':c.n)}" placeholder="بدون نام"></label><label>شماره موبایل<input name="p" type="tel" inputmode="tel" value="${esc(c.p)}" required></label><label>دسته‌بندی<select name="cat">${opts}</select></label><label>توضیحات کوتاه<textarea name="note" style="height:90px">${esc(c.note||'')}</textarea></label><p id="club-error" class="meta" style="color:#c0392b;margin:0"></p><div class="club-form-actions">${actions}<button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
+ $('#dlg').innerHTML=`<form id="club-form" onsubmit="clubSave(event)" style="display:grid;gap:12px"><h3>${id?'ویرایش مخاطب':'ثبت مخاطب جدید'}</h3><label>نام و نام خانوادگی (در صورت نداشتن نام خالی بگذارید)<input name="n" value="${esc(c.n==='بدون نام'?'':c.n)}" placeholder="بدون نام"></label><label>شماره موبایل<input name="p" type="tel" inputmode="tel" value="${esc(c.p)}" required></label><label>دسته‌بندی<select name="cat">${opts}</select></label><label>توضیحات کوتاه<textarea name="note" style="height:90px">${esc(c.note||'')}</textarea></label><p id="club-error" class="meta" style="color:#b65c61;margin:0"></p><div class="club-form-actions">${actions}<button class="btn ghost" type="button" onclick="$('#dlg').close()">انصراف</button></div></form>`;
  $('#dlg').showModal();
 }
 function clubSave(e){
@@ -1051,7 +1060,7 @@ async function reqPost(r,body,msgFail){
   if(!res.ok)throw new Error((res.status===401||res.status===503?'crm ':'http ')+res.status);
   const d=await res.json();if(!d||d.ok!==true)throw new Error('bad response');
   return d.request||true;
- }catch(e){logErr({place:'تغییر وضعیت درخواست',sev:'medium',msg:String(e&&e.message||e)});stat('⚠ '+msgFail,'#c0392b');return false}
+ }catch(e){logErr({place:'تغییر وضعیت درخواست',sev:'medium',msg:String(e&&e.message||e)});stat('⚠ '+msgFail,'#b65c61');return false}
 }
 async function reqSet(rid,st){
  const r=R.list.find(x=>x.rid===rid);if(!r||r.status===st||R.pend[rid])return;
