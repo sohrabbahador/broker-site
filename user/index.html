@@ -1112,7 +1112,7 @@ body :where(p,span,small,label,a,button,input,select,textarea,li,strong,b,td,th,
 <div class="summary-cell"><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l2-6h14l2 6v5H3zM5 14h14M6 19v2m12-2v2m-11-10h10"/><circle cx="7" cy="16.5" r="1"/><circle cx="17" cy="16.5" r="1"/></svg></span><span>پارکینگ</span><b id="d-parking">—</b></div>
 <div class="summary-cell"><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 12h16M8 7h8M8 16h8"/></svg></span><span>انباری</span><b id="d-storage">—</b></div>
 <div class="summary-cell"><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8h14v12M5 12h14M8 8V5h8v3M8 15v5m8-5v5"/><path d="M2 5l2-2m18 2-2-2"/></svg></span><span>تراس</span><b id="d-terrace">—</b></div>
-</div><div class="detail-grid" id="dspecs"></div><div id="dmore"></div><section class="detail-section"><h3>توضیحات ملک</h3><div class="detail-desc" id="ddesc"></div></section><div class="detail-actions"><button onclick="shareCurrent()">اشتراک‌گذاری فایل</button><button id="detailFav" onclick="toggleCurrentFav()">♡ ذخیره فایل</button></div><div class="contactbar"><button onclick="openContactChooser()">تماس</button><button class="secondary" onclick="openPanel('chatPanel')">گفتگو با بروکر</button></div></div></article></div><div class="call-choice-backdrop" id="callChoice" hidden onclick="if(event.target===this)closeContactChooser()"><section class="call-choice" role="dialog" aria-modal="true" aria-labelledby="callChoiceTitle"><div class="call-choice-head"><b id="callChoiceTitle">انتخاب شماره تماس</b><button type="button" onclick="closeContactChooser()" aria-label="بستن">×</button></div><a href="tel:09123692401" class="call-choice-number" dir="ltr">09123692401</a><a href="tel:09003692401" class="call-choice-number" dir="ltr">09003692401</a></section></div><div class="panel-backdrop" id="panelBackdrop" onclick="if(event.target===this)closePanels()">
+</div><div class="detail-grid" id="dspecs"></div><div id="dmore"></div><section class="detail-section"><h3>توضیحات ملک</h3><div class="detail-desc" id="ddesc"></div></section><div class="detail-actions"><button onclick="shareCurrent()">اشتراک‌گذاری فایل</button><button id="detailFav" onclick="toggleCurrentFav()">♡ ذخیره فایل</button></div><div class="contactbar"><button onclick="openContactChooser()">تماس</button><button class="secondary" onclick="openPanel('chatPanel')">گفتگو با بروکر</button><button class="secondary" onclick="openVisitRequest()">درخواست بازدید</button></div></div></article></div><div class="call-choice-backdrop" id="callChoice" hidden onclick="if(event.target===this)closeContactChooser()"><section class="call-choice" role="dialog" aria-modal="true" aria-labelledby="callChoiceTitle"><div class="call-choice-head"><b id="callChoiceTitle">انتخاب شماره تماس</b><button type="button" onclick="closeContactChooser()" aria-label="بستن">×</button></div><a href="tel:09123692401" class="call-choice-number" dir="ltr">09123692401</a><a href="tel:09003692401" class="call-choice-number" dir="ltr">09003692401</a></section></div><div class="panel-backdrop" id="panelBackdrop" onclick="if(event.target===this)closePanels()">
 <section class="side-panel" id="notificationPanel" hidden><div class="panel-head"><b>اعلان‌های داخل اپ</b><button onclick="closePanels()">×</button></div><p class="panel-intro">اعلان‌ها فقط داخل همین اپ نمایشی هستند.</p><div id="notificationList" class="notification-list"></div></section><section class="side-panel" id="barterPanel" hidden><div class="panel-head"><b>درخواست تهاتر ملک</b><button onclick="closePanels()">×</button></div>
  <p class="panel-intro">مشخصات ملکی که برای تهاتر دارید و ملکی که می‌خواهید دریافت کنید را وارد کنید. این فرم در نسخه نمایشی روی همین دستگاه ذخیره می‌شود.</p>
  <form id="barterForm" class="app-form">
@@ -1127,7 +1127,7 @@ body :where(p,span,small,label,a,button,input,select,textarea,li,strong,b,td,th,
   <label>توضیحات و شرایط تهاتر<textarea name="notes" rows="3" placeholder="شرایط، اولویت‌ها و توضیحات تکمیلی..."></textarea></label>
   <button class="primary-btn" type="submit">ثبت درخواست تهاتر</button>
  </form></section>
- <section class="side-panel" id="requestPanel" hidden><div class="panel-head"><b>ثبت درخواست ملک</b><button onclick="closePanels()">×</button></div><p class="panel-intro">درخواست در این نسخه فقط روی همین دستگاه ذخیره می‌شود.</p><form id="requestForm" class="app-form"><label>نام و نام خانوادگی<input name="name" required placeholder="نام شما"></label><label>شماره موبایل<input name="phone" required inputmode="tel" placeholder="09xxxxxxxxx"></label><label>نوع درخواست<select name="deal" required><option value="">انتخاب کنید</option><option>خرید</option><option>رهن و اجاره</option><option>مشارکت در ساخت</option><option>تهاتر</option><option>فروش ملک</option></select></label><label>نوع ملک<select name="kind"><option>آپارتمان</option><option>ویلایی</option><option>کلنگی</option><option>زمین</option></select></label><div class="form-row"><label>حداقل بودجه<input name="minBudget" inputmode="decimal" placeholder="مثلاً ۳ میلیارد تومان"></label><label>حداکثر بودجه<input name="maxBudget" inputmode="decimal" placeholder="مثلاً ۸ میلیارد تومان"></label></div><label>محله‌های مدنظر<input name="location" placeholder="مثلاً جنت‌آباد جنوبی، شهرزیبا"></label>
+ <section class="side-panel" id="requestPanel" hidden><div class="panel-head"><b>ثبت درخواست ملک</b><button onclick="closePanels()">×</button></div><p class="panel-intro">درخواست شما برای بروکر ارسال و در مرکز مدیریت ثبت می‌شود.</p><form id="requestForm" class="app-form"><label>نام و نام خانوادگی<input name="name" required placeholder="نام شما"></label><label>شماره موبایل<input name="phone" required inputmode="tel" placeholder="09xxxxxxxxx"></label><label>نوع درخواست<select name="deal" required><option value="">انتخاب کنید</option><option>خرید</option><option>رهن و اجاره</option><option>بازدید</option><option>مشارکت در ساخت</option><option>تهاتر</option><option>فروش ملک</option></select></label><label>نوع ملک<select name="kind"><option>آپارتمان</option><option>ویلایی</option><option>کلنگی</option><option>زمین</option></select></label><div class="form-row"><label>حداقل بودجه<input name="minBudget" inputmode="decimal" placeholder="مثلاً ۳ میلیارد تومان"></label><label>حداکثر بودجه<input name="maxBudget" inputmode="decimal" placeholder="مثلاً ۸ میلیارد تومان"></label></div><label>محله‌های مدنظر<input name="location" placeholder="مثلاً جنت‌آباد جنوبی، شهرزیبا"></label>
  <label>متراژ و تعداد خواب مدنظر<input name="specs" placeholder="مثلاً ۸۰ تا ۱۲۰ متر، دو خواب"></label><label>توضیحات<textarea name="notes" rows="3" placeholder="متراژ، تعداد خواب و شرایط مدنظر..."></textarea></label><button class="primary-btn">ذخیره درخواست</button></form></section>
 <section class="side-panel" id="profilePanel" hidden><div class="panel-head"><b>حساب کاربری من</b><button onclick="closePanels()">×</button></div><div class="profile-summary"><div class="profile-avatar">♙</div><div><b id="profileName">کاربر مهمان</b><small id="profilePhone">اطلاعات پروفایل را وارد کنید.</small></div></div><form id="profileForm" class="app-form"><label>نام و نام خانوادگی<input name="name" required></label><label>شماره موبایل<input name="phone" required inputmode="tel"></label><button class="primary-btn">ذخیره پروفایل</button></form><div class="profile-stats"><div><b id="favStat">۰</b><small>نشان‌شده</small></div><div><b id="requestStat">۰</b><small>درخواست</small></div><div><b id="viewStat">۰</b><small>بازدید فایل</small></div></div><h3>درخواست‌های من</h3><div id="myRequests" class="saved-list">هنوز درخواستی ثبت نشده است.</div></section>
 <section class="side-panel" id="chatPanel" hidden><div class="panel-head"><b>گفتگو با بروکر</b><button onclick="closePanels()">×</button></div><p class="panel-intro">گفتگوی نمایشی؛ ارسال واقعی پیام پس از اتصال سرویس ارتباطی فعال می‌شود.</p><div id="chatMessages" class="chat-messages"><div class="chat-bubble">سلام، برای راهنمایی درباره فایل‌ها در خدمتم. چه ملکی مدنظرتان است؟</div></div><form id="chatForm" class="chat-form"><input name="message" required placeholder="پیام خود را بنویسید..."><button>ارسال</button></form></section>
@@ -1379,5 +1379,87 @@ document.getElementById('requestForm').addEventListener('submit',e=>{e.preventDe
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.classList.remove('show'),2300)}function nav(el){document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n===el));window.scrollTo({top:0,behavior:'smooth'});onlyFav=false;render()}document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();closePanels()}if(e.key==='ArrowLeft'&&document.getElementById('modal').classList.contains('open'))galleryStep(1);if(e.key==='ArrowRight'&&document.getElementById('modal').classList.contains('open'))galleryStep(-1)});loadListings();if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 function openContactChooser(){const el=document.getElementById('callChoice');if(el)el.hidden=false}
 function closeContactChooser(){const el=document.getElementById('callChoice');if(el)el.hidden=true}
-</script></body></html>
+</script><script>
+/* ===== ارسال واقعی درخواست‌ها به مرکز مدیریت =====
+   فقط اضافه شده است؛ منطق قبلی فرم‌ها و ذخیره روی دستگاه دست‌نخورده می‌ماند.
+   ارسال با کلید یکتا (جلوگیری از ثبت تکراری)، صف ماندگار و تلاش مجدد خودکار هنگام قطع اینترنت. */
+(function(){
+ 'use strict';
+ var QK='brokerAmlakReqQueueV1',API=(typeof SALE_API_BASE==='string'?SALE_API_BASE:'https://ble-brokeramlak-bot.onrender.com')+'/public/requests';
+ var busy=false,recent={};
+ function rd(){try{var q=JSON.parse(localStorage.getItem(QK)||'[]');return Array.isArray(q)?q:[]}catch(e){return[]}}
+ function wr(q){try{localStorage.setItem(QK,JSON.stringify(q.slice(-30)))}catch(e){}}
+ function say(t){try{if(typeof toast==='function')toast(t)}catch(e){}}
+ function cid(){var a='';try{var u=new Uint8Array(12);crypto.getRandomValues(u);u.forEach(function(x){a+=('0'+x.toString(16)).slice(-2)})}catch(e){a=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}return 'r'+Date.now().toString(36)+a}
+ function post(p){
+  var ctl=typeof AbortController==='function'?new AbortController():null,t=ctl?setTimeout(function(){ctl.abort()},45000):0;
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),credentials:'omit',signal:ctl?ctl.signal:undefined})
+   .then(function(r){clearTimeout(t);if(r.ok)return 'ok';return(r.status>=400&&r.status<500&&r.status!==429&&r.status!==408)?'bad':'retry'})
+   .catch(function(){clearTimeout(t);return 'retry'});
+ }
+ async function flush(){
+  if(busy||!navigator.onLine)return;
+  busy=true;
+  try{
+   var q=rd(),ids={},keep=[];q.forEach(function(i){ids[i.p.cid]=1});
+   for(var k=0;k<q.length;k++){
+    var it=q[k];
+    if(Date.now()-it.at>7*864e5)continue;
+    if(it.next&&it.next>Date.now()){keep.push(it);continue}
+    var r=await post(it.p);
+    if(r==='retry'){it.n=(it.n||0)+1;if(it.n<8){it.next=Date.now()+Math.min(600000,15000*Math.pow(2,it.n));keep.push(it)}}
+   }
+   wr(keep.concat(rd().filter(function(i){return!ids[i.p.cid]})));
+  }finally{busy=false}
+ }
+ function inQueue(id){return rd().some(function(i){return i.p.cid===id})}
+ function ctx(){return window.__reqCtx||null}
+ var TYPE_BY_DEAL={'خرید':'buy','رهن و اجاره':'rent','تهاتر':'barter','بازدید':'visit'};
+ var LABEL={deal:'نوع درخواست',kind:'نوع ملک',minBudget:'حداقل بودجه',maxBudget:'حداکثر بودجه',location:'محله‌ها',specs:'متراژ و خواب',offerKind:'نوع ملک پیشنهادی',offerArea:'متراژ ملک پیشنهادی',offerLocation:'محله ملک پیشنهادی',offerValue:'ارزش ملک پیشنهادی',wantKind:'نوع ملک مدنظر',wantArea:'متراژ مدنظر',wantLocation:'محله مدنظر',difference:'مابه‌التفاوت'};
+ void LABEL;
+ document.addEventListener('submit',function(e){
+  var f=e.target,id=f&&f.id;
+  if(id!=='requestForm'&&id!=='barterForm'&&id!=='chatForm')return;
+  try{
+   var d={},fd=new FormData(f);fd.forEach(function(v,k){d[k]=String(v||'').trim()});
+   var pr=(typeof state==='object'&&state&&state.profile)||{},type,note='',details={};
+   if(id==='chatForm'){type='contact';note=d.message||''}
+   else if(id==='barterForm'){type='barter';note=d.notes||'';Object.keys(d).forEach(function(k){if(k!=='name'&&k!=='phone'&&k!=='notes')details[k]=d[k]})}
+   else{type=TYPE_BY_DEAL[d.deal]||'other';note=d.notes||'';Object.keys(d).forEach(function(k){if(k!=='name'&&k!=='phone'&&k!=='notes')details[k]=d[k]})}
+   var c=ctx(),p={cid:cid(),type:type,name:d.name||pr.name||'',phone:d.phone||pr.phone||'',note:note,details:details};
+   if(c)p.listing=c;
+   var sig=type+'|'+p.phone+'|'+note+'|'+JSON.stringify(details)+'|'+(c&&c.key||'');
+   var t=Date.now();if(recent[sig]&&t-recent[sig]<20000)return;recent[sig]=t;
+   var q=rd();q.push({p:p,at:t});wr(q);
+   flush().then(function(){say(inQueue(p.cid)?'اتصال برقرار نشد؛ درخواست ذخیره شد و خودکار ارسال می‌شود':'درخواست برای بروکر ارسال شد ✓')});
+  }catch(err){console.warn('request send error',err)}
+ },true);
+ /* زمینه‌ی فایل: فایل بازشده‌ی فعلی یا فایلی که از آن «درخواست» زده شده */
+ var op=window.openPanel;
+ if(typeof op==='function')window.openPanel=function(id,lid){
+  try{
+   window.__reqCtx=null;
+   if(id==='requestPanel'||id==='chatPanel'){
+    var m=document.getElementById('modal'),x=null;
+    if(lid&&typeof listings!=='undefined')x=listings.find(function(a){return a.id===lid});
+    else if(m&&m.classList.contains('open')&&typeof currentListing!=='undefined')x=currentListing;
+    window.__reqCtx=x?{id:String(x.id||''),key:String(x.key||''),title:String(x.title||''),loc:String(x.loc||''),type:String(x.type||'')}:null;
+   }
+  }catch(err){}
+  return op.apply(this,arguments);
+ };
+ window.openVisitRequest=function(){
+  var x=(typeof currentListing!=='undefined')?currentListing:null;
+  window.openPanel('requestPanel',x&&x.id);
+  var f=document.getElementById('requestForm');if(!f)return;
+  if(f.elements.deal)f.elements.deal.value='بازدید';
+  if(x&&f.elements.notes&&!f.elements.notes.value)f.elements.notes.value='درخواست بازدید از: '+(x.title||'');
+ };
+ addEventListener('online',function(){flush()});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)flush()});
+ setTimeout(flush,4000);
+})();
+</script>
+
+</body></html>
 
