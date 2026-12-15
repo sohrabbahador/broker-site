@@ -951,6 +951,19 @@ club(){
 #club-form .club-form-actions .btn:last-child{background:transparent;color:var(--tx);border:1px solid var(--ln);box-shadow:none}
 #club-form .club-form-actions .btn:active{transform:translateY(1px);box-shadow:none}
 @media(max-width:420px){#club-form .club-form-actions{grid-template-columns:1fr;gap:8px}#club-form .club-form-actions .btn{min-height:44px}}
+
+/* Match every manager control to the user-app header key design. */
+:root{--manager-key-bg:#eef1ee;--manager-key-border:#d8ded9;--manager-key-ink:#39433e;--manager-key-dark:#202625;--manager-key-led:#80f000;--manager-key-soft:#eaf4e3;--manager-key-soft-border:#cfe3c1;}
+#view button,#view .btn,#view .chip,#nav button{border-radius:4px!important;transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s!important;}
+#view .chip,#view .manager-file-types .chip,#view .filter-toggle,#view .sort,#view .btn.ghost,#view .manager-sync button:not(.btn:not(.ghost)),#view .manager-file-actions .btn.ghost{background:var(--manager-key-bg)!important;border:1px solid var(--manager-key-border)!important;color:var(--manager-key-ink)!important;font-weight:700!important;box-shadow:0 2px 6px #17191a0a!important;}
+#view .chip.on,#view .manager-file-types .chip.on,#view .filter-toggle.selected,#view .sort.selected{background:var(--manager-key-dark)!important;border:1px solid var(--manager-key-dark)!important;color:#a3ff45!important;box-shadow:inset 0 -3px 0 var(--manager-key-led),0 2px 6px #17191a12!important;}
+#view .btn:not(.ghost):not(.danger),#view .manager-add,#view .manager-sync .btn:not(.ghost){background:var(--manager-key-soft)!important;border:1px solid var(--manager-key-soft-border)!important;color:#31521f!important;font-weight:800!important;box-shadow:0 2px 7px #17191a0a!important;}
+#view .btn:not(.ghost):not(.danger):active,#view .manager-add:active,#view .manager-sync .btn:not(.ghost):active,#view .btn.ghost:active,#view .chip:active{transform:translateY(1px)!important;box-shadow:inset 0 -2px 0 #80c83b,0 1px 3px #17191a0a!important;}
+#view .manager-file-actions .btn.danger{background:#f7f8f6!important;color:#a34f55!important;border:1px solid #d9bfc1!important;box-shadow:0 2px 6px #17191a08!important;}
+#view .manager-file-actions .btn{font-weight:700!important;}
+#nav button{box-shadow:none!important;}
+#nav button.on{color:#58b900!important;background:transparent!important;box-shadow:inset 0 -3px 0 #80f000!important;font-weight:800!important;}
+
 </style>
  <div id="club-list" class="club-list">${clubListHtml()}</div>`;
 },
