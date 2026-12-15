@@ -117,6 +117,44 @@ textarea,
 .stats-compact .stat-mini span{font-size:11px;line-height:1.4;color:var(--mu);text-align:center;white-space:nowrap}
 @media(max-width:390px){.stats-compact .stat-files{grid-template-columns:78px minmax(0,1fr);gap:6px;padding:8px}.stats-compact .stat-breakdown{gap:2px;padding-right:6px}.stats-compact .stat-breakdown button span{font-size:10px}.stats-compact .stat-breakdown button b{font-size:16px}.stats-compact .stat-mini span{font-size:10px}}
 
+
+/* Manager files page: user-app listing language with manager-only controls retained */
+.manager-files{display:block;min-width:0}
+.manager-file-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.manager-file-types{display:flex;gap:7px;flex-wrap:wrap;min-width:0}
+.manager-file-types .chip{border-radius:3px;padding:6px 13px;font-weight:600}
+.manager-file-types .chip.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.manager-add{white-space:nowrap;padding:9px 17px}
+.manager-sync{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 0 12px;border-bottom:1px solid var(--ln);margin-bottom:12px}
+.manager-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,155px);gap:8px;margin-bottom:15px}
+.manager-search{position:relative;margin:0;min-width:0}
+.manager-search>span{position:absolute;right:12px;top:7px;font-size:23px;color:var(--mu);pointer-events:none}
+.manager-search input{height:42px;margin:0;padding:7px 39px 7px 10px;background:var(--sf);border-radius:3px;min-width:0}
+.manager-tools select{height:42px;margin:0;background:var(--sf);border-radius:3px;min-width:0}
+.manager-file-count{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin:4px 0 10px}
+.manager-file-count span{font-size:12px;color:var(--mu);font-weight:500}
+.manager-file-list{display:grid;gap:12px}
+.manager-file-card{direction:ltr;display:grid;grid-template-columns:clamp(104px,29%,158px) minmax(0,1fr);gap:12px;padding:10px;background:var(--sf);border:1px solid var(--ln);border-radius:3px;min-width:0;align-items:stretch}
+.manager-file-photo{position:relative;min-width:0;min-height:128px;align-self:start;background:var(--bg);overflow:hidden}
+.manager-file-photo img{display:block;width:100%;height:100%;min-height:128px;max-height:175px;object-fit:cover}
+.manager-file-photo>span{position:absolute;bottom:5px;left:5px;background:#17282ecc;color:#fff;border-radius:2px;padding:1px 6px;font-size:11px}
+.manager-file-content{direction:rtl;display:flex;flex-direction:column;min-width:0;gap:5px}
+.manager-file-kicker{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.manager-state{font-size:12px;color:var(--mu);white-space:nowrap}.manager-state.is-active{color:var(--ok);font-weight:700}
+.manager-file-content h3{font-size:16px;line-height:1.55;font-weight:800;margin:0;color:var(--tx);overflow-wrap:anywhere}
+.manager-file-price{font-size:17px;font-weight:800;line-height:1.6;color:var(--tx)}
+.manager-file-location{font-size:13px;color:var(--mu);line-height:1.6}
+.manager-file-private{display:flex;flex-wrap:wrap;gap:3px 12px;padding-top:5px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}
+.manager-file-private b{color:var(--tx);font-weight:600}
+.manager-photo-strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px}.manager-photo-strip img{width:38px;height:32px;object-fit:cover;border:1px solid var(--ln)}.manager-photo-strip span{font-size:10px;color:var(--mu)}
+.manager-file-origin,.manager-photo-status{font-size:11.5px;line-height:1.7;color:var(--mu);overflow-wrap:anywhere}
+.manager-public-status{margin-top:2px}.manager-file-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;padding-top:8px;border-top:1px solid var(--ln)}
+.manager-file-actions .btn{border-radius:3px;padding:5px 9px;font-size:12px}
+.manager-file-actions .btn.danger{background:transparent;color:#a33;border:1px solid #d9b8b8}
+.manager-file-card .meta[style]{margin:5px 0!important}
+@media(max-width:390px){.manager-file-card{grid-template-columns:96px minmax(0,1fr);gap:8px;padding:7px}.manager-file-photo,.manager-file-photo img{min-height:112px}.manager-file-content h3{font-size:14px}.manager-file-price{font-size:15px}.manager-file-location{font-size:11.5px}.manager-file-private{font-size:11px}.manager-file-actions{gap:4px}.manager-file-actions .btn{font-size:11px;padding:4px 7px}.manager-file-types{gap:4px}.manager-file-types .chip{padding:4px 9px;font-size:12px}}
+@media(min-width:760px){.manager-file-list{gap:14px}.manager-file-card{grid-template-columns:150px minmax(0,1fr);padding:12px}.manager-file-photo,.manager-file-photo img{min-height:140px}}
+
 </style>
 </head>
 <body>
@@ -819,6 +857,9 @@ function clubListHtml(){
  return folders+`<div id="club-selection-toolbar">${toolbar}</div>`+(cards||'<p class="empty">مخاطبی با این مشخصات پیدا نشد.</p>')+(L.length>visible.length?`<button class="btn ghost" style="width:100%;margin-top:8px" onclick="clubShowMore()">نمایش ${N(Math.min(80,L.length-visible.length))} مخاطب بعدی · باقی‌مانده ${N(L.length-visible.length)}</button>`:'');
 }
 
+let FILE_QUERY='',FILE_SORT='new';
+function setManagerFileQuery(v){FILE_QUERY=v;const q=String(v||'').trim().toLocaleLowerCase();document.querySelectorAll('.manager-file-card').forEach(card=>{const f=S.files.find(x=>String(x.id)===card.dataset.fileId);const hay=f?[f.t,f.a,f.ty,f.ow,f.op,f.code,f.nt,f.pl].join(' ').toLocaleLowerCase():'';card.hidden=!!q&&!hay.includes(q)});const count=document.querySelector('.manager-file-count span');if(count){const n=[...document.querySelectorAll('.manager-file-card')].filter(x=>!x.hidden).length;count.textContent=N(n)+' فایل'}}
+function setManagerFileSort(v){FILE_SORT=v;render()}
 const V={
 dash(){
  const e=!(S.files.length+S.cus.length+S.vis.length+S.deals.length),r=rl(),pc=Math.min(100,Math.round(r/S.goal*100)),d=due();
@@ -845,10 +886,22 @@ dash(){
  <div class="card"><h3>برنامه امروز</h3>${visList()}</div></div>
  <div class="card" style="margin-top:12px"><h3>مسیر مشتری‌ها</h3>${STAGES.map((s,i)=>`<div class="hb"><em>${s}</em><div style="width:${cnt[i]/mx*60}%"></div><span class="meta">${N(cnt[i])}</span></div>`).join('')}</div>`},
 files(){
- const L=S.files.filter(f=>S.flt==='همه'||f.ty===S.flt||(S.flt==='خرید و فروش'&&(f.ty==='فروش'||f.ty==='خرید'))||(S.flt==='کلنگی'&&((String(f.k||'').includes('کلنگی'))||(String(f.t||'').includes('کلنگی'))))||(S.flt==='فعال'&&f.st==='فعال'));
- return `<div class="bar"><div class="chips">${['همه',...TY].map(c=>`<button class="chip ${S.flt===c?'on':''}" onclick="setF('${c}')">${c}</button>`).join('')}</div><button class="btn" onclick="addFile()">فایل جدید</button></div>
- <div class="row" style="margin:0 0 10px"><button class="btn ghost sm" onclick="crmSync(true)">${CRM.busy?'در حال همگام‌سازی…':'همگام‌سازی با ربات‌ها'}</button><button class="btn ghost sm" onclick="crmKeyForm()">کلید</button><span class="meta">${esc(CRM.msg)}</span></div>
- <div class="grid">${L.map(f=>`<div class="card"><span class="badge ${f.ty==='فروش'?'':'r'}">${f.ty}</span> <span class="meta">${f.st}</span><h3 style="margin-top:6px">${esc(f.t)}</h3><div class="meta">${esc(f.a)} · ${N(f.m)} متر · ${N(f.r)} خواب<br>مالک: ${esc(f.ow||'—')} ${f.op?`<a href="tel:${esc(f.op)}">تماس</a>`:''}</div><div class="price">${PL[f.ty]||''}${fmt(f.p)}</div><div class="meta">کمیسیون: ${fmt(f.cm||0)}</div>${f.bk?`<div class="meta" style="margin-top:6px">${f.pl?esc(f.pl)+'<br>':''}${f.ad?'آدرس دقیق: '+esc(f.ad)+'<br>':''}${f.vm?'بازدید: '+esc(f.vm)+'<br>':''}${f.cmt?'کمیسیون: '+esc(f.cmt)+'<br>':''}${f.nt?'یادداشت: '+esc(f.nt)+'<br>':''}🤖 ثبت‌شده از ربات ${f.src==='rent'?'رهن و اجاره':'فروش'} · کد ${esc(f.code)}</div>`:''}${nc(f)?`<div class="match">${N(nc(f))} مشتری مناسب دارید</div>`:''}${PHOTO_COUNTS[f.id]?`<div class="meta" style="margin-top:8px">🖼 ${N(PHOTO_COUNTS[f.id])} تصویر ثبت‌شده</div>`:''}${PHOTO_PREVIEWS[f.id]?.length?`<div style="display:flex;gap:7px;overflow-x:auto;margin:10px 0;padding:4px 0;align-items:center">${PHOTO_PREVIEWS[f.id].map(u=>`<img src="${u}" style="width:76px;height:64px;object-fit:cover;border-radius:8px;flex:0 0 auto;border:1px solid #bbb">`).join('')}<span class="meta" style="white-space:nowrap">${PHOTO_STATUS[f.id]||'پیش‌نمایش عکس‌ها'}</span></div>`:''}<div class="mv"><button class="btn ghost sm" onclick="clubAddFromSource('file','${f.id}')">افزودن به باشگاه</button>${f.bk?'':`<button class="btn sm" onclick="choosePhoto('${f.id}')">بارگذاری عکس</button>`}<button class="btn ghost sm" onclick="ad('${f.id}')">ارائه به مشتری</button>${f.bk?'':`<button class="btn ghost sm" onclick="editFile('${f.id}')">ویرایش</button><button class="btn ghost sm" onclick="del('f','${f.id}')">${S.cf==='f'+f.id?'تأیید حذف':'حذف'}</button>`}</div></div>`).join('')||'<p class="empty">فایلی ثبت نشده. اولین فایل را اضافه کنید.</p>'}</div>`},
+ const matches=f=>S.flt==='همه'||f.ty===S.flt||(S.flt==='خرید و فروش'&&(f.ty==='فروش'||f.ty==='خرید'))||(S.flt==='کلنگی'&&(String(f.k||'').includes('کلنگی')||String(f.t||'').includes('کلنگی')))||(S.flt==='فعال'&&f.st==='فعال');
+ let L=S.files.filter(matches);
+ if(FILE_QUERY){const q=FILE_QUERY.trim().toLocaleLowerCase();L=L.filter(f=>[f.t,f.a,f.ty,f.ow,f.op,f.code,f.nt,f.pl].join(' ').toLocaleLowerCase().includes(q))}
+ if(FILE_SORT==='low')L.sort((a,b)=>(+a.p||0)-(+b.p||0));else if(FILE_SORT==='high')L.sort((a,b)=>(+b.p||0)-(+a.p||0));
+ return `<section class="manager-files">
+ <div class="manager-file-head"><div class="manager-file-types">${['همه',...TY].map(c=>`<button class="chip ${S.flt===c?'on':''}" onclick="setF('${c}')">${c}</button>`).join('')}</div><button class="btn manager-add" onclick="addFile()">+ فایل جدید</button></div>
+ <div class="manager-sync"><button class="btn ghost sm" onclick="crmSync(true)">${CRM.busy?'در حال همگام‌سازی…':'همگام‌سازی با ربات‌ها'}</button><button class="btn ghost sm" onclick="crmKeyForm()">کلید اتصال</button><span class="meta">${esc(CRM.msg)}</span></div>
+ <div class="manager-tools"><label class="manager-search"><span aria-hidden="true">⌕</span><input type="search" value="${esc(FILE_QUERY)}" placeholder="جست‌وجوی عنوان، محله، مالک یا کد فایل" oninput="setManagerFileQuery(this.value)"></label><select aria-label="مرتب‌سازی فایل‌ها" onchange="setManagerFileSort(this.value)"><option value="new" ${FILE_SORT==='new'?'selected':''}>جدیدترین</option><option value="low" ${FILE_SORT==='low'?'selected':''}>ارزان‌ترین</option><option value="high" ${FILE_SORT==='high'?'selected':''}>گران‌ترین</option></select></div>
+ <div class="manager-file-count">فایل‌های املاک <span>${N(L.length)} فایل</span></div>
+ <div class="manager-file-list">${L.map((f,i)=>{const previews=Array.isArray(PHOTO_PREVIEWS[f.id])?PHOTO_PREVIEWS[f.id]:[];const photo=previews[0]||(Array.isArray(f.photoUrls)&&f.photoUrls[0])||(Array.isArray(f.photos)&&f.photos[0])||'';const fallback='icon-192.png';return `<article class="manager-file-card" data-file-id="${esc(f.id)}"><div class="manager-file-photo"><img src="${esc(photo||fallback)}" alt="تصویر ${esc(f.t)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">${PHOTO_COUNTS[f.id]?`<span>▧ ${N(PHOTO_COUNTS[f.id])}</span>`:''}</div><div class="manager-file-content"><div class="manager-file-kicker"><span class="badge ${f.ty==='فروش'?'':'r'}">${esc(f.ty||'—')}</span><span class="manager-state ${f.st==='فعال'?'is-active':''}">${esc(f.st||'—')}</span></div><h3>${esc(f.t||'بدون عنوان')}</h3><div class="manager-file-price">${PL[f.ty]||''}${fmt(f.p||0)}</div><div class="manager-file-location">⌖ ${esc(f.a||'—')} <span>· ${N(f.m||0)} متر · ${N(f.r||0)} خواب</span></div>
+ <div class="manager-file-private"><span>مالک: <b>${esc(f.ow||'—')}</b>${f.op?` · <a href="tel:${esc(f.op)}">تماس</a>`:''}</span><span>کمیسیون: <b>${fmt(f.cm||0)}</b></span></div>
+ ${f.bk?`<div class="manager-file-origin">${f.pl?esc(f.pl)+' · ':''}${f.ad?'آدرس دقیق: '+esc(f.ad)+' · ':''}${f.vm?'بازدید: '+esc(f.vm)+' · ':''}${f.nt?'یادداشت: '+esc(f.nt)+' · ':''}🤖 ربات ${f.src==='rent'?'رهن و اجاره':'فروش'} · کد ${esc(f.code||'—')}</div>`:''}
+ ${nc(f)?`<div class="match">${N(nc(f))} مشتری مناسب دارید</div>`:''}${previews.length>1?`<div class="manager-photo-strip">${previews.slice(0,5).map(u=>`<img src="${esc(u)}" alt="تصویر تکمیلی" loading="lazy">`).join('')}<span>${N(previews.length)} تصویر پیش‌نمایش</span></div>`:''}${PHOTO_STATUS[f.id]?`<div class="manager-photo-status">${esc(PHOTO_STATUS[f.id])}</div>`:''}
+ <div class="manager-public-status">${pubBadge(f)}</div><div class="manager-file-actions"><button class="btn ghost sm" onclick="pubToggle('${f.id}')">${isPub(f)?'عدم انتشار':'انتشار در اپ'}</button><button class="btn ghost sm" onclick="ovEdit('${f.id}')">تنظیم نمایش</button><button class="btn ghost sm" onclick="ad('${f.id}')">ارائه به مشتری</button>${f.bk?'':`<button class="btn ghost sm" onclick="choosePhoto('${f.id}')">تصاویر</button><button class="btn ghost sm" onclick="editFile('${f.id}')">ویرایش</button>`}<button class="btn ghost sm" onclick="clubAddFromSource('file','${f.id}')">افزودن به باشگاه</button>${f.bk?'':`<button class="btn danger sm" onclick="del('f','${f.id}')">${S.cf==='f'+f.id?'تأیید حذف':'حذف'}</button>`}</div>
+ </div></article>`}).join('')||'<p class="empty">فایلی با این مشخصات پیدا نشد.</p>'}</div>
+ </section>`},
 crm(){
  return `<div class="bar"><h2 style="margin:0">مسیر فروش</h2><button class="btn" onclick="addCus()">مشتری جدید</button></div>
  <div class="board">${STAGES.map((s,si)=>{const L=S.cus.map((c,i)=>({c,i})).filter(x=>x.c.s===si);
