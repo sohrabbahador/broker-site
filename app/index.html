@@ -92,6 +92,12 @@ textarea,
   border-radius:2px!important;
 }
 
+
+/* Compact file-type breakdown inside the active-files dashboard card */
+.stat-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ln)}
+.stat-breakdown span{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--mu);font-size:12px;line-height:1.5;white-space:nowrap}
+.stat-breakdown b{color:var(--tx);font-size:13px;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -797,8 +803,10 @@ const V={
 dash(){
  const e=!(S.files.length+S.cus.length+S.vis.length+S.deals.length),r=rl(),pc=Math.min(100,Math.round(r/S.goal*100)),d=due();
  const cnt=STAGES.map((_,i)=>S.cus.filter(c=>c.s===i).length),mx=Math.max(1,...cnt);
+ const activeFiles=S.files.filter(f=>f.st==='فعال');
+ const fileBreakdown={sale:activeFiles.filter(f=>f.ty==='فروش'||f.ty==='خرید').length,rent:activeFiles.filter(f=>f.ty==='رهن و اجاره').length,old:activeFiles.filter(f=>{const ov=f.bk&&S.ov?S.ov[f.bk]:null;return String((ov&&ov.k)||f.k||'').includes('کلنگی')||String(f.t||'').includes('کلنگی')}).length,barter:activeFiles.filter(f=>f.ty==='تهاتر').length};
  return (e?'<div class="card" style="margin-bottom:12px"><h3>خوش آمدید</h3><p class="meta">هنوز اطلاعاتی ثبت نشده. فایل یا مشتری اضافه کنید، یا اول با داده‌ی نمونه امتحان کنید.</p><button class="btn ghost sm" onclick="seed()">افزودن داده نمونه</button></div>':'')+
- `<div class="stats">${[[S.files.filter(f=>f.st==='فعال').length,'فایل فعال'],[S.cus.filter(c=>c.s<4).length,'مشتری در جریان'],[visToday().length,'بازدید امروز'],[r,'میلیون تومان درآمد ۳۰ روز']].map(x=>`<div class="card stat"><b>${N(x[0])}</b><span>${x[1]}</span></div>`).join('')}</div>
+ `<div class="stats"><div class="card stat"><b>${N(activeFiles.length)}</b><span>فایل فعال</span><div class="stat-breakdown"><span>خرید و فروش <b>${N(fileBreakdown.sale)}</b></span><span>رهن و اجاره <b>${N(fileBreakdown.rent)}</b></span><span>کلنگی <b>${N(fileBreakdown.old)}</b></span><span>تهاتری <b>${N(fileBreakdown.barter)}</b></span></div></div>${[[S.cus.filter(c=>c.s<4).length,'مشتری در جریان'],[visToday().length,'بازدید امروز'],[r,'میلیون تومان درآمد ۳۰ روز']].map(x=>`<div class="card stat"><b>${N(x[0])}</b><span>${x[1]}</span></div>`).join('')}</div>
  <div class="card" style="margin-bottom:12px"><h3>هدف ماهانه: ${fmt(S.goal)}</h3><div class="prog"><div style="width:${pc}%"></div></div><span class="meta">${P(pc)}٪ از هدف · پیش‌بینی پرونده‌های جاری: ${fmt(fc())}</span></div>
  <div class="two"><div class="card"><h3>نیاز به پیگیری</h3>${d.length?d.slice(0,5).map(c=>`<div class="vis"><div>${esc(c.n)}<div class="meta">${N(ago(c.lc))} روز از آخرین تماس · ${STAGES[c.s]}</div></div><a class="btn ghost sm" href="tel:${esc(c.p)}" onclick="touch('${c.id}')">تماس</a></div>`).join(''):'<p class="empty">همه‌ی مشتری‌ها به‌روز هستند.</p>'}</div>
  <div class="card"><h3>برنامه امروز</h3>${visList()}</div></div>
