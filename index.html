@@ -610,7 +610,8 @@ function siteSeenTimes(list){
  if(dirty)try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}
 }
 function mergeListingsData(){
- var all=saleListings.concat(rentListings,(D.f||[]).filter(function(f){return !/^(rent|sale)-/.test(String(f.id||''))}));
+ var hd=Array.isArray(D.hd)?D.hd.map(String):[];
+ var all=saleListings.concat(rentListings,(D.f||[]).filter(function(f){return !/^(rent|sale)-/.test(String(f.id||''))})).filter(function(f){return hd.indexOf(String(f.id))<0});
  all.forEach(function(f){f._ts=Number(f.ct||f.ts)||0});
  siteSeenTimes(all);
  D.f=all.sort(function(a,b){return b._ts-a._ts});
