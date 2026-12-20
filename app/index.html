@@ -162,6 +162,18 @@ nav button.on{color:#58b900!important;background:transparent!important}
 .manager-file-content{height:auto!important;min-height:104px!important;gap:4px!important;justify-content:flex-start!important}
 .manager-file-price{margin:2px 0!important}
 .match-btn{display:block;width:100%;border:0;font:inherit;cursor:pointer;text-align:right}
+
+.crm-head{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.crm-paths{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
+.crm-paths .btn{min-width:0;padding:10px 5px;font-size:clamp(11px,2.7vw,15px);white-space:nowrap;border-radius:10px}
+.crm-paths .btn.active{background:var(--pr);color:#f7f8f6;border:1px solid var(--pr)}
+.crm-paths .btn:not(.active){background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
+.crm-customer-date{font-size:11px;color:var(--mu);margin-top:3px}
+.crm-file-action{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px}
+.crm-file-action .btn{font-size:12px;padding:4px 9px}
+.crm-file-count{font-size:12px;color:var(--ok);font-weight:700}
+.crm-match-item{padding:9px 0;border-bottom:1px solid var(--ln)}
+.crm-match-item:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -417,6 +429,14 @@ function showMatches(id){const f=S.files.find(x=>x.id===id);if(!f)return;const c
 /* مناسب: در بودجه + محله‌ی هم‌خوان + (برای خرید) قیمت کمتر از نصف بودجه نباشد */
 const fits=(c,f)=>fitsLoose(c,f)&&(f.ty!=='فروش'||f.p>=c.b*0.5)&&areaOk(c,f);
 const nm=c=>S.files.filter(f=>fits(c,f)).length,nc=f=>S.cus.filter(c=>c.s<4&&fits(c,f)).length,nl=c=>S.files.filter(f=>fitsLoose(c,f)&&!fits(c,f)).length;
+const customerMatches=c=>S.files.filter(f=>fits(c,f));
+function customerDate(c){const ts=c.createdAt||(/^c\d{13}$/.test(c.id||'')?Number(String(c.id).slice(1)):0);if(!ts)return '—';try{return new Date(ts).toLocaleDateString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){return '—'}}
+function showCustomerFiles(id){
+ const c=S.cus.find(x=>x.id===id);if(!c)return;
+ const fs=customerMatches(c),d=$('#dlg');FM=null;
+ d.innerHTML=`<div id="fm"><h3>فایل‌های مناسب ${esc(c.n)}</h3><div class="meta" style="margin-bottom:8px">${N(fs.length)} فایل فعال مطابق بودجه و محله</div>${fs.length?fs.map(f=>`<div class="crm-match-item"><b>${esc(f.t||'فایل ملکی')}</b><div class="meta">${esc(f.ty||'')} · ${esc(f.a||'')} · ${f.m?N(f.m)+' متر · ':''}${esc(f.ty==='رهن و اجاره'?rentPriceText(f):fmt(f.p))}</div></div>`).join(''):'<p class="empty">در حال حاضر فایل فعالی مطابق شرایط این مشتری وجود ندارد.</p>'}<div class="row"><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div></div>`;
+ d.showModal();
+}
 const rl=()=>S.deals.filter(x=>ago(x.d)<30).reduce((a,x)=>a+x.cm,0);
 const fc=()=>{
  const pairs=[];
@@ -472,7 +492,7 @@ function note(id){const c=S.cus.find(x=>x.id===id);form('یادداشت: '+esc(c
 function addFile(){form('فایل جدید',[{k:'t',l:'عنوان فایل'},{k:'a',l:'محله'},{k:'ty',l:'نوع معامله',o:TY},{k:'p',l:'قیمت یا رهن (به میلیارد تومان)',y:'money',u:1000},{k:'m',l:'متراژ',y:'number'},{k:'r',l:'تعداد خواب',y:'number'},{k:'x',l:'امکانات (مثلاً پارکینگ، انباری)'},{k:'ow',l:'نام مالک'},{k:'op',l:'موبایل مالک',y:'tel'},{k:'cm',l:'کمیسیون مورد انتظار (به میلیون تومان)',y:'money',u:1}],
  v=>S.files.unshift({id:'f'+now(),ts:Date.now(),t:v.t,a:v.a,ty:v.ty,p:M(+v.p),m:+v.m,r:+v.r,f:'—',x:v.x,ow:v.ow,op:v.op,cm:M(+v.cm),st:'فعال'}))}
 function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر'},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
- v=>S.cus.unshift({id:'c'+now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]}))}
+ v=>S.cus.unshift({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]}))}
 const visCmp=(a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))||String(a.t||'').localeCompare(String(b.t||''));
 function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ (خالی یعنی امروز)',y:'date',v:todayStr(),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
  v=>{S.vis.push({t:v.t,dt:v.dt||todayStr(),c:v.c,f:v.f,d:false});S.vis.sort(visCmp)})}
@@ -949,9 +969,10 @@ files(){
 crm(){
  const rentPath=CRM_PATH==='رهن و اجاره';
  const customers=S.cus.map((c,i)=>({c,i})).filter(x=>rentPath?x.c.ty==='رهن و اجاره':x.c.ty!=='رهن و اجاره');
- return `<div class="bar" style="flex-wrap:wrap"><h2 style="margin:0">${rentPath?'مسیر رهن و اجاره':'مسیر فروش'}</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${rentPath?'ghost':''}" onclick="CRM_PATH='فروش';render()">مسیر فروش</button><button class="btn ${rentPath?'':'ghost'}" onclick="CRM_PATH='رهن و اجاره';render()">مسیر رهن و اجاره</button><button class="btn" onclick="addCus()">مشتری جدید</button></div></div>
+ return `<div class="crm-head"><h2 style="margin:0">${rentPath?'مسیر رهن و اجاره':'مسیر فروش'}</h2><div class="crm-paths"><button class="btn ${rentPath?'':'active'}" onclick="CRM_PATH='فروش';render()">مسیر فروش</button><button class="btn ${rentPath?'active':''}" onclick="CRM_PATH='رهن و اجاره';render()">مسیر رهن و اجاره</button><button class="btn" onclick="addCus()">مشتری جدید</button></div></div>
  <div class="board">${STAGES.map((s,si)=>{const L=customers.filter(x=>x.c.s===si);
- return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${esc(cusBudgetText(c))}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}${nl(c)?`<div class="meta">${N(nl(c))} فایل دیگر در بودجه (محله یا قیمت متفاوت)</div>`:''}<div class="mv"><button class="btn ghost sm" onclick="clubAddFromSource('customer','${c.id}')">افزودن به باشگاه</button><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`},
+ return `<section class="col"><h3>${s}<span class="meta">${N(L.length)}</span></h3>${L.map(({c,i})=>`<div class="card"><b>${esc(c.n)}</b><div class="crm-customer-date">تاریخ ثبت: ${customerDate(c)}</div><div class="meta">${esc(cusBudgetText(c))}<br>${esc(c.a)} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><br>${N(c.pr.length)} فایل ارائه‌شده · ${N(ago(c.lc))} روز از آخرین تماس</div>${c.nt?`<div class="meta" style="white-space:pre-wrap;margin-top:6px">📝 ${esc(c.nt)}</div>`:''}${nm(c)?`<div class="match">${N(nm(c))} فایل مناسب دارید</div>`:''}${nl(c)?`<div class="meta">${N(nl(c))} فایل دیگر در بودجه (محله یا قیمت متفاوت)</div>`:''}<div class="crm-file-action"><span class="crm-file-count">${N(nm(c))} فایل مناسب</span><button class="btn ghost sm" onclick="showCustomerFiles('${c.id}')">نمایش فایل‌های مناسب</button></div><div class="mv"><button class="btn ghost sm" onclick="clubAddFromSource('customer','${c.id}')">افزودن به باشگاه</button><button class="btn ghost sm" ${si===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${si===0?'disabled':''} onclick="mv(${i},-1)">قبلی</button><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'یادداشت'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')}</section>`}).join('')}</div>`
+},
 club(){
  return `<section id="club-home">
  <div class="club-home-head"><h2>باشگاه مشتریان</h2><div class="club-home-actions"><button class="btn ghost" onclick="clubImportOpen()">ورود گروهی مخاطبین</button><button class="btn" onclick="clubOpen()">ثبت مخاطب</button></div></div>
