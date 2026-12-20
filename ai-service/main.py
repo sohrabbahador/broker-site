@@ -1,13 +1,15 @@
 import json
 import os
 import re
+import time
+from collections import deque
 from contextlib import asynccontextmanager
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 
@@ -24,7 +26,42 @@ async def lifespan(_app: FastAPI):
         await _app.state.http.aclose()
 
 
-app = FastAPI(title="BROKER AMLAK Site AI", version="1.3.0", lifespan=lifespan)
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.getenv(name, "").strip())
+    except ValueError:
+        return default
+
+
+# سقف حجم بدنه درخواست (بایت). درخواست واقعی سایت چند ده کیلوبایت است.
+MAX_BODY_BYTES = _env_int("AI_MAX_BODY_BYTES", 400_000)
+
+
+class BodyLimitMiddleware:
+    """درخواست‌های POST با بدنه‌ی خیلی بزرگ را پیش از خوانده شدن رد می‌کند."""
+
+    def __init__(self, app, max_bytes: int):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("method") == "POST" and self.max_bytes > 0:
+            for key, value in scope.get("headers") or []:
+                if key == b"content-length":
+                    try:
+                        too_big = int(value) > self.max_bytes
+                    except ValueError:
+                        too_big = True
+                    if too_big:
+                        response = JSONResponse({"detail": "حجم درخواست بیش از حد مجاز است."}, status_code=413)
+                        await response(scope, receive, send)
+                        return
+                    break
+        await self.app(scope, receive, send)
+
+
+app = FastAPI(title="BROKER AMLAK Site AI", version="1.4.0", lifespan=lifespan)
+app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://broker-amlak.ir", "https://www.broker-amlak.ir"],
@@ -35,6 +72,71 @@ app.add_middleware(
 
 # Use the Gemini 3 model that was confirmed working by the live API test.
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash").strip()
+
+# ---------------- محدودیت تعداد پرسش (فقط پرسش‌هایی که به Gemini می‌رسند) ----------------
+# پاسخ‌های فوری «چند فایل / لیست فایل‌ها» بدون Gemini داده می‌شوند و شمرده نمی‌شوند.
+# مقدار صفر یا منفی = همان محدودیت خاموش.
+RATE_PER_MINUTE = _env_int("AI_RATE_PER_MINUTE", 6)        # هر آی‌پی، در یک دقیقه
+RATE_PER_HOUR = _env_int("AI_RATE_PER_HOUR", 60)           # هر آی‌پی، در یک ساعت
+GLOBAL_PER_MINUTE = _env_int("AI_GLOBAL_PER_MINUTE", 30)   # کل سرویس، در یک دقیقه
+GLOBAL_PER_DAY = _env_int("AI_GLOBAL_PER_DAY", 1000)       # کل سرویس، در ۲۴ ساعت (سهمیه Gemini را حفظ می‌کند)
+
+_IP_HITS: dict[str, deque] = {}
+_GLOBAL_HITS: deque = deque()
+
+
+def client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    first = forwarded.split(",")[0].strip() if forwarded else ""
+    if first:
+        return first[:64]
+    return request.client.host if request.client else "unknown"
+
+
+def _too_many(detail: str, retry_after: int) -> HTTPException:
+    return HTTPException(status_code=429, detail=detail, headers={"Retry-After": str(retry_after)})
+
+
+def check_rate_limit(ip: str) -> None:
+    """اگر سقف پر شده باشد خطای 429 می‌دهد؛ وگرنه این پرسش را ثبت می‌کند."""
+    now = time.monotonic()
+
+    while _GLOBAL_HITS and now - _GLOBAL_HITS[0] > 86400:
+        _GLOBAL_HITS.popleft()
+    if GLOBAL_PER_DAY > 0 and len(_GLOBAL_HITS) >= GLOBAL_PER_DAY:
+        raise _too_many("سقف پرسش‌های امروز دستیار پر شده است؛ لطفاً فردا دوباره تلاش کنید.", 3600)
+    if GLOBAL_PER_MINUTE > 0:
+        in_last_minute = 0
+        for stamp in reversed(_GLOBAL_HITS):
+            if now - stamp > 60:
+                break
+            in_last_minute += 1
+        if in_last_minute >= GLOBAL_PER_MINUTE:
+            raise _too_many("دستیار اکنون شلوغ است؛ لطفاً چند لحظه بعد دوباره تلاش کنید.", 30)
+
+    hits = _IP_HITS.get(ip)
+    if hits is None:
+        hits = _IP_HITS[ip] = deque()
+    while hits and now - hits[0] > 3600:
+        hits.popleft()
+    if RATE_PER_HOUR > 0 and len(hits) >= RATE_PER_HOUR:
+        raise _too_many("تعداد پرسش‌ها زیاد است؛ لطفاً کمی بعد دوباره تلاش کنید.", 600)
+    if RATE_PER_MINUTE > 0:
+        in_last_minute = 0
+        for stamp in reversed(hits):
+            if now - stamp > 60:
+                break
+            in_last_minute += 1
+        if in_last_minute >= RATE_PER_MINUTE:
+            raise _too_many("تعداد پرسش‌ها زیاد است؛ لطفاً یک دقیقه بعد دوباره تلاش کنید.", 60)
+
+    hits.append(now)
+    _GLOBAL_HITS.append(now)
+
+    # جلوگیری از رشد بی‌نهایت حافظه: آی‌پی‌های قدیمی پاک می‌شوند.
+    if len(_IP_HITS) > 2000:
+        for key in [k for k, v in _IP_HITS.items() if not v or now - v[-1] > 3600]:
+            _IP_HITS.pop(key, None)
 
 
 class ChatRequest(BaseModel):
@@ -132,22 +234,37 @@ GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
 NDJSON_HEADERS = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
 
 
+MAX_FIELD_CHARS = 300        # حداکثر طول هر مقدار متنی یک فایل
+MAX_LISTINGS_CHARS = 60000   # سقف طول کل فهرست فایل‌ها در پرامپت
+
+
+def _clean_value(value: Any) -> Any:
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    return str(value)[:MAX_FIELD_CHARS]
+
+
 def clean_listings(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
     # Keep only fields that actually exist in the site's embedded property records.
     safe = []
     for item in raw[:100]:
         if isinstance(item, dict):
-            safe.append({key: item.get(key) for key in ("id", "t", "a", "ty", "cat", "p", "priceLabel", "m", "r", "f", "x") if key in item})
+            safe.append({key: _clean_value(item.get(key)) for key in ("id", "t", "a", "ty", "cat", "p", "priceLabel", "m", "r", "f", "x") if key in item})
     return safe
 
 
 def compact_listings(listings: list[dict[str, Any]]) -> str:
     # Shorter prompt = faster first token. Empty values and the internal id are not needed by the model.
     rows = []
+    total = 2
     for item in listings:
         row = {k: v for k, v in item.items() if k != "id" and v not in (None, "", "—")}
-        rows.append(row)
-    return json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+        piece = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+        total += len(piece) + 1
+        if total > MAX_LISTINGS_CHARS:
+            break
+        rows.append(piece)
+    return "[" + ",".join(rows) + "]"
 
 
 def build_payload(body: ChatRequest, listings: list[dict[str, Any]]) -> dict[str, Any]:
@@ -272,7 +389,7 @@ def health_check():
 
 
 @app.post("/chat/stream")
-async def chat_stream(body: ChatRequest):
+async def chat_stream(body: ChatRequest, request: Request):
     safe_listings = clean_listings(body.listings)
 
     # Inventory count/list questions are deterministic and return immediately, without Gemini latency.
@@ -282,18 +399,20 @@ async def chat_stream(body: ChatRequest):
             one_shot(fast_answer["answer"], fast_answer["model"]), media_type="application/x-ndjson", headers=NDJSON_HEADERS
         )
 
+    check_rate_limit(client_ip(request))
     response = await open_gemini(app.state.http, build_payload(body, safe_listings), stream=True)
     return StreamingResponse(relay_stream(response), media_type="application/x-ndjson", headers=NDJSON_HEADERS)
 
 
 @app.post("/chat")
-async def chat(body: ChatRequest):
+async def chat(body: ChatRequest, request: Request):
     safe_listings = clean_listings(body.listings)
 
     fast_answer = fast_inventory_answer(body.message, safe_listings)
     if fast_answer is not None:
         return fast_answer
 
+    check_rate_limit(client_ip(request))
     response = await open_gemini(app.state.http, build_payload(body, safe_listings), stream=False)
     try:
         answer = answer_text(response.json()).strip()
