@@ -215,7 +215,9 @@ nav button.on{color:#58b900!important;background:transparent!important}
 #crm-page .crm-customer-match small{font-size:12px;color:var(--mu)}
 #crm-page .crm-customer-actions{display:flex;align-items:center;gap:5px}
 #crm-page .crm-customer-actions .btn{min-height:32px;padding:5px 8px;font-size:11px;border-radius:4px}
-#crm-page .crm-customer-actions .crm-detail-toggle{min-width:32px;font-size:17px}
+#crm-page .crm-customer-actions .crm-detail-toggle{min-width:27px;min-height:27px;width:27px;height:27px;padding:0;font-size:13px;line-height:1;border-radius:4px}
+#crm-page .crm-match-count{appearance:none;border:0;background:transparent;padding:2px 0;color:var(--ok);font:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}
+#crm-page .crm-match-count:active{opacity:.72}
 #crm-page .crm-customer-details{display:none;border-top:1px solid var(--ln);background:#f1f4f0;padding:10px 12px}
 #crm-page .crm-customer-card.open .crm-customer-details{display:block}
 #crm-page .crm-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
@@ -235,7 +237,7 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-customer-identity{grid-column:1;grid-row:1;min-width:0}
  #crm-page .crm-customer-name-line{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
  #crm-page .crm-customer-name{font-size:14px;line-height:1.45}
- #crm-page .crm-customer-phone{font-size:13px;line-height:1.45;color:var(--pr);font-weight:700;text-decoration:none;white-space:nowrap}
+ #crm-page .crm-customer-phone{font-size:13px;line-height:1.45;color:#1976d2!important;font-weight:700;text-decoration:none;white-space:nowrap}
  #crm-page .crm-customer-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
  #crm-page .crm-customer-date{font-size:12px;margin:0}
  #crm-page .crm-stage-pill{margin:0;padding:1px 6px;font-size:12px}
@@ -248,7 +250,7 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-customer-actions{grid-column:2;grid-row:3;flex-direction:column;align-self:center}
  #crm-page .crm-detail-grid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:14px}#crm-page .crm-customer-phone{font-size:12px}#crm-page .crm-customer-match b{font-size:14px}}
+@media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:14px}#crm-page .crm-customer-phone{font-size:12px;color:#1976d2!important}#crm-page .crm-customer-match b{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1070,7 +1072,7 @@ crm(){
     <div class="crm-customer-identity"><div class="crm-customer-name-line"><div class="crm-customer-name">${esc(c.n||'بدون نام')}</div>${c.p?`<a class="crm-customer-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a>`:''}</div><div class="crm-customer-meta"><span class="crm-customer-date">ثبت: ${customerDate(c)}</span><span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span></div></div>
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area">${esc(c.a||'محله ثبت نشده')}<br>${N((c.pr||[]).length)} فایل ارائه‌شده</div>
-    <div class="crm-customer-match"><b>${N(matches)} فایل مناسب</b><small>${matches?'منطبق با شرایط':'نیازمند بررسی'}</small><button class="btn ghost sm" onclick="showCustomerFiles('${c.id}')">نمایش فایل‌ها</button></div>
+    <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
     <div class="crm-customer-actions"><button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
