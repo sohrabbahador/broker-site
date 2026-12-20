@@ -240,6 +240,47 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-detail-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:13px}#crm-page .crm-customer-match b{font-size:14px}}
+
+/* BROKER AMLAK - compact customer cards: preserve all information and actions */
+@media(max-width:650px){
+ #crm-page .crm-customer-list{gap:6px}
+ #crm-page .crm-customer-card{border-radius:4px}
+ #crm-page .crm-customer-summary{
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto;
+  gap:5px 9px;
+  align-items:center;
+  padding:8px 10px;
+ }
+ #crm-page .crm-customer-identity{grid-column:1;grid-row:1;align-self:center}
+ #crm-page .crm-customer-match{
+  grid-column:2;grid-row:1;
+  align-items:flex-end;justify-self:end;
+  gap:2px;
+ }
+ #crm-page .crm-customer-match b{font-size:15px;line-height:1.45}
+ #crm-page .crm-customer-match small{font-size:12px;line-height:1.4}
+ #crm-page .crm-customer-match .btn{min-height:34px;padding:5px 10px;font-size:13px!important}
+ #crm-page .crm-customer-criteria{
+  grid-column:1/-1;grid-row:2;
+  font-size:14px;line-height:1.55;
+  overflow-wrap:anywhere;
+ }
+ #crm-page .crm-customer-area{
+  grid-column:1;grid-row:3;
+  font-size:13px;line-height:1.5;
+  overflow-wrap:anywhere;
+ }
+ #crm-page .crm-customer-actions{
+  grid-column:2;grid-row:3;
+  flex-direction:row;align-self:end;justify-self:end;
+ }
+ #crm-page .crm-customer-actions .crm-detail-toggle{min-width:36px;min-height:36px}
+ #crm-page .crm-customer-details{padding:9px 10px}
+ #crm-page .crm-detail-grid{gap:6px}
+ #crm-page .crm-detail-actions{gap:6px}
+}
+
 </style>
 </head>
 <body>
