@@ -231,56 +231,24 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-paths{gap:5px}#crm-page .crm-paths .btn{font-size:11px!important;padding:5px 4px!important}
  #crm-page .crm-stats{gap:5px}#crm-page .crm-stat{padding:7px 4px}#crm-page .crm-stat b{font-size:19px}#crm-page .crm-stat span{font-size:11px}
  #crm-page .crm-tools{grid-template-columns:1fr 1fr}#crm-page .crm-tools input{grid-column:1/-1}
- #crm-page .crm-customer-summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 9px;padding:10px}
- #crm-page .crm-customer-identity{grid-column:1;grid-row:1}
- #crm-page .crm-customer-criteria{grid-column:1;grid-row:2}
- #crm-page .crm-customer-area{grid-column:1;grid-row:3}
- #crm-page .crm-customer-match{grid-column:2;grid-row:1;align-items:flex-end}
- #crm-page .crm-customer-actions{grid-column:2;grid-row:2/span 2;flex-direction:column;align-self:center}
+ #crm-page .crm-customer-summary{grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;padding:8px 10px}
+ #crm-page .crm-customer-identity{grid-column:1;grid-row:1;min-width:0}
+ #crm-page .crm-customer-name-line{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+ #crm-page .crm-customer-name{font-size:14px;line-height:1.45}
+ #crm-page .crm-customer-phone{font-size:13px;line-height:1.45;color:var(--pr);font-weight:700;text-decoration:none;white-space:nowrap}
+ #crm-page .crm-customer-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
+ #crm-page .crm-customer-date{font-size:12px;margin:0}
+ #crm-page .crm-stage-pill{margin:0;padding:1px 6px;font-size:12px}
+ #crm-page .crm-customer-criteria{grid-column:1/-1;grid-row:2;font-size:14px;line-height:1.55}
+ #crm-page .crm-customer-area{grid-column:1;grid-row:3;font-size:13px;line-height:1.5}
+ #crm-page .crm-customer-match{grid-column:2;grid-row:1/span 2;align-items:flex-end;gap:3px}
+ #crm-page .crm-customer-match b{font-size:15px}
+ #crm-page .crm-customer-match small{font-size:12px}
+ #crm-page .crm-customer-match .btn{min-height:34px;padding:5px 8px;font-size:12px}
+ #crm-page .crm-customer-actions{grid-column:2;grid-row:3;flex-direction:column;align-self:center}
  #crm-page .crm-detail-grid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:13px}#crm-page .crm-customer-match b{font-size:14px}}
-
-/* BROKER AMLAK - compact customer cards: preserve all information and actions */
-@media(max-width:650px){
- #crm-page .crm-customer-list{gap:6px}
- #crm-page .crm-customer-card{border-radius:4px}
- #crm-page .crm-customer-summary{
-  grid-template-columns:minmax(0,1fr) auto;
-  grid-template-rows:auto auto auto;
-  gap:5px 9px;
-  align-items:center;
-  padding:8px 10px;
- }
- #crm-page .crm-customer-identity{grid-column:1;grid-row:1;align-self:center}
- #crm-page .crm-customer-match{
-  grid-column:2;grid-row:1;
-  align-items:flex-end;justify-self:end;
-  gap:2px;
- }
- #crm-page .crm-customer-match b{font-size:15px;line-height:1.45}
- #crm-page .crm-customer-match small{font-size:12px;line-height:1.4}
- #crm-page .crm-customer-match .btn{min-height:34px;padding:5px 10px;font-size:13px!important}
- #crm-page .crm-customer-criteria{
-  grid-column:1/-1;grid-row:2;
-  font-size:14px;line-height:1.55;
-  overflow-wrap:anywhere;
- }
- #crm-page .crm-customer-area{
-  grid-column:1;grid-row:3;
-  font-size:13px;line-height:1.5;
-  overflow-wrap:anywhere;
- }
- #crm-page .crm-customer-actions{
-  grid-column:2;grid-row:3;
-  flex-direction:row;align-self:end;justify-self:end;
- }
- #crm-page .crm-customer-actions .crm-detail-toggle{min-width:36px;min-height:36px}
- #crm-page .crm-customer-details{padding:9px 10px}
- #crm-page .crm-detail-grid{gap:6px}
- #crm-page .crm-detail-actions{gap:6px}
-}
-
+@media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:14px}#crm-page .crm-customer-phone{font-size:12px}#crm-page .crm-customer-match b{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1099,7 +1067,7 @@ crm(){
   const lastContact=c.lc?new Date(c.lc).toLocaleDateString('fa-IR')+' · '+N(ago(c.lc))+' روز قبل':'ثبت نشده';
   return `<article class="crm-customer-card" data-customer-id="${esc(c.id)}" data-stage="${Number(c.s)||0}" data-date="${ts}" data-matches="${matches}" data-name="${esc(c.n||'')}" data-search="${esc(search)}">
    <div class="crm-customer-summary">
-    <div class="crm-customer-identity"><div class="crm-customer-name">${esc(c.n||'بدون نام')}</div><div class="crm-customer-date">ثبت: ${customerDate(c)}</div><span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span></div>
+    <div class="crm-customer-identity"><div class="crm-customer-name-line"><div class="crm-customer-name">${esc(c.n||'بدون نام')}</div>${c.p?`<a class="crm-customer-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a>`:''}</div><div class="crm-customer-meta"><span class="crm-customer-date">ثبت: ${customerDate(c)}</span><span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span></div></div>
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area">${esc(c.a||'محله ثبت نشده')}<br>${N((c.pr||[]).length)} فایل ارائه‌شده</div>
     <div class="crm-customer-match"><b>${N(matches)} فایل مناسب</b><small>${matches?'منطبق با شرایط':'نیازمند بررسی'}</small><button class="btn ghost sm" onclick="showCustomerFiles('${c.id}')">نمایش فایل‌ها</button></div>
