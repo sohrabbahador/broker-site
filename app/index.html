@@ -233,25 +233,27 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-paths{gap:5px}#crm-page .crm-paths .btn{font-size:11px!important;padding:5px 4px!important}
  #crm-page .crm-stats{gap:5px}#crm-page .crm-stat{padding:7px 4px}#crm-page .crm-stat b{font-size:19px}#crm-page .crm-stat span{font-size:11px}
  #crm-page .crm-tools{grid-template-columns:1fr 1fr}#crm-page .crm-tools input{grid-column:1/-1}
- #crm-page .crm-customer-summary{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:7px 9px}
- #crm-page .crm-customer-identity{grid-column:1;grid-row:1;min-width:0}
- #crm-page .crm-customer-name-line{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
- #crm-page .crm-customer-name{font-size:14px;line-height:1.45}
- #crm-page .crm-customer-phone{font-size:13px;line-height:1.45;color:#1976d2!important;font-weight:700;text-decoration:none;white-space:nowrap}
- #crm-page .crm-customer-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
- #crm-page .crm-customer-date{font-size:12px;margin:0}
- #crm-page .crm-stage-pill{margin:0;padding:1px 6px;font-size:12px}
- #crm-page .crm-customer-criteria{grid-column:1/-1;grid-row:2;font-size:14px;line-height:1.4}
- #crm-page .crm-customer-area{grid-column:1;grid-row:3;display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:0;font-size:13px;line-height:1.35}
+ /* چیدمان موبایل مشتریان: هر ردیف جای مشخص دارد و هیچ ستونی روی ستون دیگر نمی‌افتد */
+ #crm-page .crm-customer-summary{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto;gap:3px 8px;padding:7px 9px}
+ #crm-page .crm-customer-identity{grid-column:1;grid-row:1 / span 2;min-width:0;display:grid;grid-template-rows:auto auto;align-content:center;gap:2px}
+ #crm-page .crm-customer-name-line{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:nowrap;white-space:nowrap}
+ #crm-page .crm-customer-name{font-size:14px;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #crm-page .crm-customer-phone{font-size:13px;line-height:1.4;color:#1976d2!important;font-weight:700;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+ #crm-page .crm-customer-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;min-width:0}
+ #crm-page .crm-customer-date{font-size:12px;margin:0;line-height:1.4}
+ #crm-page .crm-stage-pill{margin:0;padding:1px 6px;font-size:12px;line-height:1.5}
+ #crm-page .crm-customer-criteria{grid-column:1/-1;grid-row:3;font-size:14px;line-height:1.45;padding-top:1px}
+ #crm-page .crm-customer-area{grid-column:1;grid-row:4;display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:0;font-size:13px;line-height:1.4;min-width:0}
  #crm-page .crm-customer-presented{white-space:nowrap;color:var(--mu)}
- #crm-page .crm-customer-match{grid-column:2;grid-row:1/span 2;align-items:flex-end;gap:3px}
- #crm-page .crm-customer-match b{font-size:15px}
+ #crm-page .crm-customer-match{grid-column:2;grid-row:1;align-items:flex-end;justify-content:center;gap:0;min-width:0}
+ #crm-page .crm-match-count{font-size:14px;line-height:1.4;white-space:nowrap}
+ #crm-page .crm-customer-match b{font-size:14px}
  #crm-page .crm-customer-match small{font-size:12px}
- #crm-page .crm-customer-match .btn{min-height:34px;padding:5px 8px;font-size:12px}
- #crm-page .crm-customer-actions{grid-column:2;grid-row:3;flex-direction:column;align-self:center}
+ #crm-page .crm-customer-match .btn{min-height:30px;padding:4px 7px;font-size:12px}
+ #crm-page .crm-customer-actions{grid-column:2;grid-row:4;flex-direction:column;align-self:center;justify-self:end}
  #crm-page .crm-detail-grid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:14px}#crm-page .crm-customer-phone{font-size:12px;color:#1976d2!important}#crm-page .crm-customer-match b{font-size:14px}}
+@media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:14px}#crm-page .crm-customer-phone{font-size:12px;color:#1976d2!important}#crm-page .crm-customer-match b{font-size:14px}#crm-page .crm-match-count{font-size:13px}}
 </style>
 </head>
 <body>
