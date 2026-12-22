@@ -254,6 +254,11 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-detail-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:14px}#crm-page .crm-customer-phone{font-size:12px;color:#1976d2!important}#crm-page .crm-customer-match b{font-size:14px}#crm-page .crm-match-count{font-size:13px}}
+
+/* تیک اولویت + هشدار فایل جدید مناسب */
+.pri-chk{flex:0 0 auto;border:0;background:transparent;padding:0 2px;margin:0;font-size:19px;line-height:1;cursor:pointer;min-width:24px;min-height:24px;color:inherit;font-family:inherit}
+.manager-file-content h3 .pri-chk{display:inline-block;vertical-align:middle;margin:0 0 0 5px}
+.crm-newmatch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:9px 11px;background:#eef9d6;border:1px solid #c9e58f;border-radius:3px;font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
@@ -599,9 +604,46 @@ const fitsLoose=(c,f)=>{
 };
 const cusBudgetText=c=>`${c.ty==='فروش'?'خرید':c.ty} · تا ${fmt(c.b)}${c.ty==='رهن و اجاره'?(c.mr>0?' · اجاره تا '+fmt(c.mr):(c.mr===0?' · رهن کامل':'')):''}`;
 function showMatches(id){const f=S.files.find(x=>x.id===id);if(!f)return;const cs=S.cus.filter(c=>c.s<4&&fits(c,f)),d=$('#dlg');FM=null;
- d.innerHTML=`<div id="fm"><h3>مشتریان مناسب این فایل</h3><div class="meta" style="margin-bottom:8px">${esc(f.t||'')}</div>${cs.length?cs.map(c=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${esc(cusBudgetText(c))}<br>${esc(c.a||'')} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a></div></div>`).join(''):'<p class="empty">مشتری مناسبی پیدا نشد.</p>'}<div class="row"><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div></div>`;d.showModal()}
+ d.innerHTML=`<div id="fm"><h3>مشتریان مناسب این فایل</h3><div class="meta" style="margin-bottom:8px">${esc(f.t||'')}</div>${cs.length?cs.map(c=>`<div class="card"><b>${esc(c.n)}</b><div class="meta">${esc(cusBudgetText(c))}${cusCritText(c)?' · '+esc(cusCritText(c)):''}<br>${esc(c.a||'')} · <a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a></div></div>`).join(''):'<p class="empty">مشتری مناسبی پیدا نشد.</p>'}<div class="row"><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div></div>`;d.showModal()}
 /* مناسب: در بودجه + محله‌ی هم‌خوان + (برای خرید) قیمت کمتر از نصف بودجه نباشد */
-const fits=(c,f)=>fitsLoose(c,f)&&(CUS_KIND(c)!=='buy'||fileAmount(f,'buy')>=Number(c.b||0)*0.5)&&areaOk(c,f);
+/* ===== معیارهای دقیق‌تر مشتری: تعداد خواب، حداقل متراژ، حداقل سال ساخت (همه اختیاری؛ خالی = بدون محدودیت) ===== */
+const BR_OPTS=['فرقی ندارد','۱ خواب','۲ خواب','۳ خواب','۴ خواب یا بیشتر'];
+const brLabel=n=>BR_OPTS[Math.max(0,Math.min(4,Number(n)||0))];
+const brFromLabel=v=>Math.max(0,BR_OPTS.indexOf(v));
+const faDigits=s=>String(s==null?'':s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+/* سال شمسی چهاررقمی؛ دورقمی ۳۰ تا ۹۹ (مثلاً ۹۵) به ۱۳۹۵ و سال میلادی به شمسی تبدیل می‌شود؛ نامعتبر = ۰ */
+const normYear=v=>{let y=parseInt(faDigits(v),10);if(!(y>0))return 0;if(y<100){if(y<30)return 0;y+=1300}else if(y>=1900&&y<=2100)y-=621;return y>=1300&&y<=1500?y:0};
+/* سال ساخت فایل: ابتدا فیلد ثبت‌شده، وگرنه از متن «سال ساخت ...» در امکانات/متن آگهی/یادداشت فایل */
+const fileYear=f=>{
+ if(!f)return 0;const own=normYear(f.y);if(own)return own;
+ const txt=faDigits([f.x,f.ad,f.nt,f.t].join(' \n ')),m=/سال\s*ساخت\s*[:：\-–]?\s*(\d{2,4})/.exec(txt)||/ساخت\s*[:：\-–]?\s*(\d{4})/.exec(txt);
+ return m?normYear(m[1]):0;
+};
+function critMiss(c,f){
+ const miss=[],br=Number(c.br)||0,ma=Number(c.ma)||0,my=Number(c.my)||0;
+ if(br>0){const r=Math.floor(Number(f.r)||0);if(r<=0)miss.push('تعداد خواب فایل ثبت نشده');else if(br>=4?r<4:r!==br)miss.push(P(r)+' خواب (مشتری: '+brLabel(br)+')')}
+ if(ma>0){const m=Number(f.m)||0;if(m<=0)miss.push('متراژ فایل ثبت نشده');else if(m<ma)miss.push('متراژ '+P(m)+' (حداقل '+P(ma)+')')}
+ if(my>0){const y=fileYear(f);if(!y)miss.push('سال ساخت فایل ثبت نشده');else if(y<my)miss.push('سال ساخت '+P(y)+' (حداقل '+P(my)+')')}
+ return miss;
+}
+const cusCritText=c=>{const a=[];if(Number(c.br)>0)a.push(brLabel(c.br));if(Number(c.ma)>0)a.push('حداقل '+P(c.ma)+' متر');if(Number(c.my)>0)a.push('ساخت '+P(c.my)+' به بعد');return a.join(' · ')};
+const cusAreas=c=>String(c.a||'').split(/[،,;؛\/\n]+/).map(s=>s.trim()).filter(Boolean);
+/* دلیل مناسب‌نبودن (برای بخش «در بودجه ولی…») */
+function whyNot(c,f){
+ const why=[];
+ if(CUS_KIND(c)==='buy'&&fileAmount(f,'buy')<Number(c.b||0)*0.5)why.push('قیمت کمتر از نصف بودجه');
+ if(!areaOk(c,f))why.push('محله متفاوت');
+ return why.concat(critMiss(c,f));
+}
+/* دلیل‌های مثبت (برای فهرست دقیق) */
+function okTags(c,f){
+ const t=[];
+ if(Number(c.br)>0)t.push('✓ '+P(Math.floor(Number(f.r)||0))+' خواب');
+ if(Number(c.ma)>0)t.push('✓ '+P(Number(f.m)||0)+' متر');
+ if(Number(c.my)>0)t.push('✓ ساخت '+P(fileYear(f)));
+ return t;
+}
+const fits=(c,f)=>fitsLoose(c,f)&&(CUS_KIND(c)!=='buy'||fileAmount(f,'buy')>=Number(c.b||0)*0.5)&&areaOk(c,f)&&critMiss(c,f).length===0;
 /* تطبیق مستقل کارت مشتری: فایل‌های فعال با نوع معامله، سقف بودجه و محله‌ی مشتری سنجیده می‌شوند. */
 const crmFileActive=f=>{const st=normTxt(f.st||f.status||f.state||'');return !st||['فعال','موجود','active','available','منتشرشده','انتشار'].includes(st)};
 const crmType=v=>{v=normTxt(v);if(['خرید','فروش','خرید و فروش','خریدوفروش'].includes(v))return 'فروش';if(['اجاره','رهن','رهن و اجاره','رهن‌واجاره'].includes(v))return 'رهن و اجاره';if(v.includes('تهاتر'))return 'تهاتر';return v};
@@ -610,14 +652,14 @@ const customerMatches=c=>{const k=CUS_KIND(c);return S.files.filter(f=>fits(c,f)
 const nm=c=>customerMatches(c).length,nc=f=>S.cus.filter(c=>c.s<4&&fits(c,f)).length,nl=c=>S.files.filter(f=>fitsLoose(c,f)&&!fits(c,f)).length;
 function customerDate(c){const ts=c.createdAt||(/^c\d{13}$/.test(c.id||'')?Number(String(c.id).slice(1)):0);if(!ts)return '—';try{return new Date(ts).toLocaleDateString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){return '—'}}
 const rentPriceText=f=>{const a=rentAmounts(f);return a.d>0?'رهن '+fmt(a.d)+(a.m>0?' · اجاره '+fmt(a.m):''):fmt(Number(f.p||f.price||0))};
-function crmMatchItem(c,f){
- const priceText=f.ty==='رهن و اجاره'?rentPriceText(f):fmt(Number(f.p||f.price||0)),shown=(c.pr||[]).indexOf(f.id)>-1;
- return `<div class="crm-match-item"><b>${esc(f.t||'فایل ملکی')}</b>${shown?' <span class="badge">ارائه‌شده</span>':''}<div class="meta">${esc(f.ty||'')} · ${esc(f.a||'محله ثبت نشده')} · ${f.m?N(f.m)+' متر · ':''}${esc(priceText)}</div>${f.code?`<div class="meta">کد فایل: ${esc(f.code)}</div>`:''}</div>`;
+function crmMatchItem(c,f,why){
+ const priceText=f.ty==='رهن و اجاره'?rentPriceText(f):fmt(Number(f.p||f.price||0)),shown=(c.pr||[]).indexOf(f.id)>-1,tags=why?[]:okTags(c,f);
+ return `<div class="crm-match-item"><b>${esc(f.t||'فایل ملکی')}</b>${shown?' <span class="badge">ارائه‌شده</span>':''}<div class="meta">${esc(f.ty||'')} · ${esc(f.a||'محله ثبت نشده')} · ${f.m?N(f.m)+' متر · ':''}${esc(priceText)}</div>${tags.length?`<div class="meta" style="color:#2e7d4f">${esc(tags.join(' · '))}</div>`:''}${why&&why.length?`<div class="meta" style="color:#b65c61">${esc(why.join(' · '))}</div>`:''}${f.code?`<div class="meta">کد فایل: ${esc(f.code)}</div>`:''}</div>`;
 }
 function showCustomerFiles(id){
  const c=S.cus.find(x=>x.id===id);if(!c)return;
  const fs=customerMatches(c),nearAll=S.files.filter(f=>fitsLoose(c,f)&&!fits(c,f)),near=nearAll.slice(0,8),d=$('#dlg');FM=null;
- d.innerHTML=`<div id="fm"><h3>فایل‌های مناسب ${esc(c.n)}</h3><div class="meta" style="margin-bottom:6px">${esc(cusBudgetText(c))}${c.a?' · '+esc(c.a):''}</div><div class="crm-match-summary">${N(fs.length)} فایل فعال مطابق نوع معامله، بودجه و محله‌ی ثبت‌شده‌ی مشتری</div>${fs.length?fs.map(f=>crmMatchItem(c,f)).join(''):'<div class="crm-match-empty">در حال حاضر فایل فعالی مطابق هم‌زمان با نوع معامله، بودجه و محله‌ی این مشتری وجود ندارد.<br>برای مشاهده‌ی نتیجه‌ی دقیق‌تر، نوع معامله، سقف بودجه و محله‌ی مشتری را بررسی کنید.</div>'}${near.length?`<div class="crm-match-summary" style="margin-top:12px">در بودجه، ولی محله یا محدوده‌ی قیمتی متفاوت (${N(nearAll.length)} مورد)</div>${near.map(f=>crmMatchItem(c,f)).join('')}${nearAll.length>near.length?`<div class="meta">و ${N(nearAll.length-near.length)} مورد دیگر</div>`:''}`:''}<div class="row"><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div></div>`;
+ d.innerHTML=`<div id="fm"><h3>فایل‌های مناسب ${esc(c.n)}</h3><div class="meta" style="margin-bottom:6px">${esc(cusBudgetText(c))}${c.a?' · '+esc(c.a):''}${cusCritText(c)?' · '+esc(cusCritText(c)):''}</div><div class="crm-match-summary">${N(fs.length)} فایل فعال مطابق نوع معامله، بودجه، محله و معیارهای ثبت‌شده‌ی مشتری</div>${fs.length?fs.map(f=>crmMatchItem(c,f,null)).join(''):'<div class="crm-match-empty">در حال حاضر فایل فعالی مطابق هم‌زمان با نوع معامله، بودجه و محله‌ی این مشتری وجود ندارد.<br>برای مشاهده‌ی نتیجه‌ی دقیق‌تر، نوع معامله، سقف بودجه، محله و معیارهای مشتری را بررسی کنید.</div>'}${near.length?`<div class="crm-match-summary" style="margin-top:12px">در بودجه، ولی با تفاوت در محله یا مشخصات (${N(nearAll.length)} مورد)</div>${near.map(f=>crmMatchItem(c,f,whyNot(c,f))).join('')}${nearAll.length>near.length?`<div class="meta">و ${N(nearAll.length-near.length)} مورد دیگر</div>`:''}`:''}<div class="row"><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div></div>`;
  if(d.open)d.close();
  d.showModal();
 }
@@ -670,14 +712,14 @@ const w3=n=>{const a=[],h=Math.floor(n/100),r=n%100;if(h)a.push(H[h]);if(r<20){i
 const wi=n=>{const m=Math.floor(n/1e6),k=Math.floor(n%1e6/1e3),r=n%1e3,p=[];if(m)p.push(w3(m)+' میلیون');if(k)p.push(k===1?'هزار':w3(k)+' هزار');if(r)p.push(w3(r));return p.join(' و ')};
 function toW(n){if(!n)return 'صفر تومان';const b=Math.floor(n/1e9),r=n%1e9,p=[];if(b)p.push(wi(b)+' میلیارد');if(r)p.push(wi(r));return p.join(' و ')+' تومان'}
 function mw(el){const o=el.parentNode.querySelector('.mw'),r=el.value.trim();if(!r){o.textContent='';return}const p=parseMoney(r,+el.dataset.u||1);if(p==null){o.style.color='#b65c61';o.textContent='قابل‌تشخیص نیست؛ عدد یا حروف فارسی بنویسید';return}o.style.color='';o.textContent='= '+toW(Math.round(p*1e6))+' ('+N(p)+' میلیون)'}
-const ED_KEYS=['t','a','ty','p','m','r','f','x','ow','op','cm'];
-function editFile(id){const f=S.files.find(x=>x.id===id);if(!f)return;form('ویرایش فایل',[{k:'t',l:'عنوان فایل',v:f.t},{k:'a',l:'محله',v:f.a},{k:'ty',l:'نوع معامله',o:TY,v:f.ty},{k:'p',l:'قیمت یا رهن (به میلیارد تومان)',y:'money',u:1000,v:String(f.p/1000)},{k:'m',l:'متراژ',y:'number',v:String(f.m)},{k:'r',l:'تعداد خواب',y:'number',v:String(f.r)},{k:'f',l:'طبقه (اختیاری)',v:f.f==='—'?'':String(f.f),opt:1},{k:'x',l:'امکانات',v:f.x},{k:'ow',l:'نام مالک',v:f.ow},{k:'op',l:'موبایل مالک',y:'tel',v:f.op},{k:'cm',l:'کمیسیون مورد انتظار (به میلیون تومان)',y:'money',u:1,v:String(f.cm||0)},{k:'st',l:'وضعیت',o:['فعال','غیرفعال','قرارداد شده'],v:f.st}],v=>{
- const nv={t:v.t,a:v.a,ty:v.ty,p:M(+v.p),m:+v.m,r:+v.r,f:v.f||'—',x:v.x,ow:v.ow,op:v.op,cm:M(+v.cm)};
+const ED_KEYS=['t','a','ty','p','m','r','f','y','x','ow','op','cm'];
+function editFile(id){const f=S.files.find(x=>x.id===id);if(!f)return;form('ویرایش فایل',[{k:'t',l:'عنوان فایل',v:f.t},{k:'a',l:'محله',v:f.a},{k:'ty',l:'نوع معامله',o:TY,v:f.ty},{k:'p',l:'قیمت یا رهن (به میلیارد تومان)',y:'money',u:1000,v:String(f.p/1000)},{k:'m',l:'متراژ',y:'number',v:String(f.m)},{k:'r',l:'تعداد خواب',y:'number',v:String(f.r)},{k:'f',l:'طبقه (اختیاری)',v:f.f==='—'?'':String(f.f),opt:1},{k:'y',l:'سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1,v:f.y?String(f.y):''},{k:'x',l:'امکانات',v:f.x},{k:'ow',l:'نام مالک',v:f.ow},{k:'op',l:'موبایل مالک',y:'tel',v:f.op},{k:'cm',l:'کمیسیون مورد انتظار (به میلیون تومان)',y:'money',u:1,v:String(f.cm||0)},{k:'st',l:'وضعیت',o:['فعال','غیرفعال','قرارداد شده'],v:f.st}],v=>{
+ const nv={t:v.t,a:v.a,ty:v.ty,p:M(+v.p),m:+v.m,r:+v.r,f:v.f||'—',x:v.x,ow:v.ow,op:v.op,cm:M(+v.cm)};if(v.y||f.y)nv.y=yearIn(v);
  if(f.bk){
   /* فایل ربات: ویرایش در لایه‌ی جدا نگه داشته می‌شود تا همگام‌سازی بعدی آن را پاک نکند */
   f.ed=f.ed&&typeof f.ed==='object'?f.ed:{};f.rv=f.rv&&typeof f.rv==='object'?f.rv:{};
   ED_KEYS.forEach(k=>{
-   if(String(f[k])===String(nv[k]))return;
+   if(!(k in nv)||String(f[k])===String(nv[k]))return;
    if(!(k in f.rv))f.rv[k]=f[k];
    f.ed[k]=nv[k];
    if(String(f.rv[k])===String(nv[k])){delete f.ed[k];delete f.rv[k]}
@@ -687,12 +729,21 @@ function editFile(id){const f=S.files.find(x=>x.id===id);if(!f)return;form('وی
  Object.assign(f,nv,{st:v.st});
 })}
 function edReset(id){const f=S.files.find(x=>x.id===id);if(!f||!f.ed)return;if(!confirm('ویرایش‌های دستی این فایل پاک می‌شود و اطلاعات ربات برمی‌گردد. ادامه می‌دهید؟'))return;Object.keys(f.ed).forEach(k=>{if(f.rv&&k in f.rv)f[k]=f.rv[k]});delete f.ed;delete f.rv;persist();render()}
-function editCus(id){const c=S.cus.find(x=>x.id===id);form('ویرایش مشتری',[{k:'n',l:'نام و نام خانوادگی',v:c.n},{k:'p',l:'موبایل',y:'tel',v:c.p},{k:'ty',l:'دنبال چه هست؟',o:CTY,v:c.ty==='فروش'?'خرید':c.ty},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000,v:String(c.b/1000)},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره',v:c.mr>0?String(c.mr):''},{k:'a',l:'محله مورد نظر',v:c.a},{k:'nt',l:'توضیحات (اختیاری)',y:'area',v:c.nt,opt:1}],v=>Object.assign(c,{n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt}))}
+function editCus(id){const c=S.cus.find(x=>x.id===id);form('ویرایش مشتری',[{k:'n',l:'نام و نام خانوادگی',v:c.n},{k:'p',l:'موبایل',y:'tel',v:c.p},{k:'ty',l:'دنبال چه هست؟',o:CTY,v:c.ty==='فروش'?'خرید':c.ty},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000,v:String(c.b/1000)},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره',v:c.mr>0?String(c.mr):''},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)',v:c.a},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS,v:brLabel(c.br)},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1,v:c.ma>0?String(c.ma):''},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1,v:c.my>0?String(c.my):''},{k:'nt',l:'توضیحات (اختیاری)',y:'area',v:c.nt,opt:1}],v=>Object.assign(c,{n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt},cusCrit(v)))}
 function note(id){const c=S.cus.find(x=>x.id===id);form('یادداشت: '+esc(c.n),[{k:'nt',l:'توضیحات',y:'area',v:c.nt,opt:1}],v=>{c.nt=v.nt})}
-function addFile(){form('فایل جدید',[{k:'t',l:'عنوان فایل'},{k:'a',l:'محله'},{k:'ty',l:'نوع معامله',o:TY},{k:'p',l:'قیمت یا رهن (به میلیارد تومان)',y:'money',u:1000},{k:'m',l:'متراژ',y:'number'},{k:'r',l:'تعداد خواب',y:'number'},{k:'x',l:'امکانات (مثلاً پارکینگ، انباری)'},{k:'ow',l:'نام مالک'},{k:'op',l:'موبایل مالک',y:'tel'},{k:'cm',l:'کمیسیون مورد انتظار (به میلیون تومان)',y:'money',u:1}],
- v=>S.files.unshift({id:'f'+now(),ts:Date.now(),t:v.t,a:v.a,ty:v.ty,p:M(+v.p),m:+v.m,r:+v.r,f:'—',x:v.x,ow:v.ow,op:v.op,cm:M(+v.cm),st:'فعال'}))}
-function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر'},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
- v=>S.cus.unshift({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]}))}
+/* سال ساخت فایل از فرم (خالی = ۰ یعنی نامشخص) */
+function yearIn(v){if(!v.y)return 0;const y=normYear(v.y);if(!y)throw new Error('سال ساخت را درست بنویسید (مثلاً ۱۴۰۰)');return y}
+function addFile(){form('فایل جدید',[{k:'t',l:'عنوان فایل'},{k:'a',l:'محله'},{k:'ty',l:'نوع معامله',o:TY},{k:'p',l:'قیمت یا رهن (به میلیارد تومان)',y:'money',u:1000},{k:'m',l:'متراژ',y:'number'},{k:'r',l:'تعداد خواب',y:'number'},{k:'y',l:'سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'x',l:'امکانات (مثلاً پارکینگ، انباری)'},{k:'ow',l:'نام مالک'},{k:'op',l:'موبایل مالک',y:'tel'},{k:'cm',l:'کمیسیون مورد انتظار (به میلیون تومان)',y:'money',u:1}],
+ v=>S.files.unshift({id:'f'+now(),ts:Date.now(),t:v.t,a:v.a,ty:v.ty,p:M(+v.p),m:+v.m,r:+v.r,f:'—',y:yearIn(v),x:v.x,ow:v.ow,op:v.op,cm:M(+v.cm),st:'فعال'}))}
+/* خواندن و اعتبارسنجی معیارهای دقیق‌تر مشتری از فرم */
+function cusCrit(v){
+ const ma=v.ma?Number(v.ma):0,my=v.my?normYear(v.my):0;
+ if(v.ma&&!(ma>0&&ma<=5000))throw new Error('حداقل متراژ را درست بنویسید (فقط عدد، مثلاً ۸۰)');
+ if(v.my&&!my)throw new Error('سال ساخت را درست بنویسید (مثلاً ۱۴۰۰)');
+ return{br:brFromLabel(v.br),ma:ma,my:my};
+}
+function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)'},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
+ v=>S.cus.unshift(Object.assign({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]},cusCrit(v))))}
 const visCmp=(a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))||String(a.t||'').localeCompare(String(b.t||''));
 function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ (خالی یعنی امروز)',y:'date',v:todayStr(),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
  v=>{S.vis.push({t:v.t,dt:v.dt||todayStr(),c:v.c,f:v.f,d:false});S.vis.sort(visCmp)})}
@@ -1130,9 +1181,19 @@ let FILE_QUERY='',FILE_SORT='new';
 function setManagerFileQuery(v){FILE_QUERY=v;const q=String(v||'').trim().toLocaleLowerCase();document.querySelectorAll('.manager-file-card').forEach(card=>{const f=S.files.find(x=>String(x.id)===card.dataset.fileId);const hay=f?[f.t,f.a,f.ty,f.ow,f.op,f.code,f.nt,f.pl].join(' ').toLocaleLowerCase():'';card.hidden=!!q&&!hay.includes(q)});const count=document.querySelector('.manager-file-count span');if(count){const n=[...document.querySelectorAll('.manager-file-card')].filter(x=>!x.hidden).length;count.textContent=N(n)+' فایل'}}
 function setManagerFileSort(v){FILE_SORT=v;render()}
 let CRM_PATH='فروش',CRM_QUERY='',CRM_STAGE='all',CRM_SORT='newest';
+/* ===== تیک اولویت (مشتری و فایل) ===== */
+const priBtn=(kind,o)=>`<button type="button" class="pri-chk" data-id="${esc(o.id)}" aria-pressed="${o.pri?'true':'false'}" aria-label="علامت اولویت" onclick="event.stopPropagation();togglePri('${kind}','${esc(o.id)}')">${o.pri?'✅':'☐'}</button>`;
+function togglePri(kind,id){
+ const o=(kind==='c'?S.cus:S.files).find(x=>x.id===id);if(!o)return;
+ if(o.pri)delete o.pri;else o.pri=1;
+ persist();
+ document.querySelectorAll('.pri-chk').forEach(b=>{if(b.dataset.id===String(id)){b.textContent=o.pri?'✅':'☐';b.setAttribute('aria-pressed',o.pri?'true':'false')}});
+ if(kind==='c'){const card=[...document.querySelectorAll('#crm-page .crm-customer-card')].find(x=>x.dataset.customerId===String(id));if(card)card.dataset.pri=o.pri?'1':'0';crmFilter()}
+ else if(S.flt==='اولویت‌دار'||FILE_SORT==='pri')render();
+}
 function crmToggleDetails(id){const card=[...document.querySelectorAll('#crm-page .crm-customer-card')].find(x=>x.dataset.customerId===String(id));if(!card)return;card.classList.toggle('open');const b=card.querySelector('.crm-detail-toggle');if(b)b.textContent=card.classList.contains('open')?'⌃':'⌄'}
-function crmFilter(){const root=document.querySelector('#crm-page');if(!root)return;const q=String(CRM_QUERY||'').trim().toLocaleLowerCase('fa'),stage=CRM_STAGE;const cards=[...root.querySelectorAll('.crm-customer-card')];let visible=0;cards.forEach(card=>{const okStage=stage==='all'||card.dataset.stage===stage;const okText=!q||(card.dataset.search||'').toLocaleLowerCase('fa').includes(q);card.hidden=!(okStage&&okText);if(!card.hidden)visible++});const count=root.querySelector('.crm-visible-count');if(count)count.textContent=N(visible)+' مشتری نمایش داده می‌شود';const empty=root.querySelector('.crm-empty');if(empty)empty.hidden=visible>0}
-function crmSort(v){CRM_SORT=v;const root=document.querySelector('#crm-page .crm-customer-list');if(!root)return;const cards=[...root.querySelectorAll('.crm-customer-card')];cards.sort((a,b)=>v==='matches'?Number(b.dataset.matches)-Number(a.dataset.matches):v==='name'?a.dataset.name.localeCompare(b.dataset.name,'fa'):Number(b.dataset.date)-Number(a.dataset.date));cards.forEach(c=>root.appendChild(c));crmFilter()}
+function crmFilter(){const root=document.querySelector('#crm-page');if(!root)return;const q=String(CRM_QUERY||'').trim().toLocaleLowerCase('fa'),stage=CRM_STAGE;const cards=[...root.querySelectorAll('.crm-customer-card')];let visible=0;cards.forEach(card=>{const okStage=stage==='all'||(stage==='pri'?card.dataset.pri==='1':card.dataset.stage===stage);const okText=!q||(card.dataset.search||'').toLocaleLowerCase('fa').includes(q);card.hidden=!(okStage&&okText);if(!card.hidden)visible++});const count=root.querySelector('.crm-visible-count');if(count)count.textContent=N(visible)+' مشتری نمایش داده می‌شود';const empty=root.querySelector('.crm-empty');if(empty)empty.hidden=visible>0}
+function crmSort(v){CRM_SORT=v;const root=document.querySelector('#crm-page .crm-customer-list');if(!root)return;const cards=[...root.querySelectorAll('.crm-customer-card')];cards.sort((a,b)=>v==='pri'?(Number(b.dataset.pri||0)-Number(a.dataset.pri||0)||Number(b.dataset.date)-Number(a.dataset.date)):v==='matches'?Number(b.dataset.matches)-Number(a.dataset.matches):v==='name'?a.dataset.name.localeCompare(b.dataset.name,'fa'):Number(b.dataset.date)-Number(a.dataset.date));cards.forEach(c=>root.appendChild(c));crmFilter()}
 const V={
 dash(){
  const e=!(S.files.length+S.cus.length+S.vis.length+S.deals.length),r=rl(),pc=Math.min(100,Math.round(r/S.goal*100)),d=due();
@@ -1159,16 +1220,16 @@ dash(){
  <div class="card"><h3>برنامه امروز</h3>${visList()}</div></div>
  <div class="card" style="margin-top:12px"><h3>مسیر مشتری‌ها</h3>${STAGES.map((s,i)=>`<div class="hb"><em>${s}</em><div style="width:${cnt[i]/mx*60}%"></div><span class="meta">${N(cnt[i])}</span></div>`).join('')}</div>`},
 files(){
- const matches=f=>S.flt==='همه'||f.ty===S.flt||(S.flt==='تهاتر'&&f.bt)||(S.flt==='خرید و فروش'&&(f.ty==='فروش'||f.ty==='خرید'))||(S.flt==='کلنگی'&&(String(f.k||'').includes('کلنگی')||String(f.t||'').includes('کلنگی')))||(S.flt==='فعال'&&f.st==='فعال');
+ const matches=f=>S.flt==='همه'||f.ty===S.flt||(S.flt==='تهاتر'&&f.bt)||(S.flt==='خرید و فروش'&&(f.ty==='فروش'||f.ty==='خرید'))||(S.flt==='کلنگی'&&(String(f.k||'').includes('کلنگی')||String(f.t||'').includes('کلنگی')))||(S.flt==='فعال'&&f.st==='فعال')||(S.flt==='اولویت‌دار'&&f.pri);
  let L=S.files.filter(matches);
  if(FILE_QUERY){const q=FILE_QUERY.trim().toLocaleLowerCase();L=L.filter(f=>[f.t,f.a,f.ty,f.ow,f.op,f.code,f.nt,f.pl].join(' ').toLocaleLowerCase().includes(q))}
- if(FILE_SORT==='low')L.sort((a,b)=>(+a.p||0)-(+b.p||0));else if(FILE_SORT==='high')L.sort((a,b)=>(+b.p||0)-(+a.p||0));else L=L.slice().sort((a,b)=>(+b.ts||0)-(+a.ts||0));
+ if(FILE_SORT==='low')L.sort((a,b)=>(+a.p||0)-(+b.p||0));else if(FILE_SORT==='high')L.sort((a,b)=>(+b.p||0)-(+a.p||0));else if(FILE_SORT==='pri')L=L.slice().sort((a,b)=>(b.pri?1:0)-(a.pri?1:0)||(+b.ts||0)-(+a.ts||0));else L=L.slice().sort((a,b)=>(+b.ts||0)-(+a.ts||0));
  return `<section class="manager-files">
- <div class="manager-file-head"><div class="manager-file-types">${['همه',...TY].map(c=>`<button class="chip ${S.flt===c?'on':''}" onclick="setF('${c}')">${c}</button>`).join('')}</div><button class="btn manager-add" onclick="addFile()">+ فایل جدید</button></div>
+ <div class="manager-file-head"><div class="manager-file-types">${['همه',...TY,'اولویت‌دار'].map(c=>`<button class="chip ${S.flt===c?'on':''}" onclick="setF('${c}')">${c}</button>`).join('')}</div><button class="btn manager-add" onclick="addFile()">+ فایل جدید</button></div>
  <div class="manager-sync"><button class="btn ghost sm" onclick="crmSync(true)">${CRM.busy?'در حال همگام‌سازی…':'همگام‌سازی با ربات‌ها'}</button><button class="btn ghost sm" onclick="crmKeyForm()">کلید اتصال</button><span class="meta">${esc(CRM.msg)}</span></div>
- <div class="manager-tools"><label class="manager-search"><span aria-hidden="true">⌕</span><input type="search" value="${esc(FILE_QUERY)}" placeholder="جست‌وجوی عنوان، محله، مالک یا کد فایل" oninput="setManagerFileQuery(this.value)"></label><select aria-label="مرتب‌سازی فایل‌ها" onchange="setManagerFileSort(this.value)"><option value="new" ${FILE_SORT==='new'?'selected':''}>جدیدترین</option><option value="low" ${FILE_SORT==='low'?'selected':''}>ارزان‌ترین</option><option value="high" ${FILE_SORT==='high'?'selected':''}>گران‌ترین</option></select></div>
+ <div class="manager-tools"><label class="manager-search"><span aria-hidden="true">⌕</span><input type="search" value="${esc(FILE_QUERY)}" placeholder="جست‌وجوی عنوان، محله، مالک یا کد فایل" oninput="setManagerFileQuery(this.value)"></label><select aria-label="مرتب‌سازی فایل‌ها" onchange="setManagerFileSort(this.value)"><option value="new" ${FILE_SORT==='new'?'selected':''}>جدیدترین</option><option value="low" ${FILE_SORT==='low'?'selected':''}>ارزان‌ترین</option><option value="high" ${FILE_SORT==='high'?'selected':''}>گران‌ترین</option><option value="pri" ${FILE_SORT==='pri'?'selected':''}>اولویت‌دار اول</option></select></div>
  <div class="manager-file-count">فایل‌های املاک <span>${N(L.length)} فایل</span></div>
- <div class="manager-file-list">${L.map((f,i)=>{const previews=Array.isArray(PHOTO_PREVIEWS[f.id])?PHOTO_PREVIEWS[f.id]:[];const photo=managerFilePhoto(f);const publicRow=MANAGER_ROBOT_LISTINGS[f.id];const publicPrice=N(Math.round((Number(f.p)||0)*1000000))+' تومان';const pricePrefix=f.ty==='رهن و اجاره'?'رهن ':f.ty==='تهاتر'?'ارزش ':f.ty==='خرید'?'بودجه ':'';const priceMarkup=f.ty==='رهن و اجاره'&&publicRow?managerRentPriceMarkup(publicRow.priceLabel||''):`${pricePrefix}${publicPrice}`;return `<article class="manager-file-card" data-file-id="${esc(f.id)}"><div class="manager-file-photo"><img src="${esc(photo)}" alt="تصویر ${esc(f.t)}" loading="lazy" onerror="this.onerror=null;this.src='../user/icon-192.png'"></div><div class="manager-file-content"><h3>${esc(f.t||'بدون عنوان')}</h3><div class="manager-file-price">${priceMarkup}</div><div class="manager-file-location">⌖ ${esc(f.a||'—')}</div></div><details class="manager-file-management"><summary>امکانات مدیریت فایل <span>${esc(f.ty||'—')} · ${esc(f.st||'—')}</span></summary><div class="manager-file-management-body"><div class="manager-file-private"><span>مالک: <b>${esc(f.ow||'—')}</b>${f.op?` · <a href="tel:${esc(f.op)}">تماس</a>`:''}</span><span>کمیسیون: <b>${fmt(f.cm||0)}</b></span><span>متراژ: <b>${N(f.m||0)} متر</b></span><span>خواب: <b>${N(f.r||0)}</b></span>${(f.ty==='رهن و اجاره'&&publicRow&&managerRentParts(publicRow.priceLabel||'').convert)?`<span>قابلیت تبدیل: <b>${esc(managerRentParts(publicRow.priceLabel||'').convert)}</b></span>`:''}</div>${f.bk?`<div class="manager-file-origin">${f.pl?esc(f.pl)+' · ':''}${f.ad?'آدرس دقیق: '+esc(f.ad)+' · ':''}${f.vm?'بازدید: '+esc(f.vm)+' · ':''}${f.nt?'یادداشت: '+esc(f.nt)+' · ':''}🤖 ربات ${f.src==='rent'?'رهن و اجاره':'فروش'} · کد ${esc(f.code||'—')}${f.ed&&Object.keys(f.ed).length?' · ✎ ویرایش‌شده':''}</div>`:''}${nc(f)?`<button type="button" class="match match-btn" onclick="showMatches('${f.id}')">${N(nc(f))} مشتری مناسب دارید ‹ مشاهده</button>`:''}${previews.length>1?`<div class="manager-photo-strip">${previews.slice(0,5).map(u=>`<img src="${esc(u)}" alt="تصویر تکمیلی" loading="lazy">`).join('')}<span>${N(previews.length)} تصویر پیش‌نمایش</span></div>`:''}${PHOTO_STATUS[f.id]?`<div class="manager-photo-status">${esc(PHOTO_STATUS[f.id])}</div>`:''}<div class="manager-public-status">${pubBadge(f)}</div><div class="manager-file-actions"><button class="btn ghost sm" onclick="pubToggle('${f.id}')">${isPub(f)?'عدم انتشار':'انتشار در سایت و اپ'}</button><button class="btn ghost sm" onclick="ovEdit('${f.id}')">تنظیم نمایش</button><button class="btn ghost sm" onclick="ad('${f.id}')">ارائه به مشتری</button>${f.bk?'':`<button class="btn ghost sm" onclick="choosePhoto('${f.id}')">تصاویر</button>`}<button class="btn ghost sm" onclick="editFile('${f.id}')">ویرایش</button>${f.bk&&f.ed&&Object.keys(f.ed).length?`<button class="btn ghost sm" onclick="edReset('${f.id}')">بازگشت به اطلاعات ربات</button>`:''}<button class="btn ghost sm" onclick="clubAddFromSource('file','${f.id}')">افزودن به باشگاه</button><button class="btn danger sm" onclick="del('f','${f.id}')">${S.cf==='f'+f.id?'تأیید حذف':'حذف'}</button></div></div></details></article>`}).join('')||'<p class="empty">فایلی با این مشخصات پیدا نشد.</p>'}</div>
+ <div class="manager-file-list">${L.map((f,i)=>{const previews=Array.isArray(PHOTO_PREVIEWS[f.id])?PHOTO_PREVIEWS[f.id]:[];const photo=managerFilePhoto(f);const publicRow=MANAGER_ROBOT_LISTINGS[f.id];const publicPrice=N(Math.round((Number(f.p)||0)*1000000))+' تومان';const pricePrefix=f.ty==='رهن و اجاره'?'رهن ':f.ty==='تهاتر'?'ارزش ':f.ty==='خرید'?'بودجه ':'';const priceMarkup=f.ty==='رهن و اجاره'&&publicRow?managerRentPriceMarkup(publicRow.priceLabel||''):`${pricePrefix}${publicPrice}`;return `<article class="manager-file-card" data-file-id="${esc(f.id)}"><div class="manager-file-photo"><img src="${esc(photo)}" alt="تصویر ${esc(f.t)}" loading="lazy" onerror="this.onerror=null;this.src='../user/icon-192.png'"></div><div class="manager-file-content"><h3>${priBtn('f',f)}${esc(f.t||'بدون عنوان')}</h3><div class="manager-file-price">${priceMarkup}</div><div class="manager-file-location">⌖ ${esc(f.a||'—')}</div></div><details class="manager-file-management"><summary>امکانات مدیریت فایل <span>${esc(f.ty||'—')} · ${esc(f.st||'—')}</span></summary><div class="manager-file-management-body"><div class="manager-file-private"><span>مالک: <b>${esc(f.ow||'—')}</b>${f.op?` · <a href="tel:${esc(f.op)}">تماس</a>`:''}</span><span>کمیسیون: <b>${fmt(f.cm||0)}</b></span><span>متراژ: <b>${N(f.m||0)} متر</b></span><span>خواب: <b>${N(f.r||0)}</b></span>${fileYear(f)?`<span>سال ساخت: <b>${P(fileYear(f))}</b></span>`:''}${(f.ty==='رهن و اجاره'&&publicRow&&managerRentParts(publicRow.priceLabel||'').convert)?`<span>قابلیت تبدیل: <b>${esc(managerRentParts(publicRow.priceLabel||'').convert)}</b></span>`:''}</div>${f.bk?`<div class="manager-file-origin">${f.pl?esc(f.pl)+' · ':''}${f.ad?'آدرس دقیق: '+esc(f.ad)+' · ':''}${f.vm?'بازدید: '+esc(f.vm)+' · ':''}${f.nt?'یادداشت: '+esc(f.nt)+' · ':''}🤖 ربات ${f.src==='rent'?'رهن و اجاره':'فروش'} · کد ${esc(f.code||'—')}${f.ed&&Object.keys(f.ed).length?' · ✎ ویرایش‌شده':''}</div>`:''}${nc(f)?`<button type="button" class="match match-btn" onclick="showMatches('${f.id}')">${N(nc(f))} مشتری مناسب دارید ‹ مشاهده</button>`:''}${previews.length>1?`<div class="manager-photo-strip">${previews.slice(0,5).map(u=>`<img src="${esc(u)}" alt="تصویر تکمیلی" loading="lazy">`).join('')}<span>${N(previews.length)} تصویر پیش‌نمایش</span></div>`:''}${PHOTO_STATUS[f.id]?`<div class="manager-photo-status">${esc(PHOTO_STATUS[f.id])}</div>`:''}<div class="manager-public-status">${pubBadge(f)}</div><div class="manager-file-actions"><button class="btn ghost sm" onclick="pubToggle('${f.id}')">${isPub(f)?'عدم انتشار':'انتشار در سایت و اپ'}</button><button class="btn ghost sm" onclick="ovEdit('${f.id}')">تنظیم نمایش</button><button class="btn ghost sm" onclick="ad('${f.id}')">ارائه به مشتری</button>${f.bk?'':`<button class="btn ghost sm" onclick="choosePhoto('${f.id}')">تصاویر</button>`}<button class="btn ghost sm" onclick="editFile('${f.id}')">ویرایش</button>${f.bk&&f.ed&&Object.keys(f.ed).length?`<button class="btn ghost sm" onclick="edReset('${f.id}')">بازگشت به اطلاعات ربات</button>`:''}<button class="btn ghost sm" onclick="clubAddFromSource('file','${f.id}')">افزودن به باشگاه</button><button class="btn danger sm" onclick="del('f','${f.id}')">${S.cf==='f'+f.id?'تأیید حذف':'حذف'}</button></div></div></details></article>`}).join('')||'<p class="empty">فایلی با این مشخصات پیدا نشد.</p>'}</div>
  </section>`},
 crm(){
  const rentPath=CRM_PATH==='رهن و اجاره';
@@ -1176,34 +1237,35 @@ crm(){
  const countStage=n=>customers.filter(x=>x.c.s===n).length;
  const inProgress=customers.filter(x=>x.c.s>0&&x.c.s<4).length;
  const contracted=countStage(4);
- const sorted=customers.slice().sort((a,b)=>{const ta=Number(a.c.createdAt||(/^c\d{13}$/.test(a.c.id||'')?String(a.c.id).slice(1):0))||0,tb=Number(b.c.createdAt||(/^c\d{13}$/.test(b.c.id||'')?String(b.c.id).slice(1):0))||0;return tb-ta});
+ const sorted=customers.slice().sort((a,b)=>{const ta=Number(a.c.createdAt||(/^c\d{13}$/.test(a.c.id||'')?String(a.c.id).slice(1):0))||0,tb=Number(b.c.createdAt||(/^c\d{13}$/.test(b.c.id||'')?String(b.c.id).slice(1):0))||0;return CRM_SORT==='pri'?((b.c.pri?1:0)-(a.c.pri?1:0)||tb-ta):CRM_SORT==='matches'?(nm(b.c)-nm(a.c)||tb-ta):CRM_SORT==='name'?String(a.c.n||'').localeCompare(String(b.c.n||''),'fa'):tb-ta});
  const cards=sorted.map(({c,i})=>{
   const matches=nm(c),loose=nl(c),ts=Number(c.createdAt||(/^c\d{13}$/.test(c.id||'')?String(c.id).slice(1):0))||0;
   const search=[c.n,c.p,c.a,c.ty,cusBudgetText(c),c.nt||'',STAGES[c.s]||''].join(' ');
   const stageClass='s'+Math.max(0,Math.min(4,Number(c.s)||0));
-  const lastContact=c.lc?new Date(c.lc).toLocaleDateString('fa-IR')+' · '+N(ago(c.lc))+' روز قبل':'ثبت نشده';
-  return `<article class="crm-customer-card" data-customer-id="${esc(c.id)}" data-stage="${Number(c.s)||0}" data-date="${ts}" data-matches="${matches}" data-name="${esc(c.n||'')}" data-search="${esc(search)}">
+  const lastContact=c.lc?new Date(c.lc).toLocaleDateString('fa-IR')+' · '+N(ago(c.lc))+' روز قبل':'ثبت نشده',crit=cusCritText(c),areaList=cusAreas(c);
+  return `<article class="crm-customer-card" data-customer-id="${esc(c.id)}" data-pri="${c.pri?1:0}" data-stage="${Number(c.s)||0}" data-date="${ts}" data-matches="${matches}" data-name="${esc(c.n||'')}" data-search="${esc(search)}">
    <div class="crm-customer-summary">
-    <div class="crm-customer-identity"><div class="crm-customer-name-line"><div class="crm-customer-name">${esc(c.n||'بدون نام')}</div>${c.p?`<a class="crm-customer-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a>`:''}</div><div class="crm-customer-meta"><span class="crm-customer-date">ثبت: ${customerDate(c)}</span><span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span></div></div>
+    <div class="crm-customer-identity"><div class="crm-customer-name-line">${priBtn('c',c)}<div class="crm-customer-name">${esc(c.n||'بدون نام')}</div>${c.p?`<a class="crm-customer-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a>`:''}</div><div class="crm-customer-meta"><span class="crm-customer-date">ثبت: ${customerDate(c)}</span><span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span></div></div>
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
     <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
     <div class="crm-customer-actions"><button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
-    <div class="crm-detail-box"><small>شماره تماس</small><b><a dir="ltr" href="tel:${esc(c.p||'')}">${P(esc(c.p||'—'))}</a></b></div>
-    <div class="crm-detail-box"><small>آخرین تماس</small><b>${lastContact}</b></div>
-    <div class="crm-detail-box"><small>فایل‌های ارائه‌شده</small><b>${N((c.pr||[]).length)} فایل</b></div>
-   </div>${loose?`<div class="crm-detail-note">${N(loose)} فایل دیگر در محدوده بودجه، با تفاوت در محله یا قیمت</div>`:''}${c.nt?`<div class="crm-detail-note">یادداشت: ${esc(c.nt)}</div>`:''}
-    <div class="crm-detail-actions"><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش مشتری</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'افزودن یادداشت'}</button><button class="btn ghost sm" ${c.s===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${c.s===0?'disabled':''} onclick="mv(${i},-1)">مرحله قبل</button><button class="btn ghost sm" onclick="clubAddFromSource('customer','${c.id}')">افزودن به باشگاه</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div>
+    <div class="crm-detail-box"><small>آخرین تماس</small><b>${lastContact}</b></div>${crit?`<div class="crm-detail-box"><small>معیارهای دقیق‌تر</small><b>${esc(crit)}</b></div>`:''}${areaList.length>1?`<div class="crm-detail-box"><small>محله‌ها</small><b>${esc(areaList.join(' · '))}</b></div>`:''}
+   </div>${loose?`<div class="crm-detail-note">${N(loose)} فایل دیگر در محدوده بودجه، با تفاوت در محله، قیمت یا مشخصات</div>`:''}${c.nt?`<div class="crm-detail-note">یادداشت: ${esc(c.nt)}</div>`:''}
+    <div class="crm-detail-actions"><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش مشتری</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'افزودن یادداشت'}</button></div>
+    <div class="crm-detail-actions"><button class="btn ghost sm" ${c.s===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${c.s===0?'disabled':''} onclick="mv(${i},-1)">مرحله قبل</button></div>
+    <div class="crm-detail-actions"><button class="btn ghost sm" onclick="clubAddFromSource('customer','${c.id}')">افزودن به باشگاه</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div>
    </div>
   </article>`;
  }).join('');
  return `<section id="crm-page">
   <div class="crm-title"><h2>${rentPath?'مدیریت مشتریان · رهن و اجاره':'مدیریت مشتریان · فروش'}</h2></div>
   <div class="crm-head" style="margin:0"><div class="crm-paths"><button class="btn ${rentPath?'':'active'}" onclick="CRM_PATH='فروش';render()">مسیر فروش</button><button class="btn ${rentPath?'active':''}" onclick="CRM_PATH='رهن و اجاره';render()">مسیر رهن و اجاره</button><button class="btn crm-new" onclick="addCus()">＋ مشتری جدید</button></div></div>
+  ${nmActive().length?`<div class="crm-newmatch"><span>${N(nmActive().length)} فایل جدید مناسب مشتری‌های شما</span><button class="btn sm" onclick="showNewMatches()">مشاهده</button></div>`:''}
   <div class="crm-stats"><div class="crm-stat"><b>${N(countStage(0))}</b><span>سرنخ جدید</span></div><div class="crm-stat"><b>${N(inProgress)}</b><span>در حال پیگیری</span></div><div class="crm-stat"><b>${N(contracted)}</b><span>قرارداد</span></div><div class="crm-stat"><b>${N(customers.length)}</b><span>کل مشتریان</span></div></div>
-  <div class="crm-tools"><input type="search" value="${esc(CRM_QUERY)}" placeholder="جست‌وجوی نام، محله یا شماره تماس" oninput="CRM_QUERY=this.value;crmFilter()"><select aria-label="فیلتر مرحله پیگیری" onchange="CRM_STAGE=this.value;crmFilter()"><option value="all" ${CRM_STAGE==='all'?'selected':''}>همه مراحل</option>${STAGES.map((v,n)=>`<option value="${n}" ${CRM_STAGE===String(n)?'selected':''}>${v}</option>`).join('')}</select><select aria-label="مرتب‌سازی مشتریان" onchange="crmSort(this.value)"><option value="newest" ${CRM_SORT==='newest'?'selected':''}>جدیدترین ثبت</option><option value="matches" ${CRM_SORT==='matches'?'selected':''}>بیشترین فایل مناسب</option><option value="name" ${CRM_SORT==='name'?'selected':''}>نام مشتری</option></select></div>
+  <div class="crm-tools"><input type="search" value="${esc(CRM_QUERY)}" placeholder="جست‌وجوی نام، محله یا شماره تماس" oninput="CRM_QUERY=this.value;crmFilter()"><select aria-label="فیلتر مرحله پیگیری" onchange="CRM_STAGE=this.value;crmFilter()"><option value="all" ${CRM_STAGE==='all'?'selected':''}>همه مراحل</option>${STAGES.map((v,n)=>`<option value="${n}" ${CRM_STAGE===String(n)?'selected':''}>${v}</option>`).join('')}<option value="pri" ${CRM_STAGE==='pri'?'selected':''}>فقط اولویت‌دار</option></select><select aria-label="مرتب‌سازی مشتریان" onchange="crmSort(this.value)"><option value="newest" ${CRM_SORT==='newest'?'selected':''}>جدیدترین ثبت</option><option value="matches" ${CRM_SORT==='matches'?'selected':''}>بیشترین فایل مناسب</option><option value="name" ${CRM_SORT==='name'?'selected':''}>نام مشتری</option><option value="pri" ${CRM_SORT==='pri'?'selected':''}>اولویت‌دار اول</option></select></div>
   <div class="crm-list-head"><b>فهرست مشتریان</b><span class="crm-visible-count">${N(customers.length)} مشتری</span></div>
   <div class="crm-customer-list">${cards}</div><div class="crm-empty" hidden>مشتری‌ای با این مشخصات پیدا نشد.</div>
  </section>`
@@ -1552,14 +1614,14 @@ function crmKey(){try{return localStorage.getItem(CRM_KEY)||''}catch(e){return '
 function crmFid(src,code){return 'b'+src[0]+'_'+Array.from(String(code)).map(c=>c.charCodeAt(0).toString(36)).join('')}
 const crmNum=v=>{const n=Number(v);return isFinite(n)?n:0};
 function applyCrm(src,list,noDel){
- const prefix=src+':',remote=new Map(),out={add:0,upd:0,del:0},firstSync=!S.files.some(f=>f.bk&&f.bk.indexOf(prefix)===0);
+ const prefix=src+':',remote=new Map(),out={add:0,upd:0,del:0,ids:[]},firstSync=!S.files.some(f=>f.bk&&f.bk.indexOf(prefix)===0);
  (list||[]).forEach(r=>{const code=r&&typeof r.code==='string'?r.code.trim():'';if(code)remote.set(prefix+code,r)});
  const local=new Map(S.files.filter(f=>f.bk&&f.bk.indexOf(prefix)===0).map(f=>[f.bk,f]));
  remote.forEach((r,bk)=>{
   const d={bk,code:r.code.trim(),src,t:String(r.t||''),a:String(r.a||''),ty:r.ty==='رهن و اجاره'?'رهن و اجاره':'فروش',p:crmNum(r.p),m:crmNum(r.m),r:crmNum(r.r),f:(r.f==null||r.f==='')?'—':r.f,x:String(r.x||''),pl:String(r.pl||''),ow:String(r.ow||''),op:String(r.op||''),cm:crmNum(r.cm),cmt:String(r.cmt||''),ad:String(r.ad||''),vm:String(r.vm||''),nt:String(r.nt||''),pub:false};if(crmNum(r.ct)>0)d.ts=crmNum(r.ct);d.bt=r.bt?1:0;
   const cur=local.get(bk);
   if(cur){const before=JSON.stringify(cur);if(cur.ed&&typeof cur.ed==='object'){cur.rv=cur.rv&&typeof cur.rv==='object'?cur.rv:{};Object.keys(cur.ed).forEach(k=>{if(k in d){cur.rv[k]=d[k];d[k]=cur.ed[k]}})}Object.assign(cur,d);if(JSON.stringify(cur)!==before)out.upd++}
-  else{S.files.unshift(Object.assign({id:crmFid(src,d.code),st:'فعال',ts:firstSync?0:Date.now()},d));out.add++}
+  else{const nid=crmFid(src,d.code);S.files.unshift(Object.assign({id:nid,st:'فعال',ts:firstSync?0:Date.now()},d));out.add++;if(!firstSync)out.ids.push(nid)}
  });
  local.forEach((f,bk)=>{if(!noDel&&!remote.has(bk)){S.files=S.files.filter(x=>x!==f);S.cus.forEach(c=>{c.pr=(c.pr||[]).filter(id=>id!==f.id)});out.del++}});
  return out;
@@ -1593,17 +1655,34 @@ function crmGuard(src,list,manual){
  if(manual&&CRM_SUSP[src]===sig)return{skip:false,gone};
  CRM_SUSP[src]=sig;return{skip:true,gone};
 }
+/* ===== هشدار فایل جدیدِ مناسب مشتری‌ها (فقط شناسه‌ی فایل‌ها نگه داشته می‌شود؛ مشتری‌ها هنگام نمایش دوباره محاسبه می‌شوند) ===== */
+const NM_KEY='ba_newmatch_v1';
+function nmLoad(){try{const a=JSON.parse(localStorage.getItem(NM_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function nmSave(a){try{localStorage.setItem(NM_KEY,JSON.stringify(a.slice(0,40)))}catch(e){}}
+function noteNewMatches(ids){
+ if(!ids||!ids.length)return;
+ const cur=nmLoad(),have=new Set(cur);let add=false;
+ ids.forEach(id=>{const f=S.files.find(x=>x.id===id);if(!f||have.has(id))return;if(S.cus.some(c=>c.s<4&&fits(c,f))){cur.unshift(id);have.add(id);add=true}});
+ if(add)nmSave(cur);
+}
+function nmActive(){return nmLoad().filter(id=>{const f=S.files.find(x=>x.id===id);return f&&S.cus.some(c=>c.s<4&&fits(c,f))})}
+function showNewMatches(){
+ const ids=nmActive(),d=$('#dlg');FM=null;
+ d.innerHTML=`<div id="fm"><h3>فایل‌های جدید مناسب مشتری‌ها</h3>${ids.length?ids.map(id=>{const f=S.files.find(x=>x.id===id),cs=S.cus.filter(c=>c.s<4&&fits(c,f));return `<div class="crm-match-item"><b>${esc(f.t||'فایل ملکی')}</b><div class="meta">${esc(f.ty||'')} · ${esc(f.a||'محله ثبت نشده')} · ${f.m?N(f.m)+' متر · ':''}${esc(f.ty==='رهن و اجاره'?rentPriceText(f):fmt(Number(f.p||f.price||0)))}</div><div class="meta" style="color:#2e7d4f">مناسب: ${esc(cs.map(c=>c.n||'بدون نام').join('، '))}</div></div>`}).join(''):'<p class="empty">فایل جدیدی نیست.</p>'}<div class="row"><button class="btn" onclick="clearNewMatches()">دیدم، پاک کن</button><button class="btn ghost" onclick="$('#dlg').close()">بستن</button></div></div>`;
+ if(d.open)d.close();d.showModal();
+}
+function clearNewMatches(){nmSave([]);$('#dlg').close();render()}
 async function crmSync(manual){
  if(CRM.busy)return;
  if(!navigator.onLine){if(manual){CRM.msg='اینترنت قطع است';render()}return}
  const key=crmKey();
  if(!key){if(manual)crmKeyForm();return}
  CRM.busy=true;CRM.msg='در حال همگام‌سازی با ربات‌ها…';if(manual)render();
- const parts=[],failed=[],guarded=[];let changed=false,added=0,removed=0;
+ const parts=[],failed=[],guarded=[],newIds=[];let changed=false,added=0,removed=0;
  for(const s of CRM_SOURCES){
   try{
    const list=await crmFetch(s,key),g=crmGuard(s.k,list,manual),r=applyCrm(s.k,list,g.skip);if(g.skip){guarded.push(s.n+' ('+N(g.gone)+' فایل از فهرست ربات ناپدید شده؛ برای تأیید حذف، «همگام‌سازی فایل‌ها» را دستی بزنید)');logErr({place:'همگام‌سازی ربات '+s.n,sev:'medium',msg:'ناپدید شدن ناگهانی '+g.gone+' فایل از فهرست ربات؛ حذف انجام نشد'})}
-   if(r.add||r.upd||r.del)changed=true;added+=r.add;removed+=r.del;parts.push(s.n+' '+N(list.length));
+   if(r.add||r.upd||r.del)changed=true;added+=r.add;removed+=r.del;(r.ids||[]).forEach(x=>newIds.push(x));parts.push(s.n+' '+N(list.length));
   }catch(e){logErr({place:'همگام‌سازی ربات '+s.n,sev:(e&&(e.status===401||e.status===503))?'high':'medium',msg:String(e&&e.message||e)});failed.push(s.n+(e&&e.status===401?' (کلید نادرست)':e&&e.status===503?' (کلید در سرور تنظیم نشده)':''))}
  }
  CRM.busy=false;CRM.last=Date.now();CRM.bad=failed.length>0||guarded.length>0;
@@ -1613,6 +1692,7 @@ async function crmSync(manual){
  if(failed.length)msg+=(msg?' · ':'')+'اتصال برقرار نشد: '+failed.join('، ');
  if(guarded.length)msg+=(msg?' · ':'')+'⚠ '+guarded.join('، ');
  CRM.msg=msg;
+ if(newIds.length)noteNewMatches(newIds);
  if(changed)persist();
  if(changed||manual)render();
 }
