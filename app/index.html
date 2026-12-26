@@ -217,6 +217,7 @@ nav button.on{color:#58b900!important;background:transparent!important}
 #crm-page .crm-customer-actions{display:flex;align-items:center;gap:5px}
 #crm-page .crm-customer-actions .btn{min-height:32px;padding:5px 8px;font-size:11px;border-radius:4px}
 #crm-page .crm-customer-actions .crm-detail-toggle{min-width:27px;min-height:27px;width:27px;height:27px;padding:0;font-size:13px;line-height:1;border-radius:4px}
+#crm-page .crm-customer-archive-date{display:inline-block;color:#7b8581;font-size:13px;font-weight:700;white-space:nowrap}
 #crm-page .crm-customer-actions .crm-bale-toggle{min-height:27px;padding:4px 8px;border:1px solid #cfe8d5;border-radius:4px;background:#eaf6ed;color:#218348;font:inherit;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
 #crm-page .crm-customer-actions .crm-bale-toggle.is-nonmember{border-color:#f0cccc;background:#fff0f0;color:#c34242}
 #crm-page .crm-customer-actions .crm-bale-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -1224,8 +1225,14 @@ function crmToggleDetails(id){const card=[...document.querySelectorAll('#crm-pag
 function crmSetArchived(id,archived){
  const c=S.cus.find(x=>String(x.id)===String(id));if(!c)return;
  c.archived=!!archived;
+ c.archivedAt=c.archived?new Date().toISOString():null;
  persist();
  render();
+}
+function crmArchiveDate(c){
+ if(!c||!c.archivedAt)return '—';
+ const d=new Date(c.archivedAt);
+ return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'});
 }
 function crmBaleDateLabel(c){
  if(!c||!c.baleMember)return 'عضو کانال بله نیست';
@@ -1316,10 +1323,10 @@ crm(){
   const lastContact=c.lc?new Date(c.lc).toLocaleDateString('fa-IR')+' · '+N(ago(c.lc))+' روز قبل':'ثبت نشده',crit=cusCritText(c),areaList=cusAreas(c);
   return `<article class="crm-customer-card" data-customer-id="${esc(c.id)}" data-pri="${c.pri?1:0}" data-stage="${Number(c.s)||0}" data-date="${ts}" data-matches="${matches}" data-name="${esc(c.n||'')}" data-search="${esc(search)}">
    <div class="crm-customer-summary">
-    <div class="crm-customer-identity"><div class="crm-customer-name-line">${priBtn('c',c)}<div class="crm-customer-name">${esc(c.n||'بدون نام')}</div>${c.p?`<a class="crm-customer-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a>`:''}</div><div class="crm-customer-meta"><span class="crm-customer-date">ثبت: ${customerDate(c)}</span><span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span></div></div>
+    <div class="crm-customer-identity"><div class="crm-customer-name-line">${priBtn('c',c)}<div class="crm-customer-name">${esc(c.n||'بدون نام')}</div>${c.p?`<a class="crm-customer-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a>`:''}</div><div class="crm-customer-meta"><span class="crm-customer-date">ثبت: ${customerDate(c)}</span>${CRM_ARCHIVE_VIEW?'':`<span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span>`}</div></div>
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
-    <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
+    <div class="crm-customer-match">${CRM_ARCHIVE_VIEW?`<span class="crm-customer-archive-date">تاریخ بایگانی: ${crmArchiveDate(c)}</span>`:`<button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button>`}</div>
     ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(N(jalaliDateValue(c.tm)))}</div>`:''}
     <div class="crm-customer-actions">${rentPath?`<button type="button" class="crm-bale-toggle${c.baleMember?'':' is-nonmember'}" aria-pressed="${c.baleMember?'true':'false'}" aria-label="وضعیت عضویت در کانال بله: ${c.baleMember?'عضو':'غیرعضو'}" oncontextmenu="event.preventDefault();return false" onpointerdown="crmBaleHoldStart(event,this,'${c.id}')" onpointerup="crmBaleHoldEnd(this)" onpointerleave="crmBaleHoldEnd(this)" onpointercancel="crmBaleHoldEnd(this)" onclick="event.stopPropagation();crmBalePointerClick(event,'${c.id}',this)">${c.baleMember?'عضو':'غیرعضو'}</button>`:''}<button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
