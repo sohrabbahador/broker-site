@@ -1209,7 +1209,7 @@ function clubListHtml(){
 let FILE_QUERY='',FILE_SORT='new';
 function setManagerFileQuery(v){FILE_QUERY=v;const q=String(v||'').trim().toLocaleLowerCase();document.querySelectorAll('.manager-file-card').forEach(card=>{const f=S.files.find(x=>String(x.id)===card.dataset.fileId);const hay=f?[f.t,f.a,f.ty,f.ow,f.op,f.code,f.nt,f.pl].join(' ').toLocaleLowerCase():'';card.hidden=!!q&&!hay.includes(q)});const count=document.querySelector('.manager-file-count span');if(count){const n=[...document.querySelectorAll('.manager-file-card')].filter(x=>!x.hidden).length;count.textContent=N(n)+' فایل'}}
 function setManagerFileSort(v){FILE_SORT=v;render()}
-let CRM_PATH='فروش',CRM_QUERY='',CRM_STAGE='all',CRM_SORT='newest';
+let CRM_PATH='فروش',CRM_QUERY='',CRM_STAGE='all',CRM_SORT='newest',CRM_ARCHIVE_VIEW=false;
 /* ===== تیک اولویت (مشتری و فایل) ===== */
 const priBtn=(kind,o)=>`<button type="button" class="pri-chk" data-id="${esc(o.id)}" aria-pressed="${o.pri?'true':'false'}" aria-label="علامت اولویت" onclick="event.stopPropagation();togglePri('${kind}','${esc(o.id)}')">${o.pri?'✅':'☐'}</button>`;
 function togglePri(kind,id){
@@ -1221,6 +1221,12 @@ function togglePri(kind,id){
  else if(S.flt==='اولویت‌دار'||FILE_SORT==='pri')render();
 }
 function crmToggleDetails(id){const card=[...document.querySelectorAll('#crm-page .crm-customer-card')].find(x=>x.dataset.customerId===String(id));if(!card)return;card.classList.toggle('open');const b=card.querySelector('.crm-detail-toggle');if(b)b.textContent=card.classList.contains('open')?'⌃':'⌄'}
+function crmSetArchived(id,archived){
+ const c=S.cus.find(x=>String(x.id)===String(id));if(!c)return;
+ c.archived=!!archived;
+ persist();
+ render();
+}
 function crmBaleDateLabel(c){
  if(!c||!c.baleMember)return 'عضو کانال بله نیست';
  if(!c.baleMemberAt)return 'تاریخ عضویت ثبت نشده';
@@ -1298,7 +1304,7 @@ files(){
  </section>`},
 crm(){
  const rentPath=CRM_PATH==='رهن و اجاره';
- const customers=S.cus.map((c,i)=>({c,i})).filter(x=>rentPath?x.c.ty==='رهن و اجاره':x.c.ty!=='رهن و اجاره');
+ const customers=S.cus.map((c,i)=>({c,i})).filter(x=>rentPath?x.c.ty==='رهن و اجاره'&&!!x.c.archived===!!CRM_ARCHIVE_VIEW:x.c.ty!=='رهن و اجاره');
  const countStage=n=>customers.filter(x=>x.c.s===n).length;
  const inProgress=customers.filter(x=>x.c.s>0&&x.c.s<4).length;
  const contracted=countStage(4);
@@ -1322,17 +1328,17 @@ crm(){
    </div>${loose?`<div class="crm-detail-note">${N(loose)} فایل دیگر در محدوده بودجه، با تفاوت در محله، قیمت یا مشخصات</div>`:''}${c.nt?`<div class="crm-detail-note">یادداشت: ${esc(c.nt)}</div>`:''}
     <div class="crm-detail-actions"><button class="btn ghost sm" onclick="touch('${c.id}')">ثبت تماس</button><button class="btn ghost sm" onclick="editCus('${c.id}')">ویرایش مشتری</button><button class="btn ghost sm" onclick="note('${c.id}')">${c.nt?'ویرایش یادداشت':'افزودن یادداشت'}</button></div>
     <div class="crm-detail-actions"><button class="btn ghost sm" ${c.s===4?'disabled':''} onclick="mv(${i},1)">مرحله بعد</button><button class="btn ghost sm" ${c.s===0?'disabled':''} onclick="mv(${i},-1)">مرحله قبل</button></div>
-    <div class="crm-detail-actions"><button class="btn ghost sm" onclick="clubAddFromSource('customer','${c.id}')">افزودن به باشگاه</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div>
+    <div class="crm-detail-actions"><button class="btn ghost sm" onclick="clubAddFromSource('customer','${c.id}')">افزودن به باشگاه</button><button class="btn ghost sm" onclick="crmSetArchived('${c.id}',${CRM_ARCHIVE_VIEW?'false':'true'})">${CRM_ARCHIVE_VIEW?'بازگردانی':'بایگانی'}</button><button class="btn ghost sm" onclick="del('c','${c.id}')">${S.cf==='c'+c.id?'تأیید حذف':'حذف'}</button></div>
    </div>
   </article>`;
  }).join('');
  return `<section id="crm-page">
   <div class="crm-title"><h2>${rentPath?'مدیریت مشتریان · رهن و اجاره':'مدیریت مشتریان · فروش'}</h2></div>
-  <div class="crm-head" style="margin:0"><div class="crm-paths"><button class="btn ${rentPath?'':'active'}" onclick="CRM_PATH='فروش';render()">مسیر فروش</button><button class="btn ${rentPath?'active':''}" onclick="CRM_PATH='رهن و اجاره';render()">مسیر رهن و اجاره</button><button class="btn crm-new" onclick="addCus()">＋ مشتری جدید</button></div></div>
+  <div class="crm-head" style="margin:0"><div class="crm-paths"><button class="btn ${rentPath?'':'active'}" onclick="CRM_PATH='فروش';CRM_ARCHIVE_VIEW=false;render()">مسیر فروش</button><button class="btn ${rentPath?'active':''}" onclick="CRM_PATH='رهن و اجاره';CRM_ARCHIVE_VIEW=false;render()">مسیر رهن و اجاره</button><button class="btn crm-new" onclick="addCus()">＋ مشتری جدید</button>${rentPath?`<button class="btn ${CRM_ARCHIVE_VIEW?'active':''}" onclick="CRM_ARCHIVE_VIEW=!CRM_ARCHIVE_VIEW;CRM_QUERY='';CRM_STAGE='all';render()">بایگانی</button>`:''}</div></div>
   ${nmActive().length?`<div class="crm-newmatch"><span>${N(nmActive().length)} فایل جدید یا به‌روز، مناسب مشتری‌های شما</span><button class="btn sm" onclick="showNewMatches()">مشاهده</button></div>`:''}
   <div class="crm-stats"><div class="crm-stat"><b>${N(countStage(0))}</b><span>سرنخ جدید</span></div><div class="crm-stat"><b>${N(inProgress)}</b><span>در حال پیگیری</span></div><div class="crm-stat"><b>${N(contracted)}</b><span>قرارداد</span></div><div class="crm-stat"><b>${N(customers.length)}</b><span>کل مشتریان</span></div></div>
   <div class="crm-tools"><input type="search" value="${esc(CRM_QUERY)}" placeholder="جست‌وجوی نام، محله یا شماره تماس" oninput="CRM_QUERY=this.value;crmFilter()"><select aria-label="فیلتر مرحله پیگیری" onchange="CRM_STAGE=this.value;crmFilter()"><option value="all" ${CRM_STAGE==='all'?'selected':''}>همه مراحل</option>${STAGES.map((v,n)=>`<option value="${n}" ${CRM_STAGE===String(n)?'selected':''}>${v}</option>`).join('')}<option value="pri" ${CRM_STAGE==='pri'?'selected':''}>فقط اولویت‌دار</option></select><select aria-label="مرتب‌سازی مشتریان" onchange="crmSort(this.value)"><option value="newest" ${CRM_SORT==='newest'?'selected':''}>جدیدترین ثبت</option><option value="matches" ${CRM_SORT==='matches'?'selected':''}>بیشترین فایل مناسب</option><option value="name" ${CRM_SORT==='name'?'selected':''}>نام مشتری</option><option value="pri" ${CRM_SORT==='pri'?'selected':''}>اولویت‌دار اول</option></select></div>
-  <div class="crm-list-head"><b>فهرست مشتریان</b><span class="crm-visible-count">${N(customers.length)} مشتری</span></div>
+  <div class="crm-list-head"><b>${CRM_ARCHIVE_VIEW?'بایگانی':'فهرست مشتریان'}</b><span class="crm-visible-count">${N(customers.length)} مشتری</span></div>
   <div class="crm-customer-list">${cards}</div><div class="crm-empty" hidden>مشتری‌ای با این مشخصات پیدا نشد.</div>
  </section>`
 },
