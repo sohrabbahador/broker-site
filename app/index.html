@@ -217,6 +217,9 @@ nav button.on{color:#58b900!important;background:transparent!important}
 #crm-page .crm-customer-actions{display:flex;align-items:center;gap:5px}
 #crm-page .crm-customer-actions .btn{min-height:32px;padding:5px 8px;font-size:11px;border-radius:4px}
 #crm-page .crm-customer-actions .crm-detail-toggle{min-width:27px;min-height:27px;width:27px;height:27px;padding:0;font-size:13px;line-height:1;border-radius:4px}
+#crm-page .crm-customer-actions .crm-bale-toggle{min-height:27px;padding:4px 8px;border:1px solid #cfe8d5;border-radius:4px;background:#eaf6ed;color:#218348;font:inherit;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+#crm-page .crm-customer-actions .crm-bale-toggle.is-nonmember{border-color:#f0cccc;background:#fff0f0;color:#c34242}
+#crm-page .crm-customer-actions .crm-bale-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #crm-page .crm-match-count{appearance:none;border:0;background:transparent;padding:2px 0;color:var(--ok);font:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}
 #crm-page .crm-match-count:active{opacity:.72}
 #crm-page .crm-customer-details{display:none;border-top:1px solid var(--ln);background:#f1f4f0;padding:10px 12px}
@@ -252,7 +255,7 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-customer-match b{font-size:14px}
  #crm-page .crm-customer-match small{font-size:12px}
  #crm-page .crm-customer-match .btn{min-height:30px;padding:4px 7px;font-size:12px}
- #crm-page .crm-customer-actions{grid-column:2;grid-row:4;flex-direction:column;align-self:center;justify-self:end}
+ #crm-page .crm-customer-actions{grid-column:2;grid-row:4;flex-direction:row;align-self:center;justify-self:end;gap:5px}
  #crm-page .crm-detail-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:380px){#crm-page .crm-detail-grid{grid-template-columns:1fr}#crm-page .crm-customer-name{font-size:14px}#crm-page .crm-customer-phone{font-size:12px;color:#1976d2!important}#crm-page .crm-customer-match b{font-size:14px}#crm-page .crm-match-count{font-size:13px}}
@@ -1216,6 +1219,15 @@ function togglePri(kind,id){
  else if(S.flt==='اولویت‌دار'||FILE_SORT==='pri')render();
 }
 function crmToggleDetails(id){const card=[...document.querySelectorAll('#crm-page .crm-customer-card')].find(x=>x.dataset.customerId===String(id));if(!card)return;card.classList.toggle('open');const b=card.querySelector('.crm-detail-toggle');if(b)b.textContent=card.classList.contains('open')?'⌃':'⌄'}
+function crmToggleBaleMember(id,btn){
+ const c=S.cus.find(x=>String(x.id)===String(id));if(!c||!btn)return;
+ c.baleMember=!c.baleMember;
+ btn.classList.toggle('is-nonmember',!c.baleMember);
+ btn.textContent=c.baleMember?'عضو':'غیرعضو';
+ btn.setAttribute('aria-pressed',c.baleMember?'true':'false');
+ btn.setAttribute('aria-label','وضعیت عضویت در کانال بله: '+(c.baleMember?'عضو':'غیرعضو'));
+ persist();
+}
 function crmFilter(){const root=document.querySelector('#crm-page');if(!root)return;const q=String(CRM_QUERY||'').trim().toLocaleLowerCase('fa'),stage=CRM_STAGE;const cards=[...root.querySelectorAll('.crm-customer-card')];let visible=0;cards.forEach(card=>{const okStage=stage==='all'||(stage==='pri'?card.dataset.pri==='1':card.dataset.stage===stage);const okText=!q||(card.dataset.search||'').toLocaleLowerCase('fa').includes(q);card.hidden=!(okStage&&okText);if(!card.hidden)visible++});const count=root.querySelector('.crm-visible-count');if(count)count.textContent=N(visible)+' مشتری نمایش داده می‌شود';const empty=root.querySelector('.crm-empty');if(empty)empty.hidden=visible>0}
 function crmSort(v){CRM_SORT=v;const root=document.querySelector('#crm-page .crm-customer-list');if(!root)return;const cards=[...root.querySelectorAll('.crm-customer-card')];cards.sort((a,b)=>v==='pri'?(Number(b.dataset.pri||0)-Number(a.dataset.pri||0)||Number(b.dataset.date)-Number(a.dataset.date)):v==='matches'?Number(b.dataset.matches)-Number(a.dataset.matches):v==='name'?a.dataset.name.localeCompare(b.dataset.name,'fa'):Number(b.dataset.date)-Number(a.dataset.date));cards.forEach(c=>root.appendChild(c));crmFilter()}
 const V={
@@ -1274,7 +1286,7 @@ crm(){
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
     <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
     ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(N(jalaliDateValue(c.tm)))}</div>`:''}
-    <div class="crm-customer-actions"><button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
+    <div class="crm-customer-actions">${rentPath?`<button type="button" class="crm-bale-toggle${c.baleMember?'':' is-nonmember'}" aria-pressed="${c.baleMember?'true':'false'}" aria-label="وضعیت عضویت در کانال بله: ${c.baleMember?'عضو':'غیرعضو'}" onclick="event.stopPropagation();crmToggleBaleMember('${c.id}',this)">${c.baleMember?'عضو':'غیرعضو'}</button>`:''}<button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
     <div class="crm-detail-box"><small>آخرین تماس</small><b>${lastContact}</b></div>${crit?`<div class="crm-detail-box"><small>معیارهای دقیق‌تر</small><b>${esc(crit)}</b></div>`:''}${areaList.length>1?`<div class="crm-detail-box"><small>محله‌ها</small><b>${esc(areaList.join(' · '))}</b></div>`:''}
