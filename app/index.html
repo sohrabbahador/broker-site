@@ -678,18 +678,28 @@ const due=()=>S.cus.filter(c=>c.s<4&&ago(c.lc)>=3);
 document.getElementById('dt').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
 let FM=null;
 const M=x=>x>=1e6?x/1e6:x;
+function jalaliDateValue(value){
+ const raw=String(value||'').trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+ const m=raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+ return m?`${m[1]}/${String(m[2]).padStart(2,'0')}/${String(m[3]).padStart(2,'0')}`:raw.replace(/-/g,'/');
+}
+function jalaliDateValid(value){
+ const m=jalaliDateValue(value).match(/^(\d{4})\/(\d{2})\/(\d{2})$/);if(!m)return false;
+ const y=+m[1],mo=+m[2],d=+m[3];return y>=1300&&y<=1500&&mo>=1&&mo<=12&&d>=1&&d<=(mo<=6?31:mo<=11?30:30);
+}
 function form(title,fields,save){
  const d=$('#dlg');FM=save;
- d.innerHTML=`<div id="fm"><h3>${title}</h3>${fields.map(f=>`<label${f.sw?` data-sw="${f.sw}"`:''}>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.y==='area'?`<textarea name="${f.k}" data-opt="1" style="height:${f.h||90}px">${esc(f.v||'')}</textarea>`:f.y==='money'?`<input name="${f.k}" data-money="1" data-u="${f.u||1}"${f.opt?' data-opt="1"':''} value="${esc(f.v||'')}" autocomplete="off" oninput="mw(this)" placeholder="${f.u===1000?'مثلاً ۲٫۵ یعنی دو و نیم میلیارد؛ یا «۶۰۰ میلیون»':'مثلاً ۱۸۰ یعنی صد و هشتاد میلیون'}"><small class="mw"></small>`:`<input name="${f.k}" value="${esc(f.v||'')}" ${f.opt?'data-opt="1"':''} type="${f.y==='number'?'text':(f.y||'text')}" ${f.y==='number'?'inputmode="decimal" data-num="1"':''} ${f.y==='number'||f.y==='tel'?'data-n="1"':''}>`}</label>`).join('')}<p id="fe" class="meta" style="color:#b65c61;margin:0"></p><div class="row"><button class="btn" onclick="fmOk()">ذخیره</button><button class="btn ghost" onclick="$('#dlg').close()">انصراف</button></div></div>`;
+ d.innerHTML=`<div id="fm"><h3>${title}</h3>${fields.map(f=>`<label${f.sw?` data-sw="${f.sw}"`:''}>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.y==='area'?`<textarea name="${f.k}" data-opt="1" style="height:${f.h||90}px">${esc(f.v||'')}</textarea>`:f.y==='jalali'?`<input name="${f.k}" value="${esc(jalaliDateValue(f.v||''))}" ${f.opt?'data-opt="1"':''} type="text" inputmode="numeric" dir="ltr" placeholder="۱۴۰۵/۱۰/۰۵" autocomplete="off">`:f.y==='money'?`<input name="${f.k}" data-money="1" data-u="${f.u||1}"${f.opt?' data-opt="1"':''} value="${esc(f.v||'')}" autocomplete="off" oninput="mw(this)" placeholder="${f.u===1000?'مثلاً ۲٫۵ یعنی دو و نیم میلیارد؛ یا «۶۰۰ میلیون»':'مثلاً ۱۸۰ یعنی صد و هشتاد میلیون'}"><small class="mw"></small>`:`<input name="${f.k}" value="${esc(f.v||'')}" ${f.opt?'data-opt="1"':''} type="${f.y==='number'?'text':(f.y||'text')}" ${f.y==='number'?'inputmode="decimal" data-num="1"':''} ${f.y==='number'||f.y==='tel'?'data-n="1"':''}>`}</label>`).join('')}<p id="fe" class="meta" style="color:#b65c61;margin:0"></p><div class="row"><button class="btn" onclick="fmOk()">ذخیره</button><button class="btn ghost" onclick="$('#dlg').close()">انصراف</button></div></div>`;
  d.showModal();d.querySelectorAll('[data-money]').forEach(mw);
  const tySel=d.querySelector('select[name="ty"]'),syncSw=()=>d.querySelectorAll('label[data-sw]').forEach(l=>{l.style.display=tySel&&tySel.value===l.dataset.sw?'':'none'});if(tySel){tySel.addEventListener('change',syncSw);syncSw()}
 }
 function fmOk(){
  const els=[...$('#fm').querySelectorAll('input,select,textarea')],v={};let bad=null;
  els.forEach(e=>{const r=e.value.trim();
-  if(e.dataset.money){const p=r?parseMoney(r,+e.dataset.u||1):null;v[e.name]=p==null?'':String(p);if(!bad&&p==null&&!e.dataset.opt)bad=e}
+  if(e.name==='tm'&&e.getAttribute('placeholder')==='۱۴۰۵/۱۰/۰۵'){v[e.name]=jalaliDateValue(r);if(r&&!jalaliDateValid(r)&&!bad)bad=e}
+  else if(e.dataset.money){const p=r?parseMoney(r,+e.dataset.u||1):null;v[e.name]=p==null?'':String(p);if(!bad&&p==null&&!e.dataset.opt)bad=e}
   else{v[e.name]=e.dataset.n?r.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)):r;if(!bad&&((!v[e.name]&&!e.dataset.opt)||(e.dataset.num&&v[e.name]&&isNaN(+v[e.name]))))bad=e}});
- if(bad){$('#fe').textContent=bad.dataset.money?'مبلغ را به عدد یا حروف درست بنویسید (مثلاً ۲۵۰۰ یا دو میلیارد و پانصد میلیون).':'همه‌ی فیلدها را درست پر کنید (عددها فقط با رقم).';bad.focus();return}
+ if(bad){$('#fe').textContent=bad.dataset.money?'مبلغ را به عدد یا حروف درست بنویسید (مثلاً ۲۵۰۰ یا دو میلیارد و پانصد میلیون).':(bad.name==='tm'?'تاریخ جابه‌جایی را به شمسی و به شکل ۱۴۰۵/۱۰/۰۵ وارد کنید.':'همه‌ی فیلدها را درست پر کنید (عددها فقط با رقم).');bad.focus();return}
  try{FM(v);$('#dlg').close();persist();render()}catch(e){$('#fe').textContent='خطا: '+e.message}
 }
 const TY=['فروش','رهن و اجاره','خرید','تهاتر'],CTY=['خرید','رهن و اجاره','تهاتر'],PL={'فروش':'','رهن و اجاره':'رهن ','خرید':'بودجه ','تهاتر':'ارزش '};
@@ -731,7 +741,7 @@ function editFile(id){const f=S.files.find(x=>x.id===id);if(!f)return;form('وی
  Object.assign(f,nv,{st:v.st});
 })}
 function edReset(id){const f=S.files.find(x=>x.id===id);if(!f||!f.ed)return;if(!confirm('ویرایش‌های دستی این فایل پاک می‌شود و اطلاعات ربات برمی‌گردد. ادامه می‌دهید؟'))return;Object.keys(f.ed).forEach(k=>{if(f.rv&&k in f.rv)f[k]=f.rv[k]});delete f.ed;delete f.rv;persist();render()}
-function editCus(id){const c=S.cus.find(x=>x.id===id);form('ویرایش مشتری',[{k:'n',l:'نام و نام خانوادگی',v:c.n},{k:'p',l:'موبایل',y:'tel',v:c.p},{k:'ty',l:'دنبال چه هست؟',o:CTY,v:c.ty==='فروش'?'خرید':c.ty},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000,v:String(c.b/1000)},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره',v:c.mr>0?String(c.mr):''},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'date',opt:1,sw:'رهن و اجاره',v:c.tm||''},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)',v:c.a},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS,v:brLabel(c.br)},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1,v:c.ma>0?String(c.ma):''},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1,v:c.my>0?String(c.my):''},{k:'nt',l:'توضیحات (اختیاری)',y:'area',v:c.nt,opt:1}],v=>{Object.assign(c,{n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,tm:v.ty==='رهن و اجاره'?(v.tm||''):undefined,a:v.a,nt:v.nt},cusCrit(v));syncCustomerVisit(c)})}
+function editCus(id){const c=S.cus.find(x=>x.id===id);form('ویرایش مشتری',[{k:'n',l:'نام و نام خانوادگی',v:c.n},{k:'p',l:'موبایل',y:'tel',v:c.p},{k:'ty',l:'دنبال چه هست؟',o:CTY,v:c.ty==='فروش'?'خرید':c.ty},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000,v:String(c.b/1000)},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره',v:c.mr>0?String(c.mr):''},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'jalali',opt:1,sw:'رهن و اجاره',v:jalaliDateValue(c.tm||'')},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)',v:c.a},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS,v:brLabel(c.br)},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1,v:c.ma>0?String(c.ma):''},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1,v:c.my>0?String(c.my):''},{k:'nt',l:'توضیحات (اختیاری)',y:'area',v:c.nt,opt:1}],v=>{Object.assign(c,{n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,tm:v.ty==='رهن و اجاره'?(v.tm||''):undefined,a:v.a,nt:v.nt},cusCrit(v));syncCustomerVisit(c)})}
 function note(id){const c=S.cus.find(x=>x.id===id);form('یادداشت: '+esc(c.n),[{k:'nt',l:'توضیحات',y:'area',v:c.nt,opt:1}],v=>{c.nt=v.nt})}
 /* سال ساخت فایل از فرم (خالی = ۰ یعنی نامشخص) */
 function yearIn(v){if(!v.y)return 0;const y=normYear(v.y);if(!y)throw new Error('سال ساخت را درست بنویسید (مثلاً ۱۴۰۰)');return y}
@@ -744,7 +754,7 @@ function cusCrit(v){
  if(v.my&&!my)throw new Error('سال ساخت را درست بنویسید (مثلاً ۱۴۰۰)');
  return{br:brFromLabel(v.br),ma:ma,my:my};
 }
-function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'date',opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)'},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
+function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'jalali',opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)'},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
  v=>S.cus.unshift(Object.assign({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,tm:v.ty==='رهن و اجاره'?(v.tm||''):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]},cusCrit(v))))}
 const visCmp=(a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))||String(a.t||'').localeCompare(String(b.t||''));
 function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ (خالی یعنی امروز)',y:'date',v:todayStr(),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
@@ -1263,7 +1273,7 @@ crm(){
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
     <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
-    ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(new Date(c.tm+'T00:00:00').toLocaleDateString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}))}</div>`:''}
+    ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(N(jalaliDateValue(c.tm)))}</div>`:''}
     <div class="crm-customer-actions"><button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
