@@ -211,6 +211,7 @@ nav button.on{color:#58b900!important;background:transparent!important}
 #crm-page .crm-customer-criteria{font-size:14px;line-height:1.8;color:var(--tx)}
 #crm-page .crm-customer-area{font-size:13px;line-height:1.8;color:var(--mu);overflow-wrap:anywhere}
 #crm-page .crm-customer-match{display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+#crm-page .crm-customer-time{font-size:13px;line-height:1.4;color:var(--mu);white-space:nowrap;text-align:center}
 #crm-page .crm-customer-match b{font-size:15px;color:var(--ok)}
 #crm-page .crm-customer-match small{font-size:12px;color:var(--mu)}
 #crm-page .crm-customer-actions{display:flex;align-items:center;gap:5px}
@@ -246,6 +247,7 @@ nav button.on{color:#58b900!important;background:transparent!important}
  #crm-page .crm-customer-area{grid-column:1;grid-row:4;display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:0;font-size:13px;line-height:1.4;min-width:0}
  #crm-page .crm-customer-presented{white-space:nowrap;color:var(--mu)}
  #crm-page .crm-customer-match{grid-column:2;grid-row:1;align-items:flex-end;justify-content:center;gap:0;min-width:0}
+ #crm-page .crm-customer-time{grid-column:2;grid-row:2;align-self:start;justify-self:end;text-align:right;min-width:0}
  #crm-page .crm-match-count{font-size:14px;line-height:1.4;white-space:nowrap}
  #crm-page .crm-customer-match b{font-size:14px}
  #crm-page .crm-customer-match small{font-size:12px}
@@ -1261,7 +1263,7 @@ crm(){
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
     <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
-    ${rentPath&&c.tm?`<div class="crm-customer-area"><span class="crm-customer-area-name">زمان جابه‌جایی: ${esc(dateFa(c.tm))}</span></div>`:''}
+    ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(new Date(c.tm+'T00:00:00').toLocaleDateString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}))}</div>`:''}
     <div class="crm-customer-actions"><button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
