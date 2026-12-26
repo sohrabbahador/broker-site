@@ -729,7 +729,7 @@ function editFile(id){const f=S.files.find(x=>x.id===id);if(!f)return;form('وی
  Object.assign(f,nv,{st:v.st});
 })}
 function edReset(id){const f=S.files.find(x=>x.id===id);if(!f||!f.ed)return;if(!confirm('ویرایش‌های دستی این فایل پاک می‌شود و اطلاعات ربات برمی‌گردد. ادامه می‌دهید؟'))return;Object.keys(f.ed).forEach(k=>{if(f.rv&&k in f.rv)f[k]=f.rv[k]});delete f.ed;delete f.rv;persist();render()}
-function editCus(id){const c=S.cus.find(x=>x.id===id);form('ویرایش مشتری',[{k:'n',l:'نام و نام خانوادگی',v:c.n},{k:'p',l:'موبایل',y:'tel',v:c.p},{k:'ty',l:'دنبال چه هست؟',o:CTY,v:c.ty==='فروش'?'خرید':c.ty},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000,v:String(c.b/1000)},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره',v:c.mr>0?String(c.mr):''},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)',v:c.a},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS,v:brLabel(c.br)},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1,v:c.ma>0?String(c.ma):''},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1,v:c.my>0?String(c.my):''},{k:'nt',l:'توضیحات (اختیاری)',y:'area',v:c.nt,opt:1}],v=>Object.assign(c,{n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt},cusCrit(v)))}
+function editCus(id){const c=S.cus.find(x=>x.id===id);form('ویرایش مشتری',[{k:'n',l:'نام و نام خانوادگی',v:c.n},{k:'p',l:'موبایل',y:'tel',v:c.p},{k:'ty',l:'دنبال چه هست؟',o:CTY,v:c.ty==='فروش'?'خرید':c.ty},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000,v:String(c.b/1000)},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره',v:c.mr>0?String(c.mr):''},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'date',opt:1,sw:'رهن و اجاره',v:c.tm||''},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)',v:c.a},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS,v:brLabel(c.br)},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1,v:c.ma>0?String(c.ma):''},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1,v:c.my>0?String(c.my):''},{k:'nt',l:'توضیحات (اختیاری)',y:'area',v:c.nt,opt:1}],v=>{Object.assign(c,{n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,tm:v.ty==='رهن و اجاره'?(v.tm||''):undefined,a:v.a,nt:v.nt},cusCrit(v));syncCustomerVisit(c)})}
 function note(id){const c=S.cus.find(x=>x.id===id);form('یادداشت: '+esc(c.n),[{k:'nt',l:'توضیحات',y:'area',v:c.nt,opt:1}],v=>{c.nt=v.nt})}
 /* سال ساخت فایل از فرم (خالی = ۰ یعنی نامشخص) */
 function yearIn(v){if(!v.y)return 0;const y=normYear(v.y);if(!y)throw new Error('سال ساخت را درست بنویسید (مثلاً ۱۴۰۰)');return y}
@@ -742,8 +742,8 @@ function cusCrit(v){
  if(v.my&&!my)throw new Error('سال ساخت را درست بنویسید (مثلاً ۱۴۰۰)');
  return{br:brFromLabel(v.br),ma:ma,my:my};
 }
-function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)'},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
- v=>S.cus.unshift(Object.assign({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]},cusCrit(v))))}
+function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'date',opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)'},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
+ v=>S.cus.unshift(Object.assign({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,tm:v.ty==='رهن و اجاره'?(v.tm||''):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]},cusCrit(v))))}
 const visCmp=(a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))||String(a.t||'').localeCompare(String(b.t||''));
 function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ (خالی یعنی امروز)',y:'date',v:todayStr(),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
  v=>{S.vis.push({t:v.t,dt:v.dt||todayStr(),c:v.c,f:v.f,d:false});S.vis.sort(visCmp)})}
@@ -773,6 +773,16 @@ function logP(id,wa){
  if(wa)window.open('https://wa.me/98'+c.p.replace(/^0/,'')+'?text='+encodeURIComponent($('#ta').value),'_blank');
  $('#dlg').close();persist();render();
 }
+function syncCustomerVisit(c){
+ const idx=S.vis.findIndex(v=>v.cid===c.id);
+ if(c.s===2){
+  const suitable=(c.pr||[]).map(id=>S.files.find(f=>f.id===id)).filter(Boolean);
+  const fileLabel=suitable.length?suitable[suitable.length-1].t:'فایل مناسب ثبت نشده';
+  if(idx<0)S.vis.push({cid:c.id,t:'—',dt:todayStr(),c:c.n,f:fileLabel,d:false,auto:true});
+  else{S.vis[idx].c=c.n;S.vis[idx].f=fileLabel}
+ }else if(idx>=0){S.vis.splice(idx,1)}
+ S.vis.sort(visCmp);
+}
 function mv(i,d){
  const c=S.cus[i];
  if(c.s===3&&d>0){const act=S.files.filter(f=>f.st==='فعال');
@@ -780,7 +790,7 @@ function mv(i,d){
   const pres=(c.pr||[]).map(id=>labs.find(x=>x.f.id===id)).filter(Boolean),dflt=Math.max(0,...pres.map(x=>x.f.cm||0));
   form('ثبت قرارداد برای '+c.n,[{k:'f',l:'فایل معامله',o:labs.map(x=>x.l).concat('بدون فایل'),v:pres.length?pres[pres.length-1].l:undefined},{k:'cm',l:'کمیسیون دریافتی (به میلیون تومان)',y:'money',u:1,v:dflt?String(dflt):undefined}],
   v=>{c.s=4;c.lc=now();const hit=labs.find(x=>x.l===v.f);S.deals.push({c:c.n,f:v.f,fid:hit?hit.f.id:'',cm:M(+v.cm),d:now()});if(hit)hit.f.st='قرارداد شده'});return}
- c.s=Math.max(0,Math.min(4,c.s+d));c.lc=now();persist();render();
+ c.s=Math.max(0,Math.min(4,c.s+d));c.lc=now();syncCustomerVisit(c);persist();render();
 }
 function touch(id){const c=S.cus.find(x=>x.id===id);if(c){c.lc=now();persist();render()}}
 async function removePropertyPhotos(id){
@@ -1251,6 +1261,7 @@ crm(){
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
     <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
+    ${rentPath&&c.tm?`<div class="crm-customer-area"><span class="crm-customer-area-name">زمان جابه‌جایی: ${esc(dateFa(c.tm))}</span></div>`:''}
     <div class="crm-customer-actions"><button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
@@ -1341,6 +1352,7 @@ club(){
  <div id="club-list" class="club-list">${clubListHtml()}</div>`;
 },
 vis(){
+ S.cus.filter(c=>c.s===2).forEach(syncCustomerVisit);S.vis=S.vis.filter(v=>!v.auto||S.cus.some(c=>c.id===v.cid&&c.s===2));
  return `<div class="bar"><h2 style="margin:0">بازدیدهای امروز</h2><button class="btn" onclick="addVis()">بازدید جدید</button></div>
  ${(()=>{
   const T=todayStr(),L=S.vis.map((v,i)=>({v,i}));
