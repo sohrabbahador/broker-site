@@ -220,7 +220,7 @@ nav button.on{color:#58b900!important;background:transparent!important}
 #crm-page .crm-customer-actions .crm-bale-toggle{min-height:27px;padding:4px 8px;border:1px solid #cfe8d5;border-radius:4px;background:#eaf6ed;color:#218348;font:inherit;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
 #crm-page .crm-customer-actions .crm-bale-toggle.is-nonmember{border-color:#f0cccc;background:#fff0f0;color:#c34242}
 #crm-page .crm-customer-actions .crm-bale-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-#crm-page .crm-customer-actions .crm-bale-toggle{position:relative}
+#crm-page .crm-customer-actions .crm-bale-toggle{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 #crm-page .crm-customer-actions .crm-bale-toggle.show-membership-date::after{content:attr(data-membership-date);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);z-index:30;padding:6px 9px;border-radius:4px;background:#26332b;color:#fff;font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none}
 #crm-page .crm-match-count{appearance:none;border:0;background:transparent;padding:2px 0;color:var(--ok);font:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}
 #crm-page .crm-match-count:active{opacity:.72}
@@ -1237,7 +1237,7 @@ function crmBaleHoldStart(e,btn,id){
   btn.dataset.membershipDate=crmBaleDateLabel(c);
   btn.classList.add('show-membership-date');
   btn._holdTriggered=true;
- },600);
+ },420);
 }
 function crmBaleHoldEnd(btn){
  clearTimeout(crmBaleHoldTimer);crmBaleHoldTimer=null;
@@ -1315,7 +1315,7 @@ crm(){
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
     <div class="crm-customer-match"><button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button></div>
     ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(N(jalaliDateValue(c.tm)))}</div>`:''}
-    <div class="crm-customer-actions">${rentPath?`<button type="button" class="crm-bale-toggle${c.baleMember?'':' is-nonmember'}" aria-pressed="${c.baleMember?'true':'false'}" aria-label="وضعیت عضویت در کانال بله: ${c.baleMember?'عضو':'غیرعضو'}" onpointerdown="crmBaleHoldStart(event,this,'${c.id}')" onpointerup="crmBaleHoldEnd(this)" onpointercancel="crmBaleHoldEnd(this)" onclick="event.stopPropagation();crmBalePointerClick(event,'${c.id}',this)">${c.baleMember?'عضو':'غیرعضو'}</button>`:''}<button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
+    <div class="crm-customer-actions">${rentPath?`<button type="button" class="crm-bale-toggle${c.baleMember?'':' is-nonmember'}" aria-pressed="${c.baleMember?'true':'false'}" aria-label="وضعیت عضویت در کانال بله: ${c.baleMember?'عضو':'غیرعضو'}" oncontextmenu="event.preventDefault();return false" onpointerdown="crmBaleHoldStart(event,this,'${c.id}')" onpointerup="crmBaleHoldEnd(this)" onpointerleave="crmBaleHoldEnd(this)" onpointercancel="crmBaleHoldEnd(this)" onclick="event.stopPropagation();crmBalePointerClick(event,'${c.id}',this)">${c.baleMember?'عضو':'غیرعضو'}</button>`:''}<button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
     <div class="crm-detail-box"><small>آخرین تماس</small><b>${lastContact}</b></div>${crit?`<div class="crm-detail-box"><small>معیارهای دقیق‌تر</small><b>${esc(crit)}</b></div>`:''}${areaList.length>1?`<div class="crm-detail-box"><small>محله‌ها</small><b>${esc(areaList.join(' · '))}</b></div>`:''}
