@@ -309,7 +309,7 @@ function chkSnap(d){
  ['files','cus','vis','deals'].forEach(k=>{if(d[k]!==undefined&&!Array.isArray(d[k]))throw new Error('bad snapshot')});
  if(!Array.isArray(d.files)&&!Array.isArray(d.cus))throw new Error('bad snapshot');
 }
-function backup(){const b=new Blob([JSON.stringify(Object.assign(snap(),{__club:clubExport()}))],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='broker-amlak-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+function backup(){const b=new Blob([JSON.stringify(Object.assign(snap(),{__club:clubExport()}))],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='broker-amlak-backup-'+toJalali(Date.parse(todayStr())).replace(/\//g,'-')+'.json';a.click()}
 function restoreData(d,club){
  chkSnap(d);
  try{localStorage.setItem(PREV_KEY,JSON.stringify({app:snap(),club:clubExport(),t:Date.now()}))}catch(e){throw new Error('فضای ذخیره‌سازی برای نگه‌داشتن نسخه فعلی کافی نیست')}
@@ -364,7 +364,7 @@ async function cbRestoreForm(){
  try{
   const d=await cbFetch('/crm/backup?list=1'),items=Array.isArray(d.items)?d.items:[];
   if(!items.length){stat('⚠ هنوز پشتیبان ابری وجود ندارد','#b65c61');return}
-  const when=t=>new Date(t).toLocaleString('fa-IR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const when=t=>new Date(t).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const labels=items.map((x,i)=>(i+1)+') '+(i===0?'آخرین نسخه':'نسخه قبلی')+' — '+when(x.t)+' — '+N(x.count||0)+' مورد');
   stat('');
   form('بازیابی از پشتیبان ابری',[{k:'v',l:'کدام نسخه؟ (همه‌ی اطلاعات فعلی پنل با آن جایگزین می‌شود؛ نسخه‌ی فعلی نگه داشته می‌شود)',o:labels,v:labels[0]}],v=>{
@@ -385,7 +385,7 @@ async function cbRestore(id){
  }catch(e){stat('⚠ بازیابی از پشتیبان ابری انجام نشد','#b65c61');logErr({place:'پشتیبان ابری',sev:'medium',msg:String(e&&e.message||e)})}
 }
 function cbText(){
- const l=cbLast(),when=t=>new Date(t).toLocaleString('fa-IR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const l=cbLast(),when=t=>new Date(t).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  if(!crmKey())return 'پشتیبان ابری خودکار با وارد کردن کلید ربات‌ها فعال می‌شود.';
  return (l?'آخرین پشتیبان ابری: '+when(l.t):'هنوز پشتیبان ابری گرفته نشده.')+(CB.msg?' · '+CB.msg:'');
 }
@@ -405,6 +405,20 @@ function buildUserData(files){
 }
 const b64utf=t=>{const r=atob(String(t).replace(/\s/g,'')),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new TextDecoder().decode(u)};
 /* انتشار user/data.json؛ اگر تنظیمات نمایش/بنر هنوز در این پنل ثبت نشده، از نسخه‌ی فعلی سایت گرفته می‌شود تا چیزی پاک نشود */
+/* محافظ انتشار: پنل خالی، تازه‌نصب یا دارای داده‌ی نمونه فایل‌های سایت را بازنویسی نکند */
+async function pubGuard(c,br,H,ask){
+ const smp=sample().files;
+ if(S.files.some(f=>!f.bk&&f.st==='فعال'&&f.pub!==false&&smp.some(x=>x.id===f.id&&x.t===f.t))){stat('⚠ انتشار متوقف شد: فایل‌های «داده نمونه» را اول حذف کنید','#b65c61');return false}
+ const g=await fetch('https://api.github.com/repos/'+c.repo+'/contents/user/data.json?ref='+encodeURIComponent(br)+'&_='+Date.now(),{headers:H,cache:'no-store'});
+ if(g.status===404)return true;
+ if(!g.ok)throw new Error('S'+g.status);
+ let ids=[];const j=await g.json();try{ids=(JSON.parse(b64utf(j.content)).files||[]).map(f=>String(f.id))}catch(e){}
+ const mine=new Set(S.files.map(f=>String(f.id)).concat(c.ids||[]));
+ const lost=ids.length>0&&!ids.some(i=>mine.has(i)),blank=!c.ids&&!S.files.some(f=>!f.bk)&&!S.cus.length;
+ if(!lost&&!blank)return true;
+ if(ask&&confirm('هشدار: این پنل فایل‌های فعلی سایت را ندارد و انتشار، آن‌ها را از سایت و اپ پاک می‌کند. اگر گوشی جدید است «لغو» را بزنید و اول پشتیبان را بازیابی کنید. با این حال منتشر شود؟'))return true;
+ stat('⚠ انتشار متوقف شد: این پنل فایل‌های سایت را ندارد؛ اول پشتیبان را بازیابی کنید','#b65c61');return false;
+}
 async function pubUserData(c,br,H){
  const api='https://api.github.com/repos/'+c.repo+'/contents/user/data.json';
  for(let i=0;i<2;i++){
@@ -421,7 +435,7 @@ async function pubUserData(c,br,H){
   const bytes=new TextEncoder().encode(txt);let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));
   const body={message:'update user app data',content:btoa(bin),branch:br};if(sha)body.sha=sha;
   const r=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(body)});
-  if(r.ok){const cur=ghc();if(cur){cur.ul=hsh(txt);ghs(cur)}return true}
+  if(r.ok){const cur=ghc();if(cur){cur.ul=hsh(txt);cur.ids=data.files.map(f=>String(f.id));ghs(cur)}return true}
   if(r.status!==409&&r.status!==422)throw new Error('S'+r.status);
  }
  return false;
@@ -434,12 +448,13 @@ async function pubUserIfChanged(c){
  PB=true;stat('… در حال انتشار در اپ کاربران');
  try{
   const br=await ghBranch(c),H={Authorization:'Bearer '+c.tk,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(!await pubGuard(c,br,H,false))return;
   const ok=await pubUserData(c,br,H);
   stat(ok?'✓ اپ کاربران به‌روز شد':'⚠ انتشار اپ کاربران کامل نشد؛ دوباره امتحان می‌شود',ok?'':'#b65c61');
  }catch(e){const m=String(e.message);logErr({place:'انتشار اپ کاربران',sev:'high',msg:m});stat('⚠ انتشار اپ کاربران انجام نشد (اینترنت یا توکن)','#b65c61')}
  finally{PB=false}
 }
-async function pubSite(force){
+async function pubSite(force,ask){
  const c=ghc();if(!c){stat('⚠ اول «اتصال به سایت» را انجام دهید','#b65c61');return}
  const html=buildShowcase(S.files,S.prof),h=hsh(html);
  if(!force&&c.last===h){await pubUserIfChanged(c);return}
@@ -448,6 +463,7 @@ async function pubSite(force){
  try{
   const br=await ghBranch(c),api='https://api.github.com/repos/'+c.repo+'/contents/index.html',H={Authorization:'Bearer '+c.tk,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   const bytes=new TextEncoder().encode(html);let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));
+  if(!await pubGuard(c,br,H,ask))return false;
   for(let i=0;i<2;i++){
    const g=await fetch(api+'?ref='+encodeURIComponent(br)+'&_='+Date.now(),{headers:H,cache:'no-store'});
    if(!g.ok)throw new Error('S'+g.status);
@@ -585,7 +601,7 @@ function setupGH(){form('اتصال به سایت',[{k:'tk',l:'توکن GitHub (
 function ghAuto(){const c=ghc();if(c){c.auto=c.auto?0:1;ghs(c);render()}}
 function ghOff(){localStorage.removeItem(GK);render()}
 function seed(){const x=sample();S.files=x.files;S.cus=x.cus;S.vis=x.vis;normVis();persist();render()}
-const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const todayStr=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const normTxt=s=>String(s==null?'':s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[\u200f\u200e]/g,'').replace(/\s+/g,' ').trim();
 const AREA_ANY=/^(همه|هر ?جا|فرقی ندارد|مهم نیست|تهران)$/,AREA_STOP=['آباد','شهر','شهرک','بلوار','خیابان','کوچه','میدان','منطقه','محله','نزدیک','و','در'];
 /* محله‌ی مورد نظر مشتری با آدرس و عنوان فایل سنجیده می‌شود؛ محله‌ی خالی یا کلی یعنی هر جا */
@@ -659,7 +675,7 @@ const crmBudgetMatch=(c,f)=>fitsLoose(c,f)&&(CUS_KIND(c)!=='buy'||fileAmount(f,'
 const crmCustomerActive=c=>!!c&&!c.archived;
 const customerMatches=c=>{if(!crmCustomerActive(c))return[];const k=CUS_KIND(c);return S.files.filter(f=>fits(c,f)).sort((x,y)=>fileAmount(y,k)-fileAmount(x,k))};
 const nm=c=>customerMatches(c).length,nc=f=>S.cus.filter(c=>crmCustomerActive(c)&&c.s<4&&fits(c,f)).length,nl=c=>crmCustomerActive(c)?S.files.filter(f=>fitsLoose(c,f)&&!fits(c,f)).length:0;
-function customerDate(c){const ts=c.createdAt||(/^c\d{13}$/.test(c.id||'')?Number(String(c.id).slice(1)):0);if(!ts)return '—';try{return new Date(ts).toLocaleDateString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){return '—'}}
+function customerDate(c){const ts=c.createdAt||(/^c\d{13}$/.test(c.id||'')?Number(String(c.id).slice(1)):0);if(!ts)return '—';try{return new Date(ts).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){return '—'}}
 const rentPriceText=f=>{const a=rentAmounts(f);return a.d>0?'رهن '+fmt(a.d)+(a.m>0?' · اجاره '+fmt(a.m):''):fmt(Number(f.p||f.price||0))};
 function crmMatchItem(c,f,why){
  const priceText=f.ty==='رهن و اجاره'?rentPriceText(f):fmt(Number(f.p||f.price||0)),shown=(c.pr||[]).indexOf(f.id)>-1,tags=why?[]:okTags(c,f);
@@ -682,18 +698,26 @@ const fc=()=>{
  return Math.round(sum);
 };
 const due=()=>S.cus.filter(c=>crmCustomerActive(c)&&c.s<4&&ago(c.lc)>=3);
-document.getElementById('dt').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+document.getElementById('dt').textContent=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',day:'numeric',month:'long'}).format(new Date());
 let FM=null;
 const M=x=>x>=1e6?x/1e6:x;
 function jalaliDateValue(value){
- const raw=String(value||'').trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
- const m=raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
- return m?`${m[1]}/${String(m[2]).padStart(2,'0')}/${String(m[3]).padStart(2,'0')}`:raw.replace(/-/g,'/');
+ const raw=String(value||'').trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\u200c\u200e\u200f]/g,'');
+ const m=raw.match(/^(\d{4})\s*[-\/.\u066B\u060C, ]\s*(\d{1,2})\s*[-\/.\u066B\u060C, ]\s*(\d{1,2})$/)||raw.match(/^(1[34]\d{2})(\d{2})(\d{2})$/);
+ return m?`${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}`:raw;
 }
-function jalaliDateValid(value){
- const m=jalaliDateValue(value).match(/^(\d{4})\/(\d{2})\/(\d{2})$/);if(!m)return false;
- const y=+m[1],mo=+m[2],d=+m[3];return y>=1300&&y<=1500&&mo>=1&&mo<=12&&d>=1&&d<=(mo<=6?31:mo<=11?30:30);
+/* تاریخ شمسی و ساعت ایران */
+const IR_TZ='Asia/Tehran';
+function toJalali(ms){const o={};new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);return `${o.year}/${o.month}/${o.day}`}
+/* شمسی → میلادی (فقط برای ذخیره‌ی داخلی)؛ تاریخ ناموجود مقدار خالی برمی‌گرداند */
+function jalaliToIso(value){
+ const s=jalaliDateValue(value),m=s.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);if(!m)return '';
+ const y=+m[1],mo=+m[2],d=+m[3];if(y<1300||y>1500||mo<1||mo>12||d<1||d>31)return '';
+ const t=Date.UTC(y+621,2,21)+((mo<=6?(mo-1)*31:186+(mo-7)*30)+d-1)*DAY;
+ for(const k of [0,-1,1,-2,2])if(toJalali(t+k*DAY)===s)return new Date(t+k*DAY).toISOString().slice(0,10);
+ return '';
 }
+function jalaliDateValid(value){return !!jalaliToIso(value)}
 function form(title,fields,save){
  const d=$('#dlg');FM=save;
  d.innerHTML=`<div id="fm"><h3>${title}</h3>${fields.map(f=>`<label${f.sw?` data-sw="${f.sw}"`:''}>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.y==='area'?`<textarea name="${f.k}" data-opt="1" style="height:${f.h||90}px">${esc(f.v||'')}</textarea>`:f.y==='jalali'?`<input name="${f.k}" value="${esc(jalaliDateValue(f.v||''))}" ${f.opt?'data-opt="1"':''} type="text" inputmode="numeric" dir="ltr" placeholder="۱۴۰۵/۱۰/۰۵" autocomplete="off">`:f.y==='money'?`<input name="${f.k}" data-money="1" data-u="${f.u||1}"${f.opt?' data-opt="1"':''} value="${esc(f.v||'')}" autocomplete="off" oninput="mw(this)" placeholder="${f.u===1000?'مثلاً ۲٫۵ یعنی دو و نیم میلیارد؛ یا «۶۰۰ میلیون»':'مثلاً ۱۸۰ یعنی صد و هشتاد میلیون'}"><small class="mw"></small>`:`<input name="${f.k}" value="${esc(f.v||'')}" ${f.opt?'data-opt="1"':''} type="${f.y==='number'?'text':(f.y||'text')}" ${f.y==='number'?'inputmode="decimal" data-num="1"':''} ${f.y==='number'||f.y==='tel'?'data-n="1"':''}>`}</label>`).join('')}<p id="fe" class="meta" style="color:#b65c61;margin:0"></p><div class="row"><button class="btn" onclick="fmOk()">ذخیره</button><button class="btn ghost" onclick="$('#dlg').close()">انصراف</button></div></div>`;
@@ -703,10 +727,10 @@ function form(title,fields,save){
 function fmOk(){
  const els=[...$('#fm').querySelectorAll('input,select,textarea')],v={};let bad=null;
  els.forEach(e=>{const r=e.value.trim();
-  if(e.name==='tm'&&e.getAttribute('placeholder')==='۱۴۰۵/۱۰/۰۵'){v[e.name]=jalaliDateValue(r);if(r&&!jalaliDateValid(r)&&!bad)bad=e}
+  if((e.name==='tm'||e.name==='dt')&&e.getAttribute('placeholder')==='۱۴۰۵/۱۰/۰۵'){v[e.name]=jalaliDateValue(r);if(r&&!jalaliDateValid(r)&&!bad)bad=e}
   else if(e.dataset.money){const p=r?parseMoney(r,+e.dataset.u||1):null;v[e.name]=p==null?'':String(p);if(!bad&&p==null&&!e.dataset.opt)bad=e}
   else{v[e.name]=e.dataset.n?r.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)):r;if(!bad&&((!v[e.name]&&!e.dataset.opt)||(e.dataset.num&&v[e.name]&&isNaN(+v[e.name]))))bad=e}});
- if(bad){$('#fe').textContent=bad.dataset.money?'مبلغ را به عدد یا حروف درست بنویسید (مثلاً ۲۵۰۰ یا دو میلیارد و پانصد میلیون).':(bad.name==='tm'?'تاریخ جابه‌جایی را به شمسی و به شکل ۱۴۰۵/۱۰/۰۵ وارد کنید.':'همه‌ی فیلدها را درست پر کنید (عددها فقط با رقم).');bad.focus();return}
+ if(bad){$('#fe').textContent=bad.dataset.money?'مبلغ را به عدد یا حروف درست بنویسید (مثلاً ۲۵۰۰ یا دو میلیارد و پانصد میلیون).':(bad.name==='dt'?'تاریخ بازدید را به شمسی و به شکل ۱۴۰۵/۱۰/۰۵ وارد کنید.':bad.name==='tm'?'تاریخ جابه‌جایی را به شمسی و به شکل ۱۴۰۵/۱۰/۰۵ وارد کنید.':'همه‌ی فیلدها را درست پر کنید (عددها فقط با رقم).');bad.focus();return}
  try{FM(v);$('#dlg').close();persist();render()}catch(e){$('#fe').textContent='خطا: '+e.message}
 }
 const TY=['فروش','رهن و اجاره','خرید','تهاتر'],CTY=['خرید','رهن و اجاره','تهاتر'],PL={'فروش':'','رهن و اجاره':'رهن ','خرید':'بودجه ','تهاتر':'ارزش '};
@@ -764,10 +788,10 @@ function cusCrit(v){
 function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'jalali',opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)'},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
  v=>S.cus.unshift(Object.assign({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,tm:v.ty==='رهن و اجاره'?(v.tm||''):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]},cusCrit(v))))}
 const visCmp=(a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))||String(a.t||'').localeCompare(String(b.t||''));
-function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ (خالی یعنی امروز)',y:'date',v:todayStr(),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
- v=>{S.vis.push({t:v.t,dt:v.dt||todayStr(),c:v.c,f:v.f,d:false});S.vis.sort(visCmp)})}
+function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ شمسی (خالی یعنی امروز)',y:'jalali',v:toJalali(Date.parse(todayStr())),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
+ v=>{S.vis.push({t:v.t,dt:jalaliToIso(v.dt)||todayStr(),c:v.c,f:v.f,d:false});S.vis.sort(visCmp)})}
 function delVis(i){if(S.cf!=='v'+i){S.cf='v'+i;render();return}S.cf='';S.vis.splice(i,1);persist();render()}
-function dateFa(dt){try{return new Date(dt+'T00:00:00').toLocaleDateString('fa-IR',{month:'long',day:'numeric'})}catch(e){return dt}}
+function dateFa(dt){try{return new Date(dt+'T12:00:00Z').toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran',month:'long',day:'numeric'})}catch(e){return dt}}
 function setGoal(){form('هدف درآمد ماهانه',[{k:'g',l:'هدف ماهانه (به میلیون تومان)',y:'money',u:1}],v=>S.goal=M(+v.g)||S.goal)}
 const msg=f=>{
  const rows=['🏡 '+f.t,'📍 '+f.a],sp=[];
@@ -792,16 +816,24 @@ function logP(id,wa){
  if(wa)window.open('https://wa.me/98'+c.p.replace(/^0/,'')+'?text='+encodeURIComponent($('#ta').value),'_blank');
  $('#dlg').close();persist();render();
 }
+/* روز باقی‌مانده تا جابه‌جایی؛ تاریخ خالی یا نامعتبر = null */
+function tmDays(c){const iso=c.tm?jalaliToIso(c.tm):'';return iso?Math.round((Date.parse(iso)-Date.parse(todayStr()))/DAY):null}
+function tmKey(c){const d=tmDays(c);return d==null?1e9:d}
+function tmAlert(c){const d=tmDays(c);if(d==null||d>10||c.s===4||c.archived)return'';return `<br><b style="color:#b65c61">${d<0?'مهلت گذشته':d===0?'مهلت امروز':N(d)+' روز تا جابه‌جایی'}</b>`}
 function syncCustomerVisit(c){
- const idx=S.vis.findIndex(v=>v.cid===c.id);
+ let v=S.vis.find(x=>x.cid===c.id&&x.auto);
  if(c.s===2){
   const suitable=(c.pr||[]).map(id=>S.files.find(f=>f.id===id)).filter(Boolean);
   const fileLabel=suitable.length?suitable[suitable.length-1].t:'فایل مناسب ثبت نشده';
-  if(idx<0)S.vis.push({cid:c.id,t:'—',dt:todayStr(),c:c.n,f:fileLabel,d:false,auto:true});
-  else{S.vis[idx].c=c.n;S.vis[idx].f=fileLabel}
- }else if(idx>=0){S.vis.splice(idx,1)}
+  if(!v){v=S.vis.find(x=>x.cid===c.id&&!x.d&&x.dt>=todayStr());if(v)v.auto=true}
+  if(!v)S.vis.push({cid:c.id,t:'—',dt:todayStr(),c:c.n,p:c.p,f:fileLabel,d:false,auto:true});
+  else{v.c=c.n;v.p=c.p;v.f=fileLabel}
+ }else if(v){v.auto=false;v.p=c.p}
  S.vis.sort(visCmp);
 }
+function editVis(i){const x=S.vis[i];if(!x)return;
+ form('ویرایش زمان بازدید: '+esc(x.c),[{k:'t',l:'ساعت (اختیاری)',y:'time',v:x.t==='—'?'':x.t,opt:1},{k:'dt',l:'تاریخ شمسی',y:'jalali',v:toJalali(Date.parse(x.dt))}],
+  v=>{x.t=v.t||'—';x.dt=jalaliToIso(v.dt)||x.dt;S.vis.sort(visCmp)})}
 function mv(i,d){
  const c=S.cus[i];
  if(c.s===3&&d>0){const act=S.files.filter(f=>f.st==='فعال');
@@ -1171,7 +1203,7 @@ async function clubExportXLSX(){
   const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
   for(const [name,content] of entries){const nb=enc.encode(name),db=enc.encode(content),crc=crc32(db);const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...nb,...db]);chunks.push(local);central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...nb]));offset+=local.length}
   const centralSize=central.reduce((a,b)=>a+b.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(entries.length),...u16(entries.length),...u32(centralSize),...u32(offset),...u16(0)]);
-  const blob=new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='broker-amlak-contacts-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const blob=new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='broker-amlak-contacts-'+toJalali(Date.parse(todayStr())).replace(/\//g,'-')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   alert(rows.length+' مخاطب در فایل اکسل آماده شد.');
 }
 function clubExportCSV(){
@@ -1180,7 +1212,7 @@ function clubExportCSV(){
  if(!rows.length){alert('مخاطبی برای خروجی گرفتن پیدا نشد.');return}
  const csv='\uFEFFname,mobile\r\n'+rows.map(c=>'"'+String(c.n||'').replace(/"/g,'""')+'","'+String(c.p||'').replace(/"/g,'""')+'"').join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='broker-amlak-contacts-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ a.href=url;a.download='broker-amlak-contacts-'+toJalali(Date.parse(todayStr())).replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 } 
 async function clubCopyContacts(){
  const q=CLUB_QUERY.trim().toLocaleLowerCase('fa');
@@ -1204,7 +1236,7 @@ function clubListHtml(){
  const toolbar=clubSelectionToolbarHtml();
  const visible=L.slice(0,CLUB_RENDER_LIMIT);
  const folders=`<div class="row" style="gap:8px;margin-bottom:8px"><select id="club-rename-select" style="max-width:220px">${clubCategories().map(x=>`<option>${esc(x)}</option>`).join('')}</select><button class="btn ghost sm" onclick="clubRenameCategory($('#club-rename-select').value)">تغییر نام پوشه</button></div>`;
- const cards=visible.map(c=>{const selected=CLUB_SELECTED.has(c.id);return `<article data-club-id="${esc(c.id)}" class="club-contact${selected?' club-selected':''}" onpointerdown="clubPressStart(event,'${c.id}')" onpointerup="clubPressEnd()" onpointerleave="clubPressEnd()" onpointercancel="clubPressEnd()" onclick="clubCardClick(event,'${c.id}')"><div class="club-contact-main">${CLUB_SELECTED.size?`<span class="club-select-mark">${selected?'✓':''}</span>`:''}<strong title="${esc(c.n)}">${esc(c.n)}</strong><a class="club-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><span class="club-category">${esc(c.cat||'عمومی')}</span>${c.convertedTo?'<span class="badge">منتقل‌شده</span>':''}<details class="club-menu"><summary aria-label="عملیات مخاطب" onclick="event.stopPropagation()">⋯</summary><div class="club-menu-items"><button class="btn ghost sm" onclick="event.stopPropagation();clubLog('${c.id}')">ثبت ارتباط</button><button class="btn ghost sm" onclick="event.stopPropagation();clubOpen('${c.id}')">ویرایش</button>${c.convertedTo?'':`<button class="btn sm" onclick="event.stopPropagation();clubConvert('${c.id}')">انتقال به مشتریان</button>`}<button class="btn ghost sm" onclick="event.stopPropagation();clubDelete('${c.id}')">حذف</button></div></details></div>${c.note?`<div class="club-contact-note">${esc(c.note)}</div>`:''}${(c.history||[]).length?`<div class="club-contact-history">آخرین ارتباط: ${new Date(c.history[0].at).toLocaleDateString('fa-IR')} · ${esc(c.history[0].text)}</div>`:'<div class="club-contact-history">هنوز سابقه ارتباطی ثبت نشده است.</div>'}</article>`}).join('');
+ const cards=visible.map(c=>{const selected=CLUB_SELECTED.has(c.id);return `<article data-club-id="${esc(c.id)}" class="club-contact${selected?' club-selected':''}" onpointerdown="clubPressStart(event,'${c.id}')" onpointerup="clubPressEnd()" onpointerleave="clubPressEnd()" onpointercancel="clubPressEnd()" onclick="clubCardClick(event,'${c.id}')"><div class="club-contact-main">${CLUB_SELECTED.size?`<span class="club-select-mark">${selected?'✓':''}</span>`:''}<strong title="${esc(c.n)}">${esc(c.n)}</strong><a class="club-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a><span class="club-category">${esc(c.cat||'عمومی')}</span>${c.convertedTo?'<span class="badge">منتقل‌شده</span>':''}<details class="club-menu"><summary aria-label="عملیات مخاطب" onclick="event.stopPropagation()">⋯</summary><div class="club-menu-items"><button class="btn ghost sm" onclick="event.stopPropagation();clubLog('${c.id}')">ثبت ارتباط</button><button class="btn ghost sm" onclick="event.stopPropagation();clubOpen('${c.id}')">ویرایش</button>${c.convertedTo?'':`<button class="btn sm" onclick="event.stopPropagation();clubConvert('${c.id}')">انتقال به مشتریان</button>`}<button class="btn ghost sm" onclick="event.stopPropagation();clubDelete('${c.id}')">حذف</button></div></details></div>${c.note?`<div class="club-contact-note">${esc(c.note)}</div>`:''}${(c.history||[]).length?`<div class="club-contact-history">آخرین ارتباط: ${new Date(c.history[0].at).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'})} · ${esc(c.history[0].text)}</div>`:'<div class="club-contact-history">هنوز سابقه ارتباطی ثبت نشده است.</div>'}</article>`}).join('');
  return folders+`<div id="club-selection-toolbar">${toolbar}</div>`+(cards||'<p class="empty">مخاطبی با این مشخصات پیدا نشد.</p>')+(L.length>visible.length?`<button class="btn ghost" style="width:100%;margin-top:8px" onclick="clubShowMore()">نمایش ${N(Math.min(80,L.length-visible.length))} مخاطب بعدی · باقی‌مانده ${N(L.length-visible.length)}</button>`:'');
 }
 
@@ -1233,13 +1265,13 @@ function crmSetArchived(id,archived){
 function crmArchiveDate(c){
  if(!c||!c.archivedAt)return '—';
  const d=new Date(c.archivedAt);
- return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'});
+ return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'});
 }
 function crmBaleDateLabel(c){
  if(!c||!c.baleMember)return 'عضو کانال بله نیست';
  if(!c.baleMemberAt)return 'تاریخ عضویت ثبت نشده';
  const d=new Date(c.baleMemberAt);if(Number.isNaN(d.getTime()))return 'تاریخ عضویت ثبت نشده';
- return 'تاریخ عضویت: '+new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+ return 'تاریخ عضویت: '+new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 }
 let crmBaleHoldTimer=null;
 function crmBaleHoldStart(e,btn,id){
@@ -1272,7 +1304,7 @@ function crmToggleBaleMember(id,btn){
  persist();
 }
 function crmFilter(){const root=document.querySelector('#crm-page');if(!root)return;const q=String(CRM_QUERY||'').trim().toLocaleLowerCase('fa'),stage=CRM_STAGE;const cards=[...root.querySelectorAll('.crm-customer-card')];let visible=0;cards.forEach(card=>{const okStage=stage==='all'||(stage==='pri'?card.dataset.pri==='1':card.dataset.stage===stage);const okText=!q||(card.dataset.search||'').toLocaleLowerCase('fa').includes(q);card.hidden=!(okStage&&okText);if(!card.hidden)visible++});const count=root.querySelector('.crm-visible-count');if(count)count.textContent=N(visible)+' مشتری نمایش داده می‌شود';const empty=root.querySelector('.crm-empty');if(empty)empty.hidden=visible>0}
-function crmSort(v){CRM_SORT=v;const root=document.querySelector('#crm-page .crm-customer-list');if(!root)return;const cards=[...root.querySelectorAll('.crm-customer-card')];cards.sort((a,b)=>v==='pri'?(Number(b.dataset.pri||0)-Number(a.dataset.pri||0)||Number(b.dataset.date)-Number(a.dataset.date)):v==='matches'?Number(b.dataset.matches)-Number(a.dataset.matches):v==='name'?a.dataset.name.localeCompare(b.dataset.name,'fa'):Number(b.dataset.date)-Number(a.dataset.date));cards.forEach(c=>root.appendChild(c));crmFilter()}
+function crmSort(v){CRM_SORT=v;const root=document.querySelector('#crm-page .crm-customer-list');if(!root)return;const cards=[...root.querySelectorAll('.crm-customer-card')];cards.sort((a,b)=>v==='tm'?(Number(a.dataset.tm)-Number(b.dataset.tm)||Number(b.dataset.date)-Number(a.dataset.date)):v==='pri'?(Number(b.dataset.pri||0)-Number(a.dataset.pri||0)||Number(b.dataset.date)-Number(a.dataset.date)):v==='matches'?Number(b.dataset.matches)-Number(a.dataset.matches):v==='name'?a.dataset.name.localeCompare(b.dataset.name,'fa'):Number(b.dataset.date)-Number(a.dataset.date));cards.forEach(c=>root.appendChild(c));crmFilter()}
 const V={
 dash(){
  const e=!(S.files.length+S.cus.length+S.vis.length+S.deals.length),r=rl(),pc=Math.min(100,Math.round(r/S.goal*100)),d=due();
@@ -1316,19 +1348,19 @@ crm(){
  const countStage=n=>customers.filter(x=>x.c.s===n).length;
  const inProgress=customers.filter(x=>x.c.s>0&&x.c.s<4).length;
  const contracted=countStage(4);
- const sorted=customers.slice().sort((a,b)=>{const ta=Number(a.c.createdAt||(/^c\d{13}$/.test(a.c.id||'')?String(a.c.id).slice(1):0))||0,tb=Number(b.c.createdAt||(/^c\d{13}$/.test(b.c.id||'')?String(b.c.id).slice(1):0))||0;return CRM_SORT==='pri'?((b.c.pri?1:0)-(a.c.pri?1:0)||tb-ta):CRM_SORT==='matches'?(nm(b.c)-nm(a.c)||tb-ta):CRM_SORT==='name'?String(a.c.n||'').localeCompare(String(b.c.n||''),'fa'):tb-ta});
+ const sorted=customers.slice().sort((a,b)=>{const ta=Number(a.c.createdAt||(/^c\d{13}$/.test(a.c.id||'')?String(a.c.id).slice(1):0))||0,tb=Number(b.c.createdAt||(/^c\d{13}$/.test(b.c.id||'')?String(b.c.id).slice(1):0))||0;return CRM_SORT==='tm'?(tmKey(a.c)-tmKey(b.c)||tb-ta):CRM_SORT==='pri'?((b.c.pri?1:0)-(a.c.pri?1:0)||tb-ta):CRM_SORT==='matches'?(nm(b.c)-nm(a.c)||tb-ta):CRM_SORT==='name'?String(a.c.n||'').localeCompare(String(b.c.n||''),'fa'):tb-ta});
  const cards=sorted.map(({c,i})=>{
   const matches=nm(c),loose=nl(c),ts=Number(c.createdAt||(/^c\d{13}$/.test(c.id||'')?String(c.id).slice(1):0))||0;
   const search=[c.n,c.p,c.a,c.ty,cusBudgetText(c),c.nt||'',STAGES[c.s]||''].join(' ');
   const stageClass='s'+Math.max(0,Math.min(4,Number(c.s)||0));
-  const lastContact=c.lc?new Date(c.lc).toLocaleDateString('fa-IR')+' · '+N(ago(c.lc))+' روز قبل':'ثبت نشده',crit=cusCritText(c),areaList=cusAreas(c);
-  return `<article class="crm-customer-card" data-customer-id="${esc(c.id)}" data-pri="${c.pri?1:0}" data-stage="${Number(c.s)||0}" data-date="${ts}" data-matches="${matches}" data-name="${esc(c.n||'')}" data-search="${esc(search)}">
+  const lastContact=c.lc?new Date(c.lc).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'})+' · '+N(ago(c.lc))+' روز قبل':'ثبت نشده',crit=cusCritText(c),areaList=cusAreas(c);
+  return `<article class="crm-customer-card" data-customer-id="${esc(c.id)}" data-pri="${c.pri?1:0}" data-stage="${Number(c.s)||0}" data-date="${ts}" data-tm="${tmKey(c)}" data-matches="${matches}" data-name="${esc(c.n||'')}" data-search="${esc(search)}">
    <div class="crm-customer-summary">
     <div class="crm-customer-identity"><div class="crm-customer-name-line">${priBtn('c',c)}<div class="crm-customer-name">${esc(c.n||'بدون نام')}</div>${c.p?`<a class="crm-customer-phone" dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a>`:''}</div><div class="crm-customer-meta"><span class="crm-customer-date">ثبت: ${customerDate(c)}</span>${CRM_ARCHIVE_VIEW?'':`<span class="crm-stage-pill ${stageClass}">${esc(STAGES[c.s]||'سرنخ جدید')}</span>`}</div></div>
     <div class="crm-customer-criteria">${esc(cusBudgetText(c))}</div>
     <div class="crm-customer-area"><span class="crm-customer-area-name">${esc(c.a||'محله ثبت نشده')}</span><span class="crm-customer-presented">· ${N((c.pr||[]).length)} فایل ارائه‌شده</span></div>
     <div class="crm-customer-match">${CRM_ARCHIVE_VIEW?`<span class="crm-customer-archive-date">تاریخ بایگانی: ${crmArchiveDate(c)}</span>`:`<button type="button" class="crm-match-count" onclick="showCustomerFiles('${c.id}')" aria-label="نمایش فایل‌های مناسب">${N(matches)} فایل مناسب</button>`}</div>
-    ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(N(jalaliDateValue(c.tm)))}</div>`:''}
+    ${rentPath&&c.tm?`<div class="crm-customer-time">زمان: ${esc(P(jalaliDateValue(c.tm)))}${tmAlert(c)}</div>`:''}
     <div class="crm-customer-actions">${rentPath?`<button type="button" class="crm-bale-toggle${c.baleMember?'':' is-nonmember'}" aria-pressed="${c.baleMember?'true':'false'}" aria-label="وضعیت عضویت در کانال بله: ${c.baleMember?'عضو':'غیرعضو'}" oncontextmenu="event.preventDefault();return false" onpointerdown="crmBaleHoldStart(event,this,'${c.id}')" onpointerup="crmBaleHoldEnd(this)" onpointerleave="crmBaleHoldEnd(this)" onpointercancel="crmBaleHoldEnd(this)" onclick="event.stopPropagation();crmBalePointerClick(event,'${c.id}',this)">${c.baleMember?'عضو':'غیرعضو'}</button>`:''}<button class="btn ghost sm crm-detail-toggle" aria-label="جزئیات مشتری" onclick="crmToggleDetails('${c.id}')">⌄</button></div>
    </div>
    <div class="crm-customer-details"><div class="crm-detail-grid">
@@ -1345,7 +1377,7 @@ crm(){
   <div class="crm-head" style="margin:0"><div class="crm-paths"><button class="btn ${rentPath?'':'active'}" onclick="CRM_PATH='فروش';CRM_ARCHIVE_VIEW=false;render()">مسیر فروش</button><button class="btn ${rentPath?'active':''}" onclick="CRM_PATH='رهن و اجاره';CRM_ARCHIVE_VIEW=false;render()">مسیر رهن و اجاره</button><button class="btn crm-new" onclick="addCus()">＋ مشتری جدید</button>${rentPath?`<button class="btn ${CRM_ARCHIVE_VIEW?'active':''}" onclick="CRM_ARCHIVE_VIEW=!CRM_ARCHIVE_VIEW;CRM_QUERY='';CRM_STAGE='all';render()">بایگانی</button>`:''}</div></div>
   ${nmActive().length?`<div class="crm-newmatch"><span>${N(nmActive().length)} فایل جدید یا به‌روز، مناسب مشتری‌های شما</span><button class="btn sm" onclick="showNewMatches()">مشاهده</button></div>`:''}
   <div class="crm-stats"><div class="crm-stat"><b>${N(countStage(0))}</b><span>سرنخ جدید</span></div><div class="crm-stat"><b>${N(inProgress)}</b><span>در حال پیگیری</span></div><div class="crm-stat"><b>${N(contracted)}</b><span>قرارداد</span></div><div class="crm-stat"><b>${N(customers.length)}</b><span>کل مشتریان</span></div></div>
-  <div class="crm-tools"><input type="search" value="${esc(CRM_QUERY)}" placeholder="جست‌وجوی نام، محله یا شماره تماس" oninput="CRM_QUERY=this.value;crmFilter()"><select aria-label="فیلتر مرحله پیگیری" onchange="CRM_STAGE=this.value;crmFilter()"><option value="all" ${CRM_STAGE==='all'?'selected':''}>همه مراحل</option>${STAGES.map((v,n)=>`<option value="${n}" ${CRM_STAGE===String(n)?'selected':''}>${v}</option>`).join('')}<option value="pri" ${CRM_STAGE==='pri'?'selected':''}>فقط اولویت‌دار</option></select><select aria-label="مرتب‌سازی مشتریان" onchange="crmSort(this.value)"><option value="newest" ${CRM_SORT==='newest'?'selected':''}>جدیدترین ثبت</option><option value="matches" ${CRM_SORT==='matches'?'selected':''}>بیشترین فایل مناسب</option><option value="name" ${CRM_SORT==='name'?'selected':''}>نام مشتری</option><option value="pri" ${CRM_SORT==='pri'?'selected':''}>اولویت‌دار اول</option></select></div>
+  <div class="crm-tools"><input type="search" value="${esc(CRM_QUERY)}" placeholder="جست‌وجوی نام، محله یا شماره تماس" oninput="CRM_QUERY=this.value;crmFilter()"><select aria-label="فیلتر مرحله پیگیری" onchange="CRM_STAGE=this.value;crmFilter()"><option value="all" ${CRM_STAGE==='all'?'selected':''}>همه مراحل</option>${STAGES.map((v,n)=>`<option value="${n}" ${CRM_STAGE===String(n)?'selected':''}>${v}</option>`).join('')}<option value="pri" ${CRM_STAGE==='pri'?'selected':''}>فقط اولویت‌دار</option></select><select aria-label="مرتب‌سازی مشتریان" onchange="crmSort(this.value)"><option value="newest" ${CRM_SORT==='newest'?'selected':''}>جدیدترین ثبت</option><option value="matches" ${CRM_SORT==='matches'?'selected':''}>بیشترین فایل مناسب</option><option value="name" ${CRM_SORT==='name'?'selected':''}>نام مشتری</option><option value="pri" ${CRM_SORT==='pri'?'selected':''}>اولویت‌دار اول</option>${rentPath?`<option value="tm" ${CRM_SORT==='tm'?'selected':''}>نزدیک‌ترین جابه‌جایی</option>`:''}</select></div>
   <div class="crm-list-head"><b>${CRM_ARCHIVE_VIEW?'بایگانی':'فهرست مشتریان'}</b><span class="crm-visible-count">${N(customers.length)} مشتری</span></div>
   <div class="crm-customer-list">${cards}</div><div class="crm-empty" hidden>مشتری‌ای با این مشخصات پیدا نشد.</div>
  </section>`
@@ -1419,11 +1451,11 @@ club(){
  <div id="club-list" class="club-list">${clubListHtml()}</div>`;
 },
 vis(){
- S.cus.filter(c=>c.s===2).forEach(syncCustomerVisit);S.vis=S.vis.filter(v=>!v.auto||S.cus.some(c=>c.id===v.cid&&c.s===2));
+ S.cus.filter(c=>c.s===2).forEach(syncCustomerVisit);S.vis.forEach(v=>{if(v.auto&&!S.cus.some(c=>c.id===v.cid&&c.s===2))v.auto=false});
  return `<div class="bar"><h2 style="margin:0">بازدیدهای امروز</h2><button class="btn" onclick="addVis()">بازدید جدید</button></div>
  ${(()=>{
   const T=todayStr(),L=S.vis.map((v,i)=>({v,i}));
-  const row=(x,past)=>`<div class="vis ${x.v.d?'done':''}"><time>${P(x.v.t)}</time><div>${esc(x.v.c)}<div class="meta">${esc(x.v.f)}${x.v.dt&&x.v.dt!==T?' · '+dateFa(x.v.dt):''}</div></div><button class="btn ghost sm" onclick="tg(${x.i})">${x.v.d?'برگرداندن':'انجام شد'}</button>${past?`<button class="btn ghost sm" onclick="delVis(${x.i})">${S.cf==='v'+x.i?'تأیید حذف':'حذف'}</button>`:''}</div>`;
+  const row=(x,past)=>`<div class="vis ${x.v.d?'done':''}"><time>${P(x.v.t)}</time><div>${esc(x.v.c)}${(c=>c&&c.p?`<div class="meta"><a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a></div>`:'')(x.v.cid&&(S.cus.find(c=>c.id===x.v.cid)||x.v))}<div class="meta">${esc(x.v.f)}${x.v.dt&&x.v.dt!==T?' · '+dateFa(x.v.dt):''}</div></div><div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto;white-space:nowrap">${x.v.cid?`<button class="btn ghost sm" onclick="editVis(${x.i})">ویرایش زمان</button>`:''}<button class="btn ghost sm" onclick="tg(${x.i})">${x.v.d?'برگرداندن':'انجام شد'}</button>${past||(x.v.cid&&!x.v.auto)?`<button class="btn ghost sm" onclick="delVis(${x.i})">${S.cf==='v'+x.i?'تأیید حذف':'حذف'}</button>`:''}</div></div>`;
   const tod=L.filter(x=>x.v.dt===T),up=L.filter(x=>x.v.dt>T),pa=L.filter(x=>x.v.dt<T).reverse();
   return `<div class="card"><h3>امروز</h3>${tod.length?tod.map(x=>row(x,false)).join(''):'<p class="empty">امروز بازدیدی ثبت نشده. اولین بازدید را اضافه کنید.</p>'}</div>`
    +(up.length?`<div class="card" style="margin-top:12px"><h3>پیش رو</h3>${up.map(x=>row(x,false)).join('')}</div>`:'')
@@ -1432,7 +1464,7 @@ vis(){
 pub(){
  const L=S.files.filter(f=>f.st==='فعال'&&!f.bk),pr=S.prof,on=L.filter(f=>f.pub!==false).length;
  return `<div class="bar"><h2 style="margin:0">ویترین مشتری</h2><div class="row" style="margin:0"><button class="btn ghost" onclick="preview()">پیش‌نمایش</button><button class="btn" onclick="dlShow()">دانلود فایل ویترین</button></div></div>
- ${(()=>{const c=ghc();return `<div class="card" style="margin-bottom:12px"><h3>انتشار خودکار در سایت</h3><p class="meta">${c?'متصل است. هر تغییر در فایل‌ها یا اطلاعات ویترین خودکار روی سایت می‌رود.':'برای این‌که هر فایل ثبت‌شده خودکار در سایت دیده شود، یک بار به سایت وصل شوید.'}</p><div class="mv">${c?`<button class="btn sm" onclick="pubSite(true)">انتشار همین الان</button><button class="btn ghost sm" onclick="ghAuto()">انتشار خودکار: ${c.auto?'روشن':'خاموش'}</button><button class="btn ghost sm" onclick="ghOff()">قطع اتصال</button>`:'<button class="btn sm" onclick="setupGH()">اتصال به سایت</button>'}</div></div>`})()}
+ ${(()=>{const c=ghc();return `<div class="card" style="margin-bottom:12px"><h3>انتشار خودکار در سایت</h3><p class="meta">${c?'متصل است. هر تغییر در فایل‌ها یا اطلاعات ویترین خودکار روی سایت می‌رود.':'برای این‌که هر فایل ثبت‌شده خودکار در سایت دیده شود، یک بار به سایت وصل شوید.'}</p><div class="mv">${c?`<button class="btn sm" onclick="pubSite(true,true)">انتشار همین الان</button><button class="btn ghost sm" onclick="ghAuto()">انتشار خودکار: ${c.auto?'روشن':'خاموش'}</button><button class="btn ghost sm" onclick="ghOff()">قطع اتصال</button>`:'<button class="btn sm" onclick="setupGH()">اتصال به سایت</button>'}</div></div>`})()}
  <div class="two"><div class="card"><h3>اطلاعات تماس شما</h3><p class="meta">${pr.ph?'موبایل: '+P(esc(pr.ph)):'شماره‌ای ثبت نشده'}<br>${esc(pr.ad||'آدرس ثبت نشده')}<br>بله: ${esc(pr.bl||'—')} · اینستاگرام: ${esc(pr.ig||'—')}</p><button class="btn ghost sm" onclick="setProf()">ویرایش</button></div>
  <div class="card"><h3>مشتری چه چیزی می‌بیند؟</h3><p class="meta">فقط عنوان، محله، قیمت، متراژ، تعداد خواب، طبقه و امکانات. کمیسیون، اطلاعات مالک، لیست مشتری‌ها و برنامه‌ی شما هرگز در ویترین نیست.</p></div></div>
  <div class="card" style="margin-top:12px"><h3>فایل‌های قابل نمایش (${N(on)} از ${N(L.length)})</h3>${L.length?L.map(f=>`<div class="vis"><div>${esc(f.t)}<div class="meta">${esc(f.a)} · ${fmt(f.p)}</div></div><button class="btn ${f.pub===false?'ghost ':''}sm" onclick="tgPub('${f.id}')">${f.pub===false?'پنهان':'نمایش'}</button></div>`).join(''):'<p class="empty">هنوز فایل فعالی ندارید.</p>'}</div>`},
@@ -1502,7 +1534,7 @@ async function reqFetch(force){
   if(!r.ok){const e=new Error((r.status===401||r.status===503?'crm ':'http ')+r.status);throw e}
   const d=await r.json();if(!d||d.ok!==true||!Array.isArray(d.requests))throw new Error('bad response');
   const prev=R.seen,before=new Set(R.list.map(x=>x.rid));
-  R.list=d.requests.map(x=>R.pend[x.rid]?(R.list.find(y=>y.rid===x.rid)||x):x);R.counts=d.counts||{};R.last=Date.now();R.msg='آخرین دریافت '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+  R.list=d.requests.map(x=>R.pend[x.rid]?(R.list.find(y=>y.rid===x.rid)||x):x);R.counts=d.counts||{};R.last=Date.now();R.msg='آخرین دریافت '+new Date().toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'});
   const fresh=d.requests.filter(x=>x.status==='new'&&!before.has(x.rid)).length;
   if(prev>=0&&fresh)stat('🔔 '+N(fresh)+' درخواست جدید از کاربران');
   R.seen=R.list.length;
@@ -1631,7 +1663,7 @@ function setBanner(){
 }
 function connInfo(){
  const key=crmKey(),g=ghc(),cb=cbLast();let cc=null;try{cc=clubCloudConfig()}catch(e){}
- const when=t=>new Date(t).toLocaleString('fa-IR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const when=t=>new Date(t).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  const age=cb?Date.now()-cb.t:0;
  return[
   {n:'ربات‌های فروش و رهن',c:!key?'r':(CRM.bad?'y':'g'),t:!key?'کلید وارد نشده':(CRM.bad?'همگام‌سازی کامل نشد':(CRM.last?'همگام‌سازی فعال است':'در انتظار اولین همگام‌سازی'))},
@@ -1650,7 +1682,7 @@ V.set=function(){
  return `<div class="bar"><h2 style="margin:0">تنظیمات و اتصال‌ها</h2></div><div class="grid">
  ${connCard()}
  <div class="card"><h3>ربات‌ها و درخواست‌ها</h3><p class="meta">${key?'کلید اتصال ثبت شده است.':'کلید اتصال هنوز وارد نشده.'}<br>${esc(CRM.msg)}</p><div class="mv"><button class="btn sm" onclick="crmKeyForm()">${key?'تغییر کلید':'وارد کردن کلید'}</button><button class="btn ghost sm" onclick="crmSync(true)">همگام‌سازی فایل‌ها</button><button class="btn ghost sm" onclick="reqFetch(true)">دریافت درخواست‌ها</button></div></div>
- <div class="card"><h3>انتشار در سایت و اپ کاربران</h3><p class="meta">${c?'متصل است. تغییرات خودکار منتشر می‌شود.':'برای انتشار خودکار، یک بار به سایت وصل شوید.'}</p><div class="mv">${c?`<button class="btn sm" onclick="pubSite(true)">انتشار همین الان</button><button class="btn ghost sm" onclick="ghAuto()">انتشار خودکار: ${c.auto?'روشن':'خاموش'}</button><button class="btn ghost sm" onclick="ghOff()">قطع اتصال</button>`:'<button class="btn sm" onclick="setupGH()">اتصال به سایت</button>'}</div></div>
+ <div class="card"><h3>انتشار در سایت و اپ کاربران</h3><p class="meta">${c?'متصل است. تغییرات خودکار منتشر می‌شود.':'برای انتشار خودکار، یک بار به سایت وصل شوید.'}</p><div class="mv">${c?`<button class="btn sm" onclick="pubSite(true,true)">انتشار همین الان</button><button class="btn ghost sm" onclick="ghAuto()">انتشار خودکار: ${c.auto?'روشن':'خاموش'}</button><button class="btn ghost sm" onclick="ghOff()">قطع اتصال</button>`:'<button class="btn sm" onclick="setupGH()">اتصال به سایت</button>'}</div></div>
  <div class="card"><h3>اطلاعات تماس</h3><p class="meta">${S.prof.ph?'موبایل: '+P(esc(S.prof.ph)):'شماره‌ای ثبت نشده'}<br>${esc(S.prof.ad||'آدرس ثبت نشده')}</p><button class="btn ghost sm" onclick="setProf()">ویرایش</button></div>
  <div class="card"><h3>بنر اپ کاربران</h3><p class="meta">${S.bn&&S.bn.t?esc(S.bn.t):'بنری فعال نیست.'}</p><button class="btn ghost sm" onclick="setBanner()">${S.bn&&S.bn.t?'ویرایش بنر':'افزودن بنر'}</button></div>
  <div class="card"><h3>پشتیبان‌گیری</h3><p class="meta">از همه‌ی اطلاعات این پنل فایل پشتیبان بگیرید یا بازیابی کنید.<br>${esc(cbText())}</p><div class="mv"><button class="btn ghost sm" onclick="backup()">پشتیبان‌گیری</button><button class="btn ghost sm" onclick="$('#rf').click()">بازیابی</button><input id="rf" type="file" accept=".json" hidden onchange="restore(this)"><button class="btn ghost sm" onclick="cbRun(true)">پشتیبان ابری همین الان</button><button class="btn ghost sm" onclick="cbRestoreForm()">بازیابی از پشتیبان ابری</button>${prevSnap()?'<button class="btn ghost sm" onclick="restoreUndo()">بازگرداندن نسخه قبل از بازیابی</button>':''}</div></div></div>`;
@@ -1658,7 +1690,7 @@ V.set=function(){
 V.err=function(){
  const loc=errRead().map(x=>Object.assign({src:'پنل'},x)),srv=R.serr.map(x=>({id:x.eid,src:'سرور',place:x.place,sev:x.sev||'medium',msg:x.msg,cause:x.cause,fix:x.fix,t:(x.first_t||x.t)*1000,last:x.t*1000,n:x.count||1,ok:!!x.resolved}));
  const all=[...loc,...srv].sort((a,b)=>(a.ok-b.ok)||(b.last-a.last)),op=all.filter(x=>!x.ok).length;
- const when=t=>new Date(t).toLocaleString('fa-IR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const when=t=>new Date(t).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  return `<div class="bar"><h2 style="margin:0">کنترل خطا</h2>${all.some(x=>x.ok&&x.src==='پنل')?'<button class="btn ghost sm" onclick="errClear()">پاک‌کردن رفع‌شده‌ها</button>':''}</div>
  <p class="meta" style="margin:0 0 10px">${op?N(op)+' خطای باز':'خطای بازی وجود ندارد ✓'}</p>
  <div class="grid">${all.map(x=>`<div class="card" style="${x.ok?'opacity:.6':''}"><span class="badge ${x.sev==='high'?'r':''}">${SEVN[x.sev]||x.sev}</span> <span class="meta">${x.src} · ${when(x.last)}${x.n>1?' · '+N(x.n)+' بار':''}</span>
@@ -1767,7 +1799,7 @@ async function crmSync(manual){
   }catch(e){logErr({place:'همگام‌سازی ربات '+s.n,sev:(e&&(e.status===401||e.status===503))?'high':'medium',msg:String(e&&e.message||e)});failed.push(s.n+(e&&e.status===401?' (کلید نادرست)':e&&e.status===503?' (کلید در سرور تنظیم نشده)':''))}
  }
  CRM.busy=false;CRM.last=Date.now();CRM.bad=failed.length>0||guarded.length>0;
- let msg=parts.length?'آخرین همگام‌سازی '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+' · '+parts.join(' · '):'';
+ let msg=parts.length?'آخرین همگام‌سازی '+new Date().toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'})+' · '+parts.join(' · '):'';
  if(added)msg+=' · '+N(added)+' جدید';
  if(removed)msg+=' · '+N(removed)+' فایل حذف شد';
  if(failed.length)msg+=(msg?' · ':'')+'اتصال برقرار نشد: '+failed.join('، ');
