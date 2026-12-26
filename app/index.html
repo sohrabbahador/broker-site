@@ -788,8 +788,8 @@ function cusCrit(v){
 function addCus(){form('مشتری جدید',[{k:'n',l:'نام و نام خانوادگی'},{k:'p',l:'موبایل',y:'tel'},{k:'ty',l:'دنبال چه هست؟',o:CTY},{k:'b',l:'سقف بودجه (میلیارد تومان) — برای رهن و اجاره: سقف رهن یا ودیعه',y:'money',u:1000},{k:'mr',l:'سقف اجاره ماهانه (میلیون تومان) — برای رهن کامل خالی بگذارید',y:'money',u:1,opt:1,sw:'رهن و اجاره'},{k:'tm',l:'زمان جابه‌جایی مستأجر (آخرین مهلت تخلیه)',y:'jalali',opt:1,sw:'رهن و اجاره'},{k:'a',l:'محله مورد نظر (چند محله را با ویرگول جدا کنید)'},{k:'br',l:'تعداد خواب (اختیاری)',o:BR_OPTS},{k:'ma',l:'حداقل متراژ (اختیاری، به متر)',y:'number',opt:1},{k:'my',l:'حداقل سال ساخت (اختیاری، مثلاً ۱۴۰۰)',y:'number',opt:1},{k:'nt',l:'توضیحات (اختیاری)',y:'area',opt:1}],
  v=>S.cus.unshift(Object.assign({id:'c'+now(),createdAt:now(),n:v.n,p:v.p,ty:v.ty,b:M(+v.b),mr:v.ty==='رهن و اجاره'?(v.mr?M(+v.mr):0):undefined,tm:v.ty==='رهن و اجاره'?(v.tm||''):undefined,a:v.a,nt:v.nt,s:0,lc:now(),pr:[]},cusCrit(v))))}
 const visCmp=(a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))||String(a.t||'').localeCompare(String(b.t||''));
-function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ شمسی (خالی یعنی امروز)',y:'jalali',v:toJalali(Date.parse(todayStr())),opt:1},{k:'c',l:'نام مشتری'},{k:'f',l:'فایل'}],
- v=>{S.vis.push({t:v.t,dt:jalaliToIso(v.dt)||todayStr(),c:v.c,f:v.f,d:false});S.vis.sort(visCmp)})}
+function addVis(){form('بازدید جدید',[{k:'t',l:'ساعت',y:'time'},{k:'dt',l:'تاریخ شمسی (خالی یعنی امروز)',y:'jalali',v:toJalali(Date.parse(todayStr())),opt:1},{k:'c',l:'نام مشتری'},{k:'p',l:'موبایل (اختیاری)',y:'tel',opt:1},{k:'f',l:'فایل'}],
+ v=>{S.vis.push({t:v.t,dt:jalaliToIso(v.dt)||todayStr(),c:v.c,p:visPhone(v.p),f:v.f,d:false});S.vis.sort(visCmp)})}
 function delVis(i){if(S.cf!=='v'+i){S.cf='v'+i;render();return}S.cf='';S.vis.splice(i,1);persist();render()}
 function dateFa(dt){try{return new Date(dt+'T12:00:00Z').toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran',month:'long',day:'numeric'})}catch(e){return dt}}
 function setGoal(){form('هدف درآمد ماهانه',[{k:'g',l:'هدف ماهانه (به میلیون تومان)',y:'money',u:1}],v=>S.goal=M(+v.g)||S.goal)}
@@ -831,9 +831,11 @@ function syncCustomerVisit(c){
  }else if(v){v.auto=false;v.p=c.p}
  S.vis.sort(visCmp);
 }
+const visPhone=s=>String(s||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d+]/g,'');
 function editVis(i){const x=S.vis[i];if(!x)return;
- form('ویرایش زمان بازدید: '+esc(x.c),[{k:'t',l:'ساعت (اختیاری)',y:'time',v:x.t==='—'?'':x.t,opt:1},{k:'dt',l:'تاریخ شمسی',y:'jalali',v:toJalali(Date.parse(x.dt))}],
-  v=>{x.t=v.t||'—';x.dt=jalaliToIso(v.dt)||x.dt;S.vis.sort(visCmp)})}
+ const man=!x.cid;
+ form((man?'ویرایش بازدید: ':'ویرایش زمان بازدید: ')+esc(x.c),[{k:'t',l:'ساعت (اختیاری)',y:'time',v:x.t==='—'?'':x.t,opt:1},{k:'dt',l:'تاریخ شمسی',y:'jalali',v:toJalali(Date.parse(x.dt))},...(man?[{k:'c',l:'نام مشتری',v:x.c},{k:'p',l:'موبایل (اختیاری)',y:'tel',opt:1,v:x.p||''},{k:'f',l:'فایل',v:x.f}]:[])],
+  v=>{x.t=v.t||'—';x.dt=jalaliToIso(v.dt)||x.dt;if(man){x.c=v.c;x.p=visPhone(v.p);x.f=v.f}S.vis.sort(visCmp)})}
 function mv(i,d){
  const c=S.cus[i];
  if(c.s===3&&d>0){const act=S.files.filter(f=>f.st==='فعال');
@@ -1455,7 +1457,8 @@ vis(){
  return `<div class="bar"><h2 style="margin:0">بازدیدهای امروز</h2><button class="btn" onclick="addVis()">بازدید جدید</button></div>
  ${(()=>{
   const T=todayStr(),L=S.vis.map((v,i)=>({v,i}));
-  const row=(x,past)=>`<div class="vis ${x.v.d?'done':''}"><time>${P(x.v.t)}</time><div>${esc(x.v.c)}${(c=>c&&c.p?`<div class="meta"><a dir="ltr" href="tel:${esc(c.p)}">${P(esc(c.p))}</a></div>`:'')(x.v.cid&&(S.cus.find(c=>c.id===x.v.cid)||x.v))}<div class="meta">${esc(x.v.f)}${x.v.dt&&x.v.dt!==T?' · '+dateFa(x.v.dt):''}</div></div><div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto;white-space:nowrap">${x.v.cid?`<button class="btn ghost sm" onclick="editVis(${x.i})">ویرایش زمان</button>`:''}<button class="btn ghost sm" onclick="tg(${x.i})">${x.v.d?'برگرداندن':'انجام شد'}</button>${past||(x.v.cid&&!x.v.auto)?`<button class="btn ghost sm" onclick="delVis(${x.i})">${S.cf==='v'+x.i?'تأیید حذف':'حذف'}</button>`:''}</div></div>`;
+  const row=(x,past)=>{const v=x.v,p=v.cid?(S.cus.find(c=>c.id===v.cid)||v).p:v.p,sub=[v.f==='فایل مناسب ثبت نشده'?'':v.f,v.dt&&v.dt!==T?dateFa(v.dt):''].filter(Boolean).join(' · ');
+   return `<div class="vis ${v.d?'done':''}" style="gap:6px;align-items:center;padding:6px 0">${v.t==='—'?'':`<time style="width:auto;flex:0 0 auto">${P(v.t)}</time>`}<div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.c)}${sub?`<div class="meta" style="overflow:hidden;text-overflow:ellipsis">${esc(sub)}</div>`:''}</div>${p?`<a href="tel:${esc(p)}" style="color:#1976d2;font-weight:800;font-size:13px;text-decoration:none;flex:0 0 auto;padding:6px 4px">تماس</a>`:''}${[['editVis',v.cid?'زمان':'ویرایش'],['tg',v.d?'↩ برگشت':'✓ انجام'],past||(v.cid&&!v.auto)?['delVis',S.cf==='v'+x.i?'حذف؟':'✕']:null].filter(Boolean).map(k=>`<button class="btn ghost sm" style="flex:0 0 auto;white-space:nowrap;padding:2px 7px;font-size:12px" onclick="${k[0]}(${x.i})">${k[1]}</button>`).join('')}</div>`};
   const tod=L.filter(x=>x.v.dt===T),up=L.filter(x=>x.v.dt>T),pa=L.filter(x=>x.v.dt<T).reverse();
   return `<div class="card"><h3>امروز</h3>${tod.length?tod.map(x=>row(x,false)).join(''):'<p class="empty">امروز بازدیدی ثبت نشده. اولین بازدید را اضافه کنید.</p>'}</div>`
    +(up.length?`<div class="card" style="margin-top:12px"><h3>پیش رو</h3>${up.map(x=>row(x,false)).join('')}</div>`:'')
