@@ -1,0 +1,17 @@
+name: club-migrate
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "psycopg[binary]==3.2.13" pymongo==4.10.1 dnspython==2.7.0
+      - run: python club-service/migrate.py
+        env:
+          DATABASE_URL: ${{ secrets.CLUB_DATABASE_URL }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
